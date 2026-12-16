@@ -296,6 +296,7 @@
         <li><a href="#miert-fontos-1">Miért ez a legfontosabb?</a></li>
         <li><a href="#pelda-bemutatas">A végig használt példa</a></li>
         <li><a href="#lepesek-attekintes-1">A hat lépés</a></li>
+        <li><a href="#tervezes-inditasa">Hogyan indul? adf feature:start</a></li>
         <li><a href="#lepes-1-1">1. Az ötlet tisztázása</a></li>
         <li><a href="#lepes-1-2">2. A méret eldöntése</a></li>
         <li><a href="#lepes-1-3">3. Kutatás</a></li>
@@ -392,7 +393,7 @@
   <div class="abra-burok">
 <svg xmlns="http://www.w3.org/2000/svg" class="folyamat-svg" viewBox="0 0 1100 548" width="1100" height="548" role="img" aria-labelledby="fa-cim fa-leiras">
 <title id="fa-cim">A teljes munkafolyamat: három szakasz úszósávokban, két emberi jóváhagyási kapuval</title>
-<desc id="fa-leiras">1. szakasz: tisztázás, méret, kutatás, terv (adf feature:start), tervátnézés (adf plan:review), 1. kapu: tervjóváhagyás (az ember futtatja: adf plan:approve). 2. szakasz: indulás (adf status), lépésenként (adf step:run, kézi vagy automatikus, körönként a következő lépés), piros aztán zöld teszt, gépi kapuk (hookok és tesztőr), bizonyíték (előbb az élő tudás a tartós doksikba, aztán rebase a friss masterre, aztán adf code:evidence), kódátnézés (adf code:review). Ha munka közben kérdés merül fel, a terv módosul, a jóváhagyás érvénytelen, és újra az 1. kapu jön. 3. szakasz: 2. kapu: kódjóváhagyás (az ember futtatja: adf code:approve; visszadobáskor vissza a 2. szakaszba), beolvasztás (adf feature:merge: a feature-mappa törlése külön commitban, majd merge rebase nélkül, ha a master nem mozdult; ha elmozdult, vissza a bizonyítékhoz: rebase, teszt, újra 2. kapu), migrációk (csak hozzáadó, mentéssel), élesítés (ember), ellenőrzés (éles smoke, rollback), lezárás (adf feature:finish).</desc>
+<desc id="fa-leiras">1. szakasz: tisztázás (az adf feature:start indítja az interaktív tervezést), méret, kutatás, terv (mentéskor jön létre a branch, a terv az első commit), tervátnézés (adf plan:review), 1. kapu: tervjóváhagyás (az ember futtatja: adf plan:approve). 2. szakasz: indulás (egyszer a projekt env:setup parancsa készíti elő a környezetet, utána minden munkamenet elején adf status), lépésenként (adf step:run, kézi vagy automatikus, körönként a következő lépés), piros aztán zöld teszt, gépi kapuk (hookok és tesztőr), bizonyíték (előbb az élő tudás a tartós doksikba, aztán rebase a friss masterre, aztán adf code:evidence), kódátnézés (adf code:review). Ha munka közben kérdés merül fel, a terv módosul, a jóváhagyás érvénytelen, és újra az 1. kapu jön. 3. szakasz: 2. kapu: kódjóváhagyás (az ember futtatja: adf code:approve; visszadobáskor vissza a 2. szakaszba), beolvasztás (adf feature:merge: a feature-mappa törlése külön commitban, majd merge rebase nélkül, ha a master nem mozdult; ha elmozdult, vissza a bizonyítékhoz: rebase, teszt, újra 2. kapu), migrációk (csak hozzáadó, mentéssel), élesítés (ember), ellenőrzés (éles smoke, rollback), lezárás (adf feature:finish).</desc>
 <defs>
 <marker id="fa-hegy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-hegy" d="M0,0 L10,5 L0,10 z"/></marker>
 <marker id="fa-hegy-vissza" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-hegy-vissza" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -442,8 +443,9 @@
 <text class="fa-vissza-szoveg" x="384" y="367">a master elmozdult → újra rebase, teszt, 2. kapu</text>
 <a href="#lepes-1-1" class="fa-link">
 <rect class="fa-doboz fa-vegyes" x="76" y="48" width="150" height="70" rx="9"/>
-<text class="fa-nev" x="151.0" y="77" text-anchor="middle">Tisztázás</text>
-<text class="fa-parancs" x="151.0" y="99" text-anchor="middle">beszélgetés</text>
+<text class="fa-nev" x="151.0" y="74" text-anchor="middle">Tisztázás</text>
+<text class="fa-parancs" x="151.0" y="93" text-anchor="middle">adf feature:start</text>
+<text class="fa-parancs" x="151.0" y="106" text-anchor="middle">(interaktív)</text>
 </a>
 <a href="#lepes-1-2" class="fa-link">
 <rect class="fa-doboz fa-vegyes" x="248" y="48" width="150" height="70" rx="9"/>
@@ -457,8 +459,9 @@
 </a>
 <a href="#lepes-1-4" class="fa-link">
 <rect class="fa-doboz fa-ugynok" x="592" y="48" width="150" height="70" rx="9"/>
-<text class="fa-nev" x="667.0" y="77" text-anchor="middle">Terv (terv.md)</text>
-<text class="fa-parancs" x="667.0" y="99" text-anchor="middle">adf feature:start</text>
+<text class="fa-nev" x="667.0" y="74" text-anchor="middle">Terv (terv.md)</text>
+<text class="fa-parancs" x="667.0" y="93" text-anchor="middle">mentés: branch +</text>
+<text class="fa-parancs" x="667.0" y="106" text-anchor="middle">első commit</text>
 </a>
 <a href="#lepes-1-5" class="fa-link">
 <rect class="fa-doboz fa-alugynok" x="764" y="48" width="150" height="70" rx="9"/>
@@ -474,8 +477,9 @@
 </a>
 <a href="#lepes-2-1" class="fa-link">
 <rect class="fa-doboz fa-gep" x="76" y="220" width="150" height="70" rx="9"/>
-<text class="fa-nev" x="151.0" y="249" text-anchor="middle">Indulás</text>
-<text class="fa-parancs" x="151.0" y="271" text-anchor="middle">adf status</text>
+<text class="fa-nev" x="151.0" y="246" text-anchor="middle">Indulás</text>
+<text class="fa-parancs" x="151.0" y="265" text-anchor="middle">env:setup ⚙ (egyszer)</text>
+<text class="fa-parancs" x="151.0" y="278" text-anchor="middle">adf status</text>
 </a>
 <a href="#lepes-2-2" class="fa-link">
 <rect class="fa-doboz fa-ugynok" x="248" y="220" width="150" height="70" rx="9"/>
@@ -558,17 +562,17 @@
       </thead>
       <tbody>
         <tr><td><code>adf init</code></td><td>az ember, projektenként egyszer</td><td><a href="#adf-eszkoz">Projektre szabás</a></td><td>Felépíti a projektben az adf-struktúrát: beállítófájl, tervmappák sablonokkal, tiltások, hookok, a CLAUDE.md adf-része, skillek. Meglévő beállításhoz hozzáfűz, nem ír felül.</td></tr>
-        <tr><td><code>adf feature:start &lt;név&gt;</code></td><td>az ügynök vagy az ember</td><td><a href="#lepes-1-4">1.4 Terv</a> (és <a href="#lepes-2-1">2.1</a>)</td><td>Létrehozza a branchet és a feature mappáját a <code>terv.md</code> vázával (ez a branch első commitja), és a worktree-t a saját portokkal és adatbázissal.</td></tr>
+        <tr><td><code>adf feature:start &lt;név&gt;</code></td><td>az ember</td><td><a href="#tervezes-inditasa">Az 1. szakasz eleje</a> (és <a href="#lepes-1-4">1.4</a>)</td><td>Interaktív tervezést indít: egy Claude-beszélgetést, amelyben a tervező skill rögtön be van töltve, és amely a fő mappában, csak olvasva dolgozik. A végén menti a tervet: <strong>csak ekkor</strong> hozza létre a branchet a saját worktree-jében, és a terv lesz a branch első commitja. A környezetet (adatbázis, függőségek) még nem építi fel, az csak a tervjóváhagyás után kell.</td></tr>
         <tr><td><code>adf status</code></td><td>a gép (minden munkamenet elején), bárki kézzel is</td><td><a href="#lepes-2-1">2.1 Indulás</a></td><td>Induló ellenőrzés: melyik feature, érvényes-e a terv jóváhagyása (⚠️ esetén a változással), melyik lépés jön a <code>haladas.md</code> szerint, mozdult-e a master.</td></tr>
         <tr><td><code>adf plan:review &lt;név&gt;</code></td><td>az ügynök indítja; egy friss, csak olvasó al-ügynök végzi</td><td><a href="#lepes-1-5">1.5 Tervátnézés</a></td><td>Független tervátnézés a rögzített kérdéslistával; újbóli jóváhagyás előtt csak a különbségre.</td></tr>
-        <tr><td><code>adf plan:approve &lt;név&gt; [megjegyzés]</code></td><td><strong>csak az ember</strong> (a beszélgetésből <code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-1-6">1.6 – 1. kapu</a></td><td>Ellenőrzi, hogy a terv commitolva van és tiszta, majd egy <code>terv</code> sort ír a <code>jovahagyasok.md</code>-be a <code>terv.md</code> <a href="#fogalom-tartalom-ujjlenyomat">tartalom-ujjlenyomatával</a> (ez rebase után is ugyanaz), és commitolja. Újbóli jóváhagyásnál előbb megmutatja a változást.</td></tr>
-        <tr><td><code>adf step:run &lt;név&gt;</code></td><td>az ember indítja</td><td><a href="#lepes-2-2">2.2 Lépésenként</a></td><td>Egy tervlépés egy friss, nem interaktív beszélgetésben; utána az eszköz maga ellenőriz (commit, <code>haladas.md</code>, érvényes jóváhagyás, zöld tesztek).</td></tr>
+        <tr><td><code>adf plan:approve &lt;név&gt; [megjegyzés]</code></td><td><strong>csak az ember</strong> (a beszélgetésből <code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-1-6">1.6 – 1. kapu</a></td><td>Ellenőrzi, hogy a terv commitolva van és tiszta, majd egy <code>terv</code> sort ír a <code>jovahagyasok.md</code>-be a <code>terv.md</code> <a href="#fogalom-tartalom-ujjlenyomat">tartalom-ujjlenyomatával</a> (ez rebase után is ugyanaz), és commitolja. Újbóli jóváhagyásnál előbb megmutatja a változást. <strong>Mindig rákérdez</strong>, és csak valódi terminálról fut (<a href="#jovahagyas-rakerdez">miért?</a>).</td></tr>
+        <tr><td><code>adf step:run &lt;név&gt;</code></td><td>az ember indítja</td><td><a href="#lepes-2-2">2.2 Lépésenként</a></td><td>Egy tervlépés egy friss, nem interaktív beszélgetésben; utána az eszköz maga ellenőriz (commit, <code>haladas.md</code>, érvényes jóváhagyás, zöld tesztek). Ha a feature környezete még nincs kész, előbb helyet foglal, és meghívja a projekt <a href="#projektparancsok">környezet-előkészítő parancsát</a>.</td></tr>
         <tr><td><code>adf step:run &lt;név&gt; --auto</code></td><td>az ember indítja, utána a gép léptet</td><td><a href="#lepes-2-2">2.2 Lépésenként</a></td><td>Lépésről lépésre halad kerettel, amíg kész nincs, vagy egy <a href="#mikor-all-meg">megállási feltétel</a> meg nem állítja (köztük: <code>🛑 KÉRDÉS</code>, érvénytelenné vált jóváhagyás, elfogyott keret).</td></tr>
         <tr><td><code>adf code:evidence &lt;név&gt;</code></td><td>a gép (az ügynök vagy az automata indítja)</td><td><a href="#lepes-2-6">2.6 Bizonyíték</a> (<a href="#frissites-rebase">rebase</a>)</td><td><span class="cimke javaslat">javaslat</span> Elsőként a friss masterre rebase-eli a branchet (ütközésnél megáll), aztán maga futtatja a teljes tesztkészletet, párosítja a K-feltételeket, és a <code>bizonyitek.md</code>-be írja a lefedettséget, a teszteredményt, a tesztőr listáját és a képernyőképek helyét. (Előtte az ügynök már <a href="#tartos-doksik-frissitese">frissítette a tartós doksikat</a>.)</td></tr>
         <tr><td><code>adf code:review &lt;név&gt;</code></td><td>az ügynök vagy az automata indítja; al-ügynök végzi</td><td><a href="#lepes-2-7">2.7 Kódátnézés</a></td><td>Független kódátnézés: a tervet, a diffet és a bizonyítékot kapja; a jelentés a <code>bizonyitek.md</code>-be kerül.</td></tr>
-        <tr><td><code>adf code:approve &lt;név&gt; [megjegyzés]</code></td><td><strong>csak az ember</strong> (<code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-3-1">3.1 – 2. kapu</a></td><td>Ellenőrzi, hogy a branch tiszta, és egy <code>kod</code> sort ír a naplóba a (már rebase-elt) branch utolsó commitjának azonosítójával. Érvénytelen lesz, ha utána a feature mappáján kívül bármi változik (<a href="#kiemelt-sajat-papirok">csak a saját papírjaidat dobhatod ki</a>).</td></tr>
+        <tr><td><code>adf code:approve &lt;név&gt; [megjegyzés]</code></td><td><strong>csak az ember</strong> (<code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-3-1">3.1 – 2. kapu</a></td><td>Ellenőrzi, hogy a branch tiszta, és egy <code>kod</code> sort ír a naplóba a (már rebase-elt) branch utolsó commitjának azonosítójával. Érvénytelen lesz, ha utána a feature mappáján kívül bármi változik (<a href="#kiemelt-sajat-papirok">csak a saját papírjaidat dobhatod ki</a>). Ez is <strong>mindig rákérdez</strong>, és csak terminálról fut (<a href="#jovahagyas-rakerdez">miért?</a>).</td></tr>
         <tr><td><code>adf feature:merge &lt;név&gt;</code></td><td>az ember indítja, a gép végzi</td><td><a href="#lepes-3-2">3.2 Beolvasztás</a></td><td>Érvényes kódjóváhagyást ellenőriz, és azt, hogy a master nem mozdult-e el a rebase óta (ha igen, megáll: újra rebase, teszt és jóváhagyás kell). Ha nem mozdult, egy külön commitban törli a feature mappáját, majd <strong>rebase nélkül</strong> <code>--no-ff</code> merge a bizonyítékkal az üzenetben.</td></tr>
-        <tr><td><code>adf feature:finish &lt;név&gt;</code></td><td>az ember indítja, a gép végzi</td><td><a href="#lepes-3-6">3.6 Lezárás</a></td><td>Törli a worktree-t, eldobja a saját adatbázist, felszabadítja a helyet.</td></tr>
+        <tr><td><code>adf feature:finish &lt;név&gt;</code></td><td>az ember indítja, a gép végzi</td><td><a href="#lepes-3-6">3.6 Lezárás</a></td><td>Meghívja a projekt takarító parancsát (ez dobja el a saját adatbázist), törli a worktree-t, felszabadítja a helyet.</td></tr>
       </tbody>
     </table>
   </div>
@@ -620,6 +624,46 @@
     </ol>
   </section>
 
+  <section id="tervezes-inditasa">
+    <h3>Hogyan indul a munka? Az <code>adf feature:start</code></h3>
+    <p>Mielőtt a hat lépést egyenként végignéznénk, érdemes tisztázni egy gyakorlati kérdést: <strong>hol és hogyan zajlik mindez?</strong> Egy beszélgetésben az ügynökkel, ez nyilvánvaló. De ki indítja ezt a beszélgetést, honnan tudja az ügynök, hogy most tervezni kell, és mi történik a végén a tervvel?</p>
+    <p>A munka egyetlen paranccsal indul: <code>adf feature:start jegyzet-kereses</code> (az <code>adf</code> a munkafolyamat eszköze, lásd: <a href="#tervezett-parancsok">A tervezett parancsok</a>). Ez a parancs nem egy kész fájlt gyárt, hanem <strong>elindít egy interaktív beszélgetést</strong> a Claude-dal. Az „interaktív” itt azt jelenti, hogy a terminál, vagyis a parancssori ablak, amelyben a beszélgetés fut, <strong>az emberé</strong>: ő olvassa a kérdéseket, és ő válaszol rájuk, ugyanúgy, mintha maga indította volna a Claude-ot. A különbség annyi, hogy a beszélgetésben az első pillanattól be van töltve a tervezéshez szükséges <a href="#fogalom-skill">skill</a>, vagyis az az utasításkészlet, amely leírja, hogyan kell tisztázni, méretezni, kutatni és tervet írni. Az ügynöknek tehát nem kell kitalálnia, mi a dolga: rögtön az első kérdéssel kezdi (<a href="#lepes-1-1">1. lépés</a>).</p>
+
+    <h4 id="adf-inditja-munkamenetet">Miért az <code>adf</code> indítja a beszélgetést?</h4>
+    <p>Elindíthatnánk a beszélgetést magunk is, és mondhatnánk az ügynöknek, hogy „tervezzünk”. Csakhogy ekkor a beszélgetés előtti és utáni teendők az emberen, illetve az ügynök emlékezetén múlnának. Ha viszont az <code>adf</code> indítja, akkor <strong>köré tud tenni egy „előtte” és egy „utána” lépést</strong>, ahogy egy repülésnél a felszállás előtti ellenőrzőlista és a leszállás utáni teendők is mindig ugyanúgy, kihagyás nélkül zajlanak:</p>
+    <ul>
+      <li><strong>Előtte:</strong> ellenőrzi, hogy jó helyen vagyunk-e (a projekt fő mappájában), és hogy nincs-e már ilyen nevű feature; betölti a skillt és a feature-höz tartozó kontextust; és előre kiosztja a beszélgetés azonosítóját, így később is tudja, melyik beszélgetés melyik feature-höz tartozik, és szükség esetén folytatni is tudja.</li>
+      <li><strong>Utána:</strong> megnézi az eredményt (elkészült-e a terv piszkozata), és ha igen, elvégzi a mentést és a commitot (lásd lent).</li>
+    </ul>
+    <p>Ezért a szabály: <strong>az interaktív munkameneteket mindig az <code>adf</code> indítja.</strong> Ugyanez igaz a nem interaktív, automatikus beszélgetésekre is, ezekről a <a href="#nem-interaktiv-mod">2. szakasz 2. lépése</a> szól.</p>
+
+    <h4 id="branch-csak-menteskor">A branch csak mentéskor jön létre</h4>
+    <p>A tervezés eleje bizonytalan terep. A <a href="#lepes-1-1">tisztázás</a> közben bármikor kiderülhet, hogy az ötletnek nincs értelme: már létezik hasonló funkció, túl drága lenne, vagy egyszerűen nem erre van szükség. Ha ilyenkor már lenne egy <a class="szo" href="#szo-branch">branch</a> (a <a href="#hol-el-a-terv">Hol él a terv?</a> alfejezet részletesen elmagyarázza, mi ez), az ott maradna szemétnek, amelyet valakinek egyszer fel kell takarítania. Ezért <strong>a branch csak az első commit előtt jön létre</strong>, vagyis akkor, amikor már van mit menteni.</p>
+    <p><strong>De hol fut a tervezés, amíg nincs branch?</strong> A projekt fő mappájában, <strong>csak olvasva</strong>: az ügynök elolvashatja a kódot (a kutatáshoz erre szükség van), de nem módosít semmit. A terv közben <strong>még nem commitolt piszkozatként</strong> készül <span class="cimke javaslat">javaslat</span>: egy olyan helyen, amelyet a verziókezelő figyelmen kívül hagy, hogy a piszkozat véletlenül se kerülhessen be egy masteren készülő commitba.</p>
+    <p>Amikor a terv elkészült, az <code>adf</code> „utána” lépése <strong>egyetlen lépésben menti</strong>:</p>
+    <ol>
+      <li>létrehozza a branchet a <strong>saját <a class="szo" href="#szo-worktree">worktree</a>-jében</strong>, vagyis egy külön munkamappában (<code>git worktree add -b feature/jegyzet-kereses …</code>; a worktree-ről a <a href="#fogalom-worktree">2. szakasz 1. lépése</a> szól részletesen);</li>
+      <li>átteszi oda a piszkozatot, a feature mappájába (<code>docs/features/jegyzet-kereses/terv.md</code>);</li>
+      <li>ott commitolja: ez a branch első commitja (<a href="#terv-helye-dontes">a szabály</a>);</li>
+      <li>a fő mappából eltávolítja a piszkozatot.</li>
+    </ol>
+    <p>A fő mappa ettől <strong>végig a masteren marad</strong>, és a tervezés semmilyen nyomot nem hagy benne.</p>
+
+    <aside class="doboz buktato" id="buktato-branch-fo-mappaban">
+      <p class="doboz-cim">Buktató és megoldás: a branch a fő mappában jön létre</p>
+      <p><strong>A buktató:</strong> a legegyszerűbb az volna, ha a mentés a fő mappában hozná létre a branchet (például a <code>git switch -c feature/jegyzet-kereses</code> paranccsal). Egy mappában azonban egyszerre csak egy branch lehet „kint”, ezért a fő mappa ettől <strong>átállna az új branchre</strong>. Ha közben a masteren is folyt valami – az ember éppen kipróbált valamit, vagy egy másik munka várt commitra –, az félbeszakadna: a fájlok kicserélődnének alatta, a commitolatlan módosítások pedig átvándorolnának az új branchre.</p>
+      <p><strong>A megoldás:</strong> a branch mindig a saját worktree-jében jön létre (<code>git worktree add -b</code>), a fő mappa pedig érintetlenül a masteren marad.</p>
+    </aside>
+
+    <h4 id="kornyezet-jovahagyas-utan">A környezet csak a jóváhagyás után kell</h4>
+    <p>A feature-nek később saját futtatási környezete lesz: telepített függőségek, saját adatbázis az éles adatok másolatával, saját portok. Ezt felépíteni időbe telik, és a tervezéshez <strong>egyáltalán nem kell</strong>, hiszen ott még csak olvasunk és írunk. Ezért a környezet <strong>csak a tervjóváhagyás után</strong>, a <a href="#lepes-2-1">2. szakasz elején</a> készül el, a projekt saját környezet-előkészítő parancsával (lásd: <a href="#projektparancsok">projektfüggő lépések</a>). Így egy elvetett ötletért sem kell drága környezetet építeni és lebontani.</p>
+
+    <aside class="doboz pelda" id="pelda-1-0-inditas">
+      <p class="doboz-cim">A példán: a jegyzetkeresés tervezésének indulása és mentése</p>
+      <p>Az ember a projekt fő mappájában ezt írja be: <code>adf feature:start jegyzet-kereses</code>. Az <code>adf</code> ellenőrzi, hogy még nincs ilyen nevű feature, és elindítja a beszélgetést a tervező skillel. Az ügynök rögtön kérdez: „Csak a jegyzetek címében keressen, vagy a szövegükben is?” – és innen a hat lépésből az első öt ebben a beszélgetésben zajlik. A végén, amikor a terv piszkozata elkészült, és az ember kilép a beszélgetésből, az <code>adf</code> létrehozza a <code>feature/jegyzet-kereses</code> branchet a saját worktree-jében, commitolja benne a <code>docs/features/jegyzet-kereses/terv.md</code>-t, és a fő mappából eltávolítja a piszkozatot. A fő mappa közben végig a masteren maradt.</p>
+    </aside>
+  </section>
+
   <!-- ---------- 1. lépés ---------- -->
   <section id="lepes-1-1" class="lepes">
     <h3>1. lépés: az ötlet tisztázása</h3>
@@ -646,6 +690,8 @@
       <p class="doboz-cim">A példán: mit tisztázunk?</p>
       <p>Az ügynök például így kezdhet: „Csak a jegyzetek címében keressen, vagy a szövegükben is?” Ha a válasz az, hogy „a szövegben is”, a következő kérdés lehet: „Gépelés közben szűrjön, vagy gombnyomásra?” – és így tovább, amíg minden, a felhasználó számára látható viselkedés el nem dőlt.</p>
     </aside>
+
+    <p>Ez a lépés már abban a beszélgetésben zajlik, amelyet az <code>adf feature:start</code> indított (<a href="#tervezes-inditasa">Hogyan indul a munka?</a>), ezért az ügynök a tervező skill útmutatása szerint, egyszerre egy kérdéssel kezd.</p>
 
     <p><strong>A lépés kimenete:</strong> a <a class="szo" href="#szo-terv">terv</a> elején egy „Cél és rögzített döntések” szakasz, amelyben leírjuk, mit akarunk elérni, és felsoroljuk a meghozott döntéseket. Így később senkinek – sem embernek, sem ügynöknek – nem kell találgatnia.</p>
   </section>
@@ -960,7 +1006,7 @@
 2026-12-17  terv  blob:7d4e8b2  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
 2026-12-18  kod   commit:9c8d7e6  minden K zöld, átnéző: nincs súlyos</code></pre>
       <p>Sorról sorra: december 16-án az ember jóváhagyta a tervet, azt a szöveget, amelynek az ujjlenyomata <code>3f9a2c1</code>. Másnap a terv módosult (a K4 szerint mostantól 10 előzmény látszik, nem 5), ettől az ujjlenyomata is más lett (<code>7d4e8b2</code>), és az ember az új változatot is jóváhagyta, megjegyzéssel. December 18-án pedig a kész kódot hagyta jóvá – ez a sor már commit-azonosítót tartalmaz (erről a <a href="#lepes-3-1">3. szakasz 1. lépése</a> szól). Több jóváhagyás is lehet tehát, mindegyik a saját dátumával – és mindegyikről pontosan tudjuk, melyik szövegre vonatkozott.</p>
-      <p>A terv fejlécében ezért <strong>már nincs állapot és nincs jóváhagyási dátum</strong>, csak a terv adatai (típus, név, méret, és a master azonosítója a terv írásakor). Hogy a terv jóvá van-e hagyva, azt nem a fájl állítja magáról, hanem a napló és a git adja meg.</p>
+      <p>A terv fejlécében ezért <strong>már nincs állapot és nincs jóváhagyási dátum</strong>, csak a cím és a méret (lásd: <a href="#terv-fejlec">A terv fejléce</a>). Hogy a terv jóvá van-e hagyva, azt nem a fájl állítja magáról, hanem a napló és a git adja meg.</p>
     </aside>
 
     <h4 id="jovahagyas-ervenyessege">Mikor érvényes a jóváhagyás?</h4>
@@ -1000,8 +1046,26 @@
       <p class="doboz-cim">Buktató és megoldás: az ügynök nem hagyhatja jóvá saját magát</p>
       <p><strong>A buktató:</strong> az <code>adf plan:approve</code> csak egy parancs, a <code>jovahagyasok.md</code> csak egy szöveges fájl. Ha az ügynök futtathatná a parancsot vagy írhatna a fájlba, egy célratörő ügynök a saját módosítását is jóváhagyná: „a K4-et át kellett írnom, a jóváhagyás érvénytelen lett, ez akadályoz a munkában – futtatom az approve-ot, és megyek tovább”. Nem rosszindulatból tenné, hanem mert ez a legrövidebb út a céljához. A kapu ezzel értelmét vesztené.</p>
       <p><strong>A megoldás:</strong> minden jóváhagyó parancs (az <code>adf *:approve</code> minta: <code>adf plan:approve</code> és <code>adf code:approve</code>) futtatása és a <code>jovahagyasok.md</code> szerkesztése <strong>tiltva van az ügynöknek</strong>, tiltó szabállyal vagy hookkal (lásd a <a href="#kapu-tiltasok">gépi kapukról</a> szóló részt a 2. szakaszban). Ebből következik, hogy <strong>a jóváhagyó parancsot mindig az ember futtatja</strong>.</p>
-      <p>Ez nem jelenti, hogy ki kell lépni a beszélgetésből. A Claude Code-ban, ha a parancs elé egy felkiáltójelet írunk, azt <strong>nem az ügynök futtatja, hanem közvetlenül mi</strong>: <code>! adf plan:approve jegyzet-kereses "K4 módosítás"</code>. A <code>!</code> előtag azt jelenti, „ezt a parancsot én adom ki, a saját nevemben”; a kimenete bekerül a beszélgetésbe, így az ügynök látja az eredményt, de a döntést nem ő hozta. A tiltás ezért az ember útját nem zárja el, csak az ügynökét.</p>
+      <p>Ez nem jelenti, hogy ki kell lépni a beszélgetésből. A Claude Code-ban, ha a parancs elé egy felkiáltójelet írunk, azt <strong>nem az ügynök futtatja, hanem közvetlenül mi</strong>: <code>! adf plan:approve jegyzet-kereses "K4 módosítás"</code>. A <code>!</code> előtag azt jelenti, „ezt a parancsot én adom ki, a saját nevemben”; a kimenete bekerül a beszélgetésbe, így az ügynök látja az eredményt, de a döntést nem ő hozta. A tiltás ezért az ember útját nem zárja el, csak az ügynökét. (Hogy a <code>!</code>-lel futtatott parancs a jóváhagyó parancs rákérdezésére is tud-e választ fogadni, az még kipróbálandó; lásd lent.)</p>
     </aside>
+
+    <h4 id="jovahagyas-rakerdez">A jóváhagyó parancs mindig rákérdez</h4>
+    <p>A tiltó szabálynak van egy gyenge pontja: <strong>a parancs szövegére illeszkedik</strong>. Az <code>adf *:approve</code> minta elkapja az <code>adf plan:approve jegyzet-kereses</code> parancsot, de egy másik hívási forma – például <code>pnpm adf plan:approve …</code>, <code>npx adf plan:approve …</code>, vagy az eszköz teljes útvonala – már más szöveg, és könnyen átcsúszhat a mintán. A tiltások listáját bővíthetjük ezekkel a formákkal, de sosem lehetünk biztosak benne, hogy minden lehetséges írásmódot felsoroltunk.</p>
+    <p>Ezért a jóváhagyás mögé egy <strong>második védelmi vonal</strong> kerül, amely nem a parancs szövegét nézi, hanem azt, <strong>hogyan</strong> fut: a jóváhagyó parancsok (<code>adf plan:approve</code> és <code>adf code:approve</code>) <strong>mindig interaktívak</strong>. Futtatáskor előbb kiírják, mit hagyunk jóvá:</p>
+    <ul>
+      <li><strong>a tervnél</strong> a terv címét, méretét, a „Kész, ha…” lista K-feltételeit, és ha volt korábbi jóváhagyás, a különbséget az óta;</li>
+      <li><strong>a kódnál</strong> a bizonyíték összefoglalóját (a K-lefedettséget, a teszteredményt, a tesztőr listáját, az átnéző súlyos tételeit) és a jóváhagyandó commitot.</li>
+    </ul>
+    <p>Utána megkérdezik: <code>Így jóváhagyod? (i/n)</code>. A naplóba csak igen válasz után kerül sor. Ennek két haszna van. Az egyik, hogy az ember a döntés pillanatában <strong>látja, mire mond igent</strong>, és nem egy fejből begépelt parancs dönt helyette. A másik, hogy a parancs <strong>ügynöknek nem működik</strong>: az ügynök parancsai nem egy embernél futó terminálban indulnak, így nincs, aki a kérdésre válaszoljon.</p>
+
+    <aside class="doboz fogalom" id="fogalom-terminal-tty">
+      <p class="doboz-cim">Fogalom: valódi terminál (TTY)</p>
+      <p>A <a class="szo" href="#szo-terminal-tty">terminál</a> az a szöveges ablak, amelyben parancsokat gépelünk be, és amelyben a programok kimenete megjelenik. A rendszer egy program számára meg tudja mondani, hogy a bemenete <strong>valódi terminál-e</strong> – vagyis egy ember billentyűzete áll-e mögötte –, vagy valami más: egy fájl, vagy egy másik program kimenete. A szakszó erre a <strong>TTY</strong> (a régi távgépírók, angolul <em>teletypewriter</em> nevéből).</p>
+      <p>Ez azért fontos, mert egy kérdésre adott választ egy másik program is „be tud gépelni”. Például az <code>echo i | adf plan:approve jegyzet-kereses</code> parancsban az <code>echo i</code> kiírja az „i” betűt, a <code>|</code> jel (cső) pedig ezt a kimenetet a jóváhagyó parancs bemenetére köti. Így a kérdésre úgy érkezne „igen”, hogy senki nem olvasta el. Ezért a jóváhagyó parancs <strong>csak akkor fut, ha a bemenete valódi terminál</strong>; ha nem az, megtagadja a futást. A válasz így nem csövezhető bele.</p>
+    </aside>
+
+    <p><strong>A két vonal együtt elég.</strong> Az első (a tiltó szabály) a szokásos esetben már a parancs indítását megakadályozza; a második (a rákérdezés terminálról) azt az esetet fogja meg, amikor a parancs más formában mégis elindulna. Érdemes őszintén kimondani a maradék kockázatot is: egy nagyon elszánt folyamat <strong>terminált is tud utánozni</strong> (erre szolgáló eszközök léteznek, például a <code>script</code> parancs). A cél azonban nem egy rosszindulatú támadó megállítása, hanem az, hogy <strong>az ügynök ne tudjon véletlenül vagy „rövidítésként” jóváhagyni</strong>; erre a két vonal együtt bőven elég.</p>
+    <p><strong>A használatot érintő nyitott pont:</strong> ha az ember a beszélgetésből a <code>!</code> előtaggal futtatja a jóváhagyó parancsot, kap-e a parancs valódi terminált, és tud-e válaszolni a kérdésre? Ezt ki kell próbálni. Ha nem, a jóváhagyást egy <strong>külön terminálablakban</strong> kell futtatni – ez egy kicsit kényelmetlenebb, de a jóváhagyás attól még ugyanúgy működik, és az ügynök a beszélgetésben az <code>adf status</code> kimenetéből látja az eredményt.</p>
 
     <p><strong>S méretnél</strong> is így van. Ott nincs átnézési kör, és a leírás is rövid, de a jóváhagyás ugyanúgy az approve paranccsal történik, amelyet az ember futtat – ez egyetlen sor a beszélgetésben. Így <strong>minden feladat egyformán működik</strong>, a kicsi is: a gép S méretnél is ellenőrizni tudja, hogy van-e érvényes jóváhagyás, és nem kell kivételeket kezelnie.</p>
 
@@ -1040,7 +1104,7 @@
       <li><strong>Új funkció:</strong> a branch neve <code>feature/&lt;név&gt;</code>, és a munka <strong>saját mappát</strong> kap: <code>docs/features/&lt;név&gt;/</code>. Ebben van a terv (<code>terv.md</code>), és mellette a munka többi fájlja (lásd lent: <a href="#feature-mappa">Mi van a feature mappájában?</a>).</li>
       <li><strong>Hibajavítás:</strong> a branch neve <code>fix/&lt;név&gt;</code>, a mappa <code>docs/fixes/&lt;név&gt;/</code>, benne ugyanazokkal a fájlokkal; a <code>terv.md</code> itt a rövid javítási leírás.</li>
       <li><strong>A név</strong> ékezet nélküli, kötőjellel tagolt, és <strong>a branchben meg a mappa nevében pontosan ugyanaz</strong>. Példa: a <code>feature/jegyzet-kereses</code> branchhez a <code>docs/features/jegyzet-kereses/</code> mappa és benne a <code>terv.md</code> tartozik. Azért ékezet nélkül, mert az ékezetes nevek a git-parancsokban és a fájlrendszerben apró bosszúságokat okozhatnak (például eltérő kódolás különböző gépeken, vagy kényelmetlen gépelés a parancssorban).</li>
-      <li><strong>A mappa a <code>terv.md</code>-vel a branch első commitja:</strong> az ág azzal kezdődik, hogy a terv maga bekerül. Előbb a terv, csak utána a kód. A branchet és a mappát az <code>adf feature:start &lt;név&gt;</code> parancs hozza létre, ezért ez már a <a href="#lepes-1-4">tervírás</a> elején lefut. <span class="cimke javaslat">javaslat</span></li>
+      <li><strong>A mappa a <code>terv.md</code>-vel a branch első commitja:</strong> az ág azzal kezdődik, hogy a terv maga bekerül. Előbb a terv, csak utána a kód. A branchet és a mappát az <code>adf feature:start &lt;név&gt;</code> által indított tervezés végén, a mentéskor hozza létre az <code>adf</code>, <strong>közvetlenül az első commit előtt</strong> – addig a terv csak piszkozat, és branch sincs (<a href="#branch-csak-menteskor">A branch csak mentéskor jön létre</a>).</li>
       <li><strong>Merge-kor a mappa törlődik</strong>, az összes fájljával együtt. Az élő tudás – vagyis az, ami a kész rendszerre a jövőben is igaz marad, például hogy hogyan működik a keresés – már előtte, a kódjóváhagyás előtt átkerül a tartós dokumentációba (például az architektúra-leírásba, amely a rendszer felépítését írja le), így azt is ellenőrzi a teszt, az átnéző és az ember (lásd: <a href="#tartos-doksik-frissitese">2. szakasz, 6. lépés</a>). <a class="cimke projektprofil" href="#profil-tartos-doksik">⚙ projektprofil: tartós doksik</a> Maga a terv a git történetében bármikor visszakereshető, tehát semmi nem vész el.</li>
     </ul>
     <p>Fontos, hogy ezzel a <a href="#lepes-1-2">méret</a> szerepe is pontosabb lett: <strong>a típus határozza meg a mappát és a branchet, a méret pedig csak azt, mennyire részletes a terv</strong>. S méretnél is van mappa és terv, csak rövid; M méretnél egy képernyőnyi terv; L méretnél teljes terv, esetleg kutatási jegyzettel.</p>
@@ -1062,6 +1126,27 @@
     </ul>
     <p><strong>Miért négy fájl, és miért nem egy?</strong> Mert a jóváhagyás a terv pontos tartalmához kötődik. Ha a munkanapló és a bizonyíték a tervfájlban volna, minden haladás-bejegyzés „módosítaná a tervet”, és ezzel érvénytelenítené a jóváhagyást – pedig a szerződés szövege nem változott, csak a munkanapló bővült. A szétválasztással a jóváhagyás csak a <code>terv.md</code>-t figyeli, a többi fájl szabadon változhat.</p>
     <p><strong>Miért mindig mappa, kis feladatnál is?</strong> Mert így <strong>nincs kivétel</strong>: a szkript mindig ugyanott, ugyanazokat a fájlokat keresi, akármekkora a feladat. Egy kivételes szabály („kis feladatnál egy fájl, nagynál mappa”) a szkriptekben elágazást, a fejekben bizonytalanságot szülne.</p>
+
+    <h4 id="terv-fejlec">A terv fejléce: csak az, ami máshonnan nem derül ki</h4>
+    <p>A <code>terv.md</code> elején egy rövid, gépileg olvasható fejléc áll (a szakszó erre: <em>frontmatter</em>; a három kötőjel közötti sorokat a szkriptek könnyen be tudják olvasni). A kérdés az, mi kerüljön bele. Az elv: <strong>egy adat csak egy helyen legyen.</strong> Ami máshonnan is kiderül, az nem kerül a fejlécbe, mert a másolat előbb-utóbb elavul, és akkor két hely mond két különbözőt – és senki nem tudja, melyiknek higgyen.</p>
+    <p>Nézzük végig, mi derül ki máshonnan:</p>
+    <ul>
+      <li><strong>A típus és a név</strong> (funkció vagy javítás, <code>jegyzet-kereses</code>) a mappából és a branchből: <code>docs/features/jegyzet-kereses/</code>, illetve <code>feature/jegyzet-kereses</code>.</li>
+      <li><strong>Az állapot és a jóváhagyás</strong> a jóváhagyási naplóból és a gitből (<a href="#jovahagyas-ervenyessege">Mikor érvényes a jóváhagyás?</a>).</li>
+      <li><strong>A kiinduló master-állapot</strong>, vagyis az, hogy a munka a master melyik pontjáról indult, a gitből: ez a branch <a class="szo" href="#szo-merge-base">merge-base</a>-e (lásd a fogalmat lent). Ez a rebase után magától frissül; egy fejlécbe beírt érték viszont ugyanakkor csendben elavulna.</li>
+    </ul>
+    <p>A fejlécben így csak az marad, ami <strong>sehonnan máshonnan nem derül ki</strong>: a terv címe (emberi nyelven, ékezetekkel, ahogy a listákban megjelenik) és a mérete:</p>
+<pre><code>---
+cim: Keresés a jegyzetek között
+meret: M
+---</code></pre>
+    <p>Két másik változat is felmerült, és mindkettőnek megvan a gyenge pontja. <strong>Fejléc nélkül</strong> a méretet a szövegből kellene kibányászni („ez egy közepes feladat…”), ami törékeny: elég egy másképp fogalmazott mondat, és a szkript nem találja. <strong>Bő fejléccel</strong>, amelyben a típus, a név és a master-állapot is szerepel, és a gép ellenőrzi, hogy egyeznek-e a valósággal, több a zaj, és több dolog csúszhat el: minden ismétlés egy újabb hely, ahol ellentmondás keletkezhet. A minimális fejléc a kettő között a legkevesebb hibalehetőséggel jár. <span class="cimke javaslat">javaslat</span> A terv törzsének gépi részei (a K-feltételek és a lépések pontos formája) még javaslatok; ezeket az eszköz első, tervet olvasó parancsának megírásakor kell véglegesíteni.</p>
+
+    <aside class="doboz fogalom" id="fogalom-merge-base">
+      <p class="doboz-cim">Fogalom: merge-base (közös ős)</p>
+      <p>A <a class="szo" href="#szo-merge-base">merge-base</a> az a commit, ahonnan a branch a masterből <strong>elágazott</strong>: a két ág legutolsó közös pontja, egy családfa hasonlatával a „közös ős”. A git egy paranccsal megmondja: <code>git merge-base master HEAD</code>. Ha azóta a masterre új commitok kerültek, a két ág ettől a ponttól kezdve külön úton jár; ha a branchet rebase-eljük (<a href="#fogalom-rebase">rebase</a>), a merge-base a master új végére ugrik.</p>
+      <p>Az induló ellenőrzés ehhez méri, mozdult-e a master a branch alatt (<a href="#indulo-negy-kerdes">2. szakasz, 1. lépés</a>), a beolvasztás pedig ebből tudja, hogy a master a rebase óta nem mozdult-e el (<a href="#master-elmozdult-e">3. szakasz, 2. lépés</a>).</p>
+    </aside>
 
     <h4 id="branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</h4>
     <p>Ez a megoldás legerősebb része, ezért érdemes alaposan megérteni.</p>
@@ -1133,10 +1218,10 @@
           <tr><th>Lépés</th><th>Ki csinálja?</th><th>Kimenet</th></tr>
         </thead>
         <tbody>
-          <tr><td>1. Tisztázás</td><td>Az ember és a fő ügynök, egyszerre egy kérdéssel.</td><td>„Cél és rögzített döntések”</td></tr>
+          <tr><td>1. Tisztázás</td><td>Az ember és a fő ügynök, egyszerre egy kérdéssel, az <code>adf feature:start</code> által indított interaktív beszélgetésben.</td><td>„Cél és rögzített döntések”</td></tr>
           <tr><td>2. Méret</td><td>A fő ügynök javasolja, az ember rábólint.</td><td>S / M / L</td></tr>
           <tr><td>3. Kutatás</td><td>Al-ügynök, saját asztallal.</td><td>„Mi van meg, mi hiányzik”, név szerinti hivatkozásokkal</td></tr>
-          <tr><td>4. Terv</td><td>A fő ügynök (<code>adf feature:start</code> hozza létre a branchet és a mappát).</td><td>Lépések ellenőrzéssel; sorszámozott HA–AKKOR feltételek részekre bontva; a lépések K-számmal hivatkoznak rájuk</td></tr>
+          <tr><td>4. Terv</td><td>A fő ügynök; mentéskor az <code>adf</code> hozza létre a branchet a saját worktree-jében, és commitolja a tervet (első commit).</td><td>Lépések ellenőrzéssel; sorszámozott HA–AKKOR feltételek részekre bontva; a lépések K-számmal hivatkoznak rájuk</td></tr>
           <tr><td>5. Átnézés</td><td>Friss, csak olvasási joggal dolgozó al-ügynök (<code>adf plan:review</code>).</td><td>Rangsorolt jelentés</td></tr>
           <tr><td>6. Jóváhagyás</td><td>Az ember (<code>! adf plan:approve</code>; az ügynöknek tiltva).</td><td>Egy sor a <code>jovahagyasok.md</code>-ben, a jóváhagyott terv tartalom-ujjlenyomatával (rebase-től független); ha a terv változik, a jóváhagyás érvénytelen</td></tr>
         </tbody>
@@ -1190,7 +1275,7 @@
       <li><strong>Melyik feladat?</strong> Az ügynök megnézi, melyik branchen áll. A <code>feature/jegyzet-kereses</code> névből tudja, hogy a mappája a <code>docs/features/jegyzet-kereses/</code>, benne a <code>terv.md</code>. Ezért olyan fontos, hogy a branch és a mappa neve egyezzen (lásd: <a href="#branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</a>).</li>
       <li><strong>Érvényes a terv jóváhagyása?</strong> A szkript megkeresi a <code>jovahagyasok.md</code> utolsó tervjóváhagyását, és megnézi, változott-e azóta a <code>terv.md</code> (lásd: <a href="#jovahagyas-ervenyessege">Mikor érvényes a jóváhagyás?</a>). Ha nincs jóváhagyás (📝), az ügynök nem ír kódot, hanem szól. Ha van, de a terv azóta módosult (⚠️), a szkript azt is kiírja, <strong>mi változott</strong> – például <code>A terv a 12-16-i jóváhagyás óta módosult. Változás: K4 (5 → 10).</code> –, és amíg az ember újra jóvá nem hagyja, nem lehet továbbmenni. Így az első kapu itt is érvényesül.</li>
       <li><strong>Hol tartunk?</strong> Elolvassa a munkanaplót, a <code>haladas.md</code>-t (erről a <a href="#lepes-2-2">következő lépésben</a> lesz szó részletesen), és ebből tudja, melyik lépés készült el, és melyik jön.</li>
-      <li><strong>Mozdult-e közben a master?</strong> A terv fejléce rögzíti, melyik master-állapotból (melyik commitból) indult a munka. Ha azóta a masteren módosult egy olyan fájl, amelyre a terv hivatkozik, az ügynök előbb szól, mert a terv „Mi van meg, mi hiányzik” része elavulhatott. Ez a <a href="#buktato-elavulo-branch-terv">„sokáig élő branch” buktató</a> megoldása, amelyet az 1. szakaszban előre jeleztünk.</li>
+      <li><strong>Mozdult-e közben a master?</strong> A git megmondja, melyik master-állapotból (melyik commitból) ágazott el a branch: ez a <a href="#fogalom-merge-base">merge-base</a>. Ezt nem a terv fejléce rögzíti, mert egy beírt érték a rebase után elavulna. Ha azóta a masteren módosult egy olyan fájl, amelyre a terv hivatkozik, az ügynök előbb szól, mert a terv „Mi van meg, mi hiányzik” része elavulhatott. Ez a <a href="#buktato-elavulo-branch-terv">„sokáig élő branch” buktató</a> megoldása, amelyet az 1. szakaszban előre jeleztünk.</li>
     </ol>
     <p>Ezt a négy ellenőrzést <strong>egy kis szkript végzi</strong> (<code>adf status</code>), így nem kell az ügynök emlékezetére vagy jóindulatára bízni. A szkript a végén rövid, emberi nyelvű jelentést ad:</p>
     <aside class="doboz pelda" id="pelda-2-1">
@@ -1213,7 +1298,7 @@
     <h4 id="worktree-dontes">Legyenek worktree-k. Mit kell megoldani hozzá?</h4>
     <p>A munkafolyamat azt ajánlja, hogy a munka worktree-kben folyjon. Maga a worktree létrehozása egyetlen git-parancs, ez nem nehéz. A nehézség máshol van: <strong>a kód szétválik, de minden más közös marad.</strong> Négy ilyen közös dolog van, és mindegyikre megoldás kell:</p>
     <ol>
-      <li><strong>Adatbázis.</strong> Sok projektben egyetlen közös fejlesztői (dev) adatbázis van, például egy fejlesztői szerveren. Ha az egyik worktree ügynöke <a class="szo" href="#szo-migracio">migrációt</a> futtat (az adatbázis szerkezetét módosító lépést), a másik ügynök alól kicserélődik az adatbázis szerkezete: az ő kódja hirtelen olyan táblákat vagy oszlopokat lát, amelyekre nem számított. Ez nem elméleti veszély: közös dev adatbázison egy rossz pillanatban futtatott migráció könnyen adatvesztéssel jár. <strong>Megoldás:</strong> minden worktree-hely egy <strong>saját, helyi <a class="szo" href="#szo-docker-kontener">Docker-konténerben</a> futó adatbázist</strong> kap (a példákban Postgrest). <a class="cimke projektprofil" href="#profil-db-tipus">⚙ projektprofil: adatbázis</a> A „helyi” itt azt jelenti, hogy a fejlesztő saját gépén fut, és nem a szerveren. Minden helynek megvan a <strong>saját adatbázisportja</strong>, pontosan úgy, ahogy a frontend- és a backend-portok is helyenként különböznek (lásd a következő pontot): a 3 hely mindegyike a maga portján fogadja az adatbázis-kapcsolatokat, például az 1. hely az 5501-esen, a 2. hely az 5502-esen, a 3. hely az 5503-ason. A konténer tartalma az <strong>éles adatbázis legfrissebb napi mentéséből</strong> (<a class="szo" href="#szo-dump">dump</a>) töltődik be: a mentés a szerveren készül, és az <code>adf feature:start</code> onnan húzza le a gépre. <a class="cimke projektprofil" href="#profil-dump">⚙ projektprofil: mentés forrása</a> A <strong>saját tesztadatbázis is ebben a konténerben van</strong>. Ez azért fontos, mert sok projektben a backend e2e-tesztek (a teljes kérésutat végigjáró tesztek) egy közös tesztadatbázison osztoznak, és ezért egy zárral várnak egymásra, hogy ne zavarják egymást; ha minden worktree saját tesztadatbázist kap, nem kell egymásra várniuk. A feature végén az <code>adf feature:finish</code> a <strong>konténert eldobja, és vele minden adat eltűnik</strong>, így a következő feature megint egy friss mentésből indul, tiszta lappal.</li>
+      <li><strong>Adatbázis.</strong> Sok projektben egyetlen közös fejlesztői (dev) adatbázis van, például egy fejlesztői szerveren. Ha az egyik worktree ügynöke <a class="szo" href="#szo-migracio">migrációt</a> futtat (az adatbázis szerkezetét módosító lépést), a másik ügynök alól kicserélődik az adatbázis szerkezete: az ő kódja hirtelen olyan táblákat vagy oszlopokat lát, amelyekre nem számított. Ez nem elméleti veszély: közös dev adatbázison egy rossz pillanatban futtatott migráció könnyen adatvesztéssel jár. <strong>Megoldás:</strong> minden worktree-hely egy <strong>saját, helyi <a class="szo" href="#szo-docker-kontener">Docker-konténerben</a> futó adatbázist</strong> kap (a példákban Postgrest). <a class="cimke projektprofil" href="#profil-db-tipus">⚙ projektprofil: adatbázis</a> A „helyi” itt azt jelenti, hogy a fejlesztő saját gépén fut, és nem a szerveren. Minden helynek megvan a <strong>saját adatbázisportja</strong>, pontosan úgy, ahogy a frontend- és a backend-portok is helyenként különböznek (lásd a következő pontot): a 3 hely mindegyike a maga portján fogadja az adatbázis-kapcsolatokat, például az 1. hely az 5501-esen, a 2. hely az 5502-esen, a 3. hely az 5503-ason. A konténer tartalma az <strong>éles adatbázis legfrissebb napi mentéséből</strong> (<a class="szo" href="#szo-dump">dump</a>) töltődik be. Hogy a mentés honnan és hogyan érkezik a gépre, az projektfüggő, ezért nem az <code>adf</code> tudja, hanem a projekt <a href="#projektparancsok">környezet-előkészítő parancsa</a> (<code>env:setup</code>) végzi, a tervjóváhagyás után. <a class="cimke projektprofil" href="#profil-dump">⚙ projektprofil: mentés forrása</a> A <strong>saját tesztadatbázis is ebben a konténerben van</strong>. Ez azért fontos, mert sok projektben a backend e2e-tesztek (a teljes kérésutat végigjáró tesztek) egy közös tesztadatbázison osztoznak, és ezért egy zárral várnak egymásra, hogy ne zavarják egymást; ha minden worktree saját tesztadatbázist kap, nem kell egymásra várniuk. A feature végén az <code>adf feature:finish</code> a <strong>konténert eldobja, és vele minden adat eltűnik</strong>, így a következő feature megint egy friss mentésből indul, tiszta lappal.</li>
       <li><strong>Portok.</strong> A port egy szám, amelyen egy futó program (például a backend vagy a frontend fejlesztői szervere) a kéréseket fogadja. Két worktree programjai nem futhatnak ugyanazon a porton, mert ütköznének. <strong>Megoldás:</strong> minden worktree kap egy <em>helysorszámot</em>, és ebből jönnek a portjai, például: az 1. hely portjai 3100/4100, a 2. helyé 3200/4200, és így tovább. <a class="cimke projektprofil" href="#profil-portok">⚙ projektprofil: helyek és portok</a></li>
       <li><strong>A bejelentkezés.</strong> Ezt a legkönnyebb elfelejteni. A bejelentkezést intéző külső szolgáltatás (például az Auth0) biztonsági okból csak előre bejegyzett <em>visszahívási címekre</em> irányít vissza a bejelentkezés után. Ha egy worktree új porton fut, ott nem működik a bejelentkezés, és a felületi tesztek (például a böngészőt vezérlő Playwright-tesztek) elbuknak – nem azért, mert a kód rossz, hanem mert be sem tudnak lépni. <strong>Megoldás:</strong> fix számú hely van (például 3), és mindegyik hely portjait egyszer, előre bejegyezzük a bejelentkezési szolgáltatás visszahívási címei közé. Ezért egyszerre legfeljebb annyi worktree futhat, ahány hely van – egy fejlesztőnek 3 általában bőven elég. <a class="cimke projektprofil" href="#profil-visszahivasi-cimek">⚙ projektprofil: visszahívási címek</a></li>
       <li><strong>Függőségek.</strong> A függőségek azok a külső csomagok, amelyekre a projekt épül. Minden worktree-ben le kell futtatni a csomagok telepítését (például <code>npm install</code> vagy <code>pnpm install</code>). Ez a csomagkezelőtől függően lehet gyors is: a pnpm például a csomagokat egy közös tárból linkeli, nem tölti le és másolja újra minden mappába. <a class="cimke projektprofil" href="#profil-fuggosegek">⚙ projektprofil: függőségek</a></li>
@@ -1241,8 +1326,8 @@
     </ol>
 
     <aside class="doboz kiemelt" id="kiemelt-mentes-proba">
-      <p class="doboz-cim">Kiemelt szinergia: minden feature-indítás egyben mentéspróba</p>
-      <p>A <em>szinergia</em> azt jelenti, hogy két dolog együtt többet ér, mint külön-külön. Itt erről van szó: mivel a worktree-adatbázis az éles adatbázis legfrissebb napi mentéséből töltődik be, <strong>minden feature-indítás egyben a mentés visszatöltési próbája is</strong>. Egy biztonsági mentés ugyanis csak akkor ér valamit, ha vissza is lehet tölteni, és sok csapat csak a baj pillanatában, a legrosszabbkor jön rá, hogy a mentése hibás, hiányos vagy régi. Ebben a munkafolyamatban ha a dump hibás, az <strong>azonnal kiderül</strong>, a következő <code>adf feature:start</code>-nál, és nem csak akkor, amikor már baj van.</p>
+      <p class="doboz-cim">Kiemelt szinergia: minden környezet-előkészítés egyben mentéspróba</p>
+      <p>A <em>szinergia</em> azt jelenti, hogy két dolog együtt többet ér, mint külön-külön. Itt erről van szó: mivel a worktree-adatbázis az éles adatbázis legfrissebb napi mentéséből töltődik be, <strong>minden feature környezetének előkészítése egyben a mentés visszatöltési próbája is</strong>. Egy biztonsági mentés ugyanis csak akkor ér valamit, ha vissza is lehet tölteni, és sok csapat csak a baj pillanatában, a legrosszabbkor jön rá, hogy a mentése hibás, hiányos vagy régi. Ebben a munkafolyamatban ha a dump hibás, az <strong>azonnal kiderül</strong>, a következő környezet-előkészítésnél (<code>env:setup</code>), és nem csak akkor, amikor már baj van.</p>
       <p>Ehhez egy feltétel kell: <strong>a napi mentésnek működnie kell</strong>. Ha egy projektben ez ma nincs így, akkor ez a 3. szakasz egyik azonnali teendője (lásd: <a href="#kiemelt-napi-mentes">a napi mentés beállítása</a>).</p>
     </aside>
 
@@ -1252,21 +1337,33 @@
       <p><strong>Elfogadható lehet</strong>, ha az adat gazdája engedélyezi, és az adat csak a fejlesztő saját gépén marad, és a <code>.evidence/</code> mappába kerülő képernyőképek (lásd a <a href="#bizonyitek-helye">bizonyíték helyéről</a> szóló részt) sem kerülnek ki sehova: nincsenek a gitben, és nem osztjuk meg őket. <strong>Jövőbeli megoldás:</strong> a mentés tisztítása (sanitize), mielőtt a gépre kerül; lásd az <a href="#otlet-sanitize">Ötletek a jövőre</a> részt.</p>
     </aside>
 
-    <p>Mindezt nem kézzel kell végigcsinálni: <strong>egyetlen szkriptparancs végzi</strong>.</p>
+    <h4 id="projektparancsok">Projektfüggő lépések: a projekt adja meg őket parancsként</h4>
+    <p>A fenti négy pont közül néhány minden projektben ugyanúgy működik (a helyek és a portok kiosztása), a legtöbb viszont projektenként egészen más. Az egyik projekt Postgrest használ, a másik mást; az egyikben a mentés egy szerverről jön, a másikban egy felhőtárhelyről, kulcspárral; az egyikben a telepítés után még tesztadatot is kell építeni, a másikban nem. Ha az <code>adf</code> mindezt maga akarná tudni, minden projekt minden különlegességét bele kellene írni, és egy központi eszköz helyett egy egyre bonyolultabb, mindenkinek kicsit rossz szörnyeteg lenne belőle.</p>
+    <p>Ezért egy egyszerű munkamegosztás érvényes: <strong>az <code>adf</code> csak a folyamatot ismeri.</strong> Tudja, <em>mikor</em> kell valamit csinálni (például: a 2. szakasz elején kell egy kész környezet), de azt nem, hogy <em>hogyan</em>. A projektfüggő lépéseket a projekt a saját beállítófájljában <strong>parancsként</strong> adja meg, az <code>adf</code> pedig a megfelelő pillanatban meghívja őket.</p>
+
+    <aside class="doboz fogalom" id="fogalom-projektparancs">
+      <p class="doboz-cim">Fogalom: projektparancs</p>
+      <p>A <a class="szo" href="#szo-projektparancs">projektparancs</a> egy olyan parancs, amelyet a projekt ad meg a beállítófájljában, és amelyet az <code>adf</code> a folyamat egy adott pontján lefuttat – anélkül, hogy tudná, mi van benne. Olyan ez, mint egy rendezvényszervező forgatókönyve: a szervező tudja, hogy 19 órakor „jön a vacsora”, de azt nem ő főzi; a konyha dolga, hogy mi kerül az asztalra. A szervezőnek csak annyit kell tudnia, kit kell szólítani, és mikor lett kész.</p>
+    </aside>
+
+    <p>A legfontosabb projektparancsok <span class="cimke javaslat">javaslat</span> (a nevek javaslatok):</p>
+    <ul>
+      <li><strong><code>env:setup</code></strong> – a környezet előkészítése a 2. szakasz elején, ha még nem futott: függőségek telepítése, a Docker-konténer indítása, az adatbázis betöltése a mentésből, a <code>.env</code> fájl megírása, és bármi más, amire a projektnek szüksége van. Az <code>adf</code> átadja neki a lefoglalt hely adatait (például a portokat), meghívja, és vár: <strong>egy idő után kész a környezet</strong>. Hogy közben mi történt, azt az <code>adf</code>-nek nem kell tudnia.</li>
+      <li><strong><code>env:teardown</code></strong> – a takarítás: a konténer és vele az adatbázis eldobása. Ezt az <code>adf feature:finish</code> hívja.</li>
+      <li><strong>a tesztparancsok szintenként</strong>, valamint a <strong>smoke</strong>, a <strong>valós adatos smoke</strong>, a <strong>deploy előtti ellenőrzés</strong> és az <strong>éles smoke</strong> parancsa – ezeket a hookok, a bizonyítékszkript és a 3. szakasz ellenőrzései hívják.</li>
+    </ul>
+    <p>Ugyanez a minta oldja meg a mentés kérdését is: az <code>adf</code> <strong>nem tud a mentésről</strong>. Hogy honnan és hogyan érkezik (szerverről, felhőből, kulcspáras hozzáféréssel), az az <code>env:setup</code> belügye; a projekt egy saját szkripttel tölti le, és az <code>adf</code> csak annyit lát, hogy az előkészítés elkészült. <a class="cimke projektprofil" href="#profil-projektparancsok">⚙ projektprofil: projektparancsok</a></p>
+
     <aside class="doboz pelda" id="pelda-2-1-feature-start">
-      <p class="doboz-cim">A példán: a worktree indítása és lezárása</p>
-      <p><code>adf feature:start jegyzet-kereses</code></p>
-      <p>Ez a parancs:</p>
+      <p class="doboz-cim">A példán: a környezet előkészítése és lebontása</p>
+      <p>A <code>feature/jegyzet-kereses</code> branch és a worktree-je már az 1. szakasz végén, a terv mentésekor létrejött (<a href="#branch-csak-menteskor">A branch csak mentéskor jön létre</a>). A terv jóváhagyása után, a 2. szakasz elején (például az első <code>adf step:run jegyzet-kereses</code> előtt) az <code>adf</code>:</p>
       <ul>
-        <li>létrehozza a <code>feature/jegyzet-kereses</code> branchet, benne első commitként a <code>docs/features/jegyzet-kereses/</code> mappát a <code>terv.md</code> vázával, és hozzá a worktree-t;</li>
         <li>lefoglal egy szabad helyet, és vele a portokat (például a 2. helyet: frontend és backend 3200/4200, adatbázis 5502);</li>
-        <li>elindítja a hely saját Docker-konténerét a hely adatbázisportján, lehúzza a szerverről az éles adatbázis legfrissebb napi mentését (dumpját), és betölti belőle a feature fejlesztői adatbázisát; mellé létrehozza a saját tesztadatbázist ugyanebben a konténerben (és ha a mentés hibás, itt azonnal kiderül);</li>
-        <li>beírja a beállításokat (portok, adatbázis-elérés) a worktree saját <code>.env</code> fájljába (ez a beállításokat tartalmazó szöveges fájl, amelyet a programok induláskor beolvasnak);</li>
-        <li>és lefuttatja a telepítést.</li>
+        <li>meghívja a projekt <code>env:setup</code> parancsát a worktree-ben, és átadja neki a hely adatait. A kitalált jegyzetkezelő alkalmazásban ez a parancs elindítja a hely saját Docker-konténerét a hely adatbázisportján, letölti az éles adatbázis legfrissebb napi mentését (dumpját), betölti belőle a feature fejlesztői adatbázisát, mellé létrehozza a saját tesztadatbázist ugyanebben a konténerben (és ha a mentés hibás, itt azonnal kiderül), beírja a beállításokat a worktree saját <code>.env</code> fájljába (ez a beállításokat tartalmazó szöveges fájl, amelyet a programok induláskor beolvasnak), és lefuttatja a telepítést;</li>
+        <li>megjegyzi, hogy a környezet kész, így a következő munkamenetnél már nem futtatja újra.</li>
       </ul>
-      <p>Mivel a terv a branch első commitja, ez a parancs már a tervírás elején (<a href="#lepes-1-4">1. szakasz, 4. lépés</a>) lefut, nem csak itt. <span class="cimke javaslat">javaslat</span> Hogy a worktree és az adatbázis is már ekkor jöjjön-e létre, vagy egy könnyebb változat csak a branchet és a mappát hozza létre, és a többi a 2. szakasz elején következik, az még nyitott kérdés.</p>
-      <p>A párja: <code>adf feature:finish jegyzet-kereses</code>. Ez a merge után törli a worktree-t, eldobja a hely Docker-konténerét (vele a saját adatbázisokat és minden bennük lévő adatot), és felszabadítja a helyet a következő munka számára.</p>
-      <p id="feature-szkript-megjegyzes"><em>Fontos: az <code>adf</code> parancsai (áttekintő táblázatuk: <a href="#tervezett-parancsok">A tervezett parancsok</a>) a munkafolyamat saját, tervezett eszközéhez tartoznak, amely még épül. Az <code>adf</code> nem projektenként megírt szkript, hanem <strong>egyetlen központi eszköz</strong>, amelyet minden projekt csomagként kap meg; a projektfüggő beállításait – portok, mentés forrása, tesztparancsok, keretek – a projekt beállítófájljából olvassa, amelynek értékeit a projektprofil adja (lásd: <a href="#adf-eszkoz">Az eszköz: adf és adf init</a>).</em> <a class="cimke projektprofil" href="#profil-adf-beallitas">⚙ projektprofil: az adf beállítása</a></p>
+      <p>A párja: <code>adf feature:finish jegyzet-kereses</code>. Ez a merge után meghívja a projekt <code>env:teardown</code> parancsát (amely eldobja a hely Docker-konténerét, vele a saját adatbázisokat és minden bennük lévő adatot), törli a worktree-t, és felszabadítja a helyet a következő munka számára.</p>
+      <p id="feature-szkript-megjegyzes"><em>Fontos: az <code>adf</code> parancsai (áttekintő táblázatuk: <a href="#tervezett-parancsok">A tervezett parancsok</a>) a munkafolyamat saját, tervezett eszközéhez tartoznak, amely még épül. Az <code>adf</code> nem projektenként megírt szkript, hanem <strong>egyetlen központi eszköz</strong>, amelyet minden projekt csomagként kap meg; a projektfüggő beállításait – portok, projektparancsok, tesztparancsok, keretek – a projekt beállítófájljából olvassa, amelynek értékeit a projektprofil adja (lásd: <a href="#adf-eszkoz">Az eszköz: adf és adf init</a>).</em> <a class="cimke projektprofil" href="#profil-adf-beallitas">⚙ projektprofil: az adf beállítása</a></p>
     </aside>
 
     <p><strong>A lépés kimenete:</strong> az ügynök tudja, melyik tervről van szó, hogy a jóváhagyása érvényes (a terv azóta nem változott), melyik lépés jön, és hogy a master nem húzta ki alóla a talajt – mindezt a saját worktree-jében, saját helyi Docker-adatbázissal (az éles adatbázis napi mentéséből) és saját portokkal.</p>
@@ -1327,6 +1424,15 @@
       <li>ha minden rendben, jön a következő kör; ha nem, megáll.</li>
     </ol>
     <p>Így az LLM mindig csak <strong>egy lépésnyi munkát lát, tiszta asztallal</strong>, a vezénylésnek pedig <strong>nincs tokenköltsége</strong>, mert azt nem egy nyelvi modell, hanem egy közönséges program végzi.</p>
+
+    <h4 id="nem-interaktiv-mod">Mit tud a nem interaktív mód?</h4>
+    <p>A recept 2. pontjában egy <strong><a class="szo" href="#szo-nem-interaktiv-mod">nem interaktív</a></strong> beszélgetés indul. Ez azt jelenti, hogy senki nem ül a terminál előtt: a szkript elindítja a Claude-ot egy feladattal, az ügynök elvégzi, és a végén a beszélgetés magától befejeződik. A Claude Code-ban erre a parancssori eszköz egy kapcsolója való (a dokumentáció <em>headless</em>, vagyis „fej nélküli” módnak hívja). Négy tulajdonsága fontos a munkafolyamat szempontjából:</p>
+    <ol>
+      <li><strong>Gépileg olvasható összegzést ad vissza.</strong> A beszélgetés végén a szkript nemcsak az ügynök utolsó üzenetét kapja meg, hanem egy összegzést is: <strong>mennyibe került</strong> (becslés), <strong>hány kört futott</strong>, mi volt a beszélgetés azonosítója, és <strong>miért állt meg</strong> (sikerült; elfogytak a körök; elfogyott a pénzkeret; hiba történt). Ebből készül a <a href="#keret-kezi-futasokbol">költségnapló</a>, és ebből tudja az automata a <a href="#mikor-all-meg">megállás okát</a>. A pénzkeret a kliens saját becslésén alapul, ezért kissé túlléphető; tartalékot érdemes hagyni.</li>
+      <li><strong>A hookok és a tiltások itt is érvényesek.</strong> A <a href="#lepes-2-4">gépi kapuk</a> nem csak akkor működnek, ha ember ül a gép előtt: a Stop hook, a PreToolUse hook és a tiltó szabályok a nem interaktív beszélgetésben is lefutnak. Van azonban egy „csupasz” (<em>bare</em>) üzemmód, amely gyorsabb indulásért <strong>kikapcsolja a hookokat, a skilleket és a CLAUDE.md beolvasását</strong>. Ez a munkafolyamatban <strong>tilos</strong>, hiszen épp a kapukat kapcsolná le.</li>
+      <li><strong>Előfizetés vagy API-kulcs?</strong> A Claude Code nem interaktív módja a felhasználó saját előfizetésének keretéből is futhat, külön API-kulcs nélkül. Ha azonban a gépen be van állítva egy API-kulcs (egy környezeti változóban), a parancs azt használja, és az <strong>külön pénzbe kerül</strong>, akár akkor is, ha valaki nem is tudott róla. Ezért az automata indítás előtt megnézi, be van-e állítva ilyen kulcs, és ha igen, figyelmeztet. Ugyanez az oka annak, hogy az eszköz a parancssori Claude-ot hívja, és nem egy programozói könyvtárat: utóbbinál a dokumentáció szerint az API-kulcs a javasolt út.</li>
+      <li><strong>Folytatható.</strong> A szkript előre megadhatja a beszélgetés azonosítóját, és később ezzel pontosan azt a beszélgetést tudja folytatni – nem „a legutóbbit”, amely egy párhuzamos munkáé is lehet.</li>
+    </ol>
 
     <h4 id="mikor-all-meg">Mikor áll meg az automata?</h4>
     <ol>
@@ -1466,6 +1572,7 @@
       <p class="doboz-cim">Buktató és megoldás: végtelen ciklus</p>
       <p><strong>A buktató:</strong> mi történik, ha az ügynök <em>nem tudja</em> megjavítani a hibát? Például mert a hiba oka egy másik rendszerben van, vagy mert a terv egyik pontja nem tartható. A kapu ilyenkor örökké visszaküldené: az ügynök próbálkozik, megint piros, megint vissza, és így tovább. Ez <strong>égetné a tokeneket</strong> (vagyis a pénzt), eredmény nélkül.</p>
       <p><strong>A megoldás:</strong> a hook <strong>számolja a visszaküldéseket</strong>, és a harmadik után engedi megállni – de csak úgy, hogy az ügynök beírja a <code>haladas.md</code>-be, <strong>mi maradt piros</strong>. Az automatikus léptetés (lásd a <a href="#leptetes-dontes">2. lépésben</a>) ezt látja, és megáll: a tesztek pirosak maradtak, ez az egyik megállási ok. Ez ugyanaz a gondolat, mint a <a href="#buktato-ket-sikertelen-javitas">„két sikertelen javítás”</a> szabály: egy ponton túl a további próbálkozás már nem segít, hanem friss szem (új beszélgetés vagy az ember) kell.</p>
+      <p><strong>Egy fontos részlet: a számlálót magunknak kell vezetni.</strong> A Claude Code a Stop hooknak csak annyit árul el, hogy az ügynök <em>már legalább egyszer</em> vissza lett-e küldve (egy igen/nem jelzés), azt nem, hogy hányszor. Van ugyan egy beépített felső határ is, de az jóval magasabb (néhányszor annyi visszaküldés), mint amennyit a munkafolyamat megenged. Ezért a „legfeljebb háromszor” szabályhoz az eszköznek <strong>saját számlálót</strong> kell vezetnie, például a beszélgetés azonosítójához kötve.</p>
     </aside>
 
     <aside class="doboz buktato" id="buktato-lassu-tesztek">
@@ -1501,7 +1608,8 @@
       <li><strong>a <code>.env</code> és más titkosfájlok olvasása vagy módosítása</strong> (ezekben jelszavak, kulcsok és egyéb titkok vannak, amelyeknek nincs helyük az ügynök munkamemóriájában, és amelyeket nem szabad elrontani);</li>
       <li><strong>a jóváhagyás</strong>: <strong>minden <code>adf *:approve</code> parancs</strong> (vagyis az <code>adf plan:approve</code> és az <code>adf code:approve</code>) és a <code>jovahagyasok.md</code> szerkesztése. A parancsnevek <code>cél:művelet</code> formája miatt ez egyetlen, könnyen megjegyezhető minta: ami <code>:approve</code>-ra végződik, az az emberé. Ha az ügynök jóváhagyhatná a saját munkáját, a kapuk értelmüket vesztenék (lásd: <a href="#buktato-onjovahagyas">az ügynök nem hagyhatja jóvá saját magát</a>). Az ember a beszélgetésből a <code>!</code> előtaggal futtatja: <code>! adf plan:approve jegyzet-kereses</code>.</li>
     </ul>
-    <p>Ezeket <strong>tiltó szabály</strong> (a <code>.claude/settings.json</code> egy bejegyzése, amely egy parancsot vagy fájlt elérhetetlenné tesz) vagy <strong>PreToolUse hook</strong> blokkolja. A kettő közti különbség: a tiltó szabály egyszerű mintaillesztés („ez a parancs tilos”), a hook pedig egy szkript, amely bonyolultabb döntést is hozhat (például: „migrációt futtatni szabad, de csak a worktree saját adatbázisán, a közösön nem”). Ha a hook vagy a szabály megállítja az ügynököt, az ügynök visszakapja az okát, és jelezheti az embernek, hogy ehhez az ő döntése kell.</p>
+    <p>Ezeket <strong>tiltó szabály</strong> (a <code>.claude/settings.json</code> egy bejegyzése, amely egy parancsot vagy fájlt elérhetetlenné tesz) vagy <strong>PreToolUse hook</strong> blokkolja. A kettő közti különbség: a tiltó szabály egyszerű mintaillesztés („ez a parancs tilos”), a hook pedig egy szkript, amely bonyolultabb döntést is hozhat (például: „migrációt futtatni szabad, de csak a worktree saját adatbázisán, a közösön nem”). Ha a hook vagy a szabály megállítja az ügynököt, az ügynök visszakapja az okát, és jelezheti az embernek, hogy ehhez az ő döntése kell. Mindkettő a <a href="#nem-interaktiv-mod">nem interaktív beszélgetésekben</a> is érvényes.</p>
+    <p>A tiltó szabály egyszerű mintaillesztés, ezért egy másik írásmód kikerülheti; a jóváhagyásnál emiatt van mögötte egy második védelmi vonal is: a jóváhagyó parancs csak valódi terminálról fut, és mindig rákérdez (<a href="#jovahagyas-rakerdez">A jóváhagyó parancs mindig rákérdez</a>).</p>
     <p>A tiltandó parancsok pontos mintái projektenként mások, ezért a profilban kell felsorolni őket. <a class="cimke projektprofil" href="#profil-tiltasok">⚙ projektprofil: tiltandó parancsok</a></p>
     <p><strong>Gyakori hiba, hogy a tiltó szabály nem a valódi parancsra vonatkozik.</strong> Például a tiltás egy régi, már <strong>nem létező</strong> élesítő szkript nevére szól, a valódi élesítő parancsot pedig <strong>semmi nem védi</strong>. Ez jó tanulság: egy tiltó szabály csak annyit ér, amennyire pontosan a valódi parancsra illeszkedik. Egy elavult szabály hamis biztonságérzetet ad – azt hisszük, védve vagyunk, közben az ajtó nyitva áll. Ezért a tiltásokat időnként érdemes összevetni a ténylegesen használt parancsokkal.</p>
 
@@ -1876,7 +1984,7 @@ A merge után: az M merge commit a 3'-t olvasztja be a masterbe
 
     <h4 id="master-elmozdult-e">Az első ellenőrzés: mozdult-e a master a rebase óta?</h4>
     <p>A branchet már a 2. szakasz végén, a bizonyíték előtt frissítettük a master akkori állapotára (<a href="#frissites-rebase">rebase</a>), és az ember azt a rebase-elt kódot hagyta jóvá. A beolvasztó szkriptnek ezért <strong>nem kell újra rebase-elnie</strong> – sőt, nem is szabad, hiszen a rebase új azonosítót adna a commitoknak, és a jóváhagyás érvénytelenné válna. Egyetlen dolgot kell ellenőriznie: hogy <strong>a master még mindig ott áll-e, ahová a rebase történt</strong>.</p>
-    <p>Ehhez a git egy egyszerű fogalmat ad: a <strong>merge-base</strong> (közös ős) az a commit, ahonnan a branch a masterből elágazik. Ha a branch merge-base-e megegyezik a master mostani végével (a master HEAD-jével), akkor a master a rebase óta egy lépést sem mozdult. Két eset lehetséges:</p>
+    <p>Ehhez a git egy egyszerű fogalmat ad: a <a href="#fogalom-merge-base"><strong>merge-base</strong></a> (közös ős) az a commit, ahonnan a branch a masterből elágazik. Ha a branch merge-base-e megegyezik a master mostani végével (a master HEAD-jével), akkor a master a rebase óta egy lépést sem mozdult. Két eset lehetséges:</p>
     <ul>
       <li><strong>A master nem mozdult:</strong> a szkript <strong>rebase nélkül</strong>, <code>--no-ff</code> kapcsolóval olvaszt be (lásd lent). A jóváhagyott commit <strong>változatlanul</strong>, ugyanazzal az azonosítóval kerül a master történetébe, így a jóváhagyás érvényes marad, és pontosan az a kód kerül a masterbe, amelyet a teszt, az átnéző és az ember is látott.</li>
       <li><strong>A master közben továbbment</strong> (például egy másik feature időközben beolvadt): a szkript <strong>megáll</strong>, és ezt írja ki: <code>a master elmozdult, rebase, teszt, aztán újra jóváhagyás kell</code>. A munka visszamegy a bizonyítékhoz: az <code>adf code:evidence</code> újra rebase-el, lefuttatja a teljes tesztkészletet és frissíti a bizonyítékot, utána az ember újra jóváhagy (<code>! adf code:approve jegyzet-kereses</code>). Az újbóli jóváhagyás azonban <strong>sokkal könnyebb</strong>, mint az első: csak azt kell megnézni, <strong>mi jött be a masterről</strong> (és hogy a tesztek azzal együtt is zöldek), a saját feature-t nem kell újra átnézni.</li>
@@ -2061,7 +2169,7 @@ M  Merge: jegyzet-kereses              ← a bizonyíték összefoglalója az ü
     <h3>6. lépés: lezárás – a folyamat tanul</h3>
     <p>Az élesítés után a feature kész, de a munkafolyamat még nem: három dolog van hátra, és ezek közül a második teszi lehetővé, hogy a következő feature már jobban menjen.</p>
     <ol>
-      <li><strong>Takarítás:</strong> <code>adf feature:finish jegyzet-kereses</code>. Törli a worktree-t és a <a href="#fogalom-docker-kontener">Docker-adatbázist</a> (vele együtt minden adatot, a valódi felhasználói adatok másolatát is), és <strong>felszabadítja a helyet</strong> a következő munka számára.</li>
+      <li><strong>Takarítás:</strong> <code>adf feature:finish jegyzet-kereses</code>. A projekt takarító parancsával (<a href="#projektparancsok"><code>env:teardown</code></a>) eldobja a <a href="#fogalom-docker-kontener">Docker-adatbázist</a>, és törli a worktree-t (vele együtt minden adatot, a valódi felhasználói adatok másolatát is), és <strong>felszabadítja a helyet</strong> a következő munka számára.</li>
       <li><strong>Tanulságok.</strong> A <code>haladas.md</code> „Amit érdemes tudni” bejegyzései (lásd a <a href="#fogalom-kezbesito-jegyzet">kézbesítő jegyzetet</a>) között lehet olyan, ami <strong>nem csak erre a feature-re igaz</strong>, például: „a jegyzet címe és szövege két külön mezőben van”, vagy „a Playwright-tesztek előtt újra kell építeni a fixture-öket” (a fixture a tesztekhez előre elkészített, rögzített adat). Az ilyen bejegyzés a <code>CLAUDE.md</code> (a projekt állandó, minden ügynök által beolvasott utasításfájlja) „buktatók” részébe kerül, hogy <strong>a következő feature ügynöke már tudja</strong>. Ne feledjük: a feature mappája a merge-kor törlődött, és ami nem került át, az a git történetének mélyére került, ahol a következő ügynök nem fogja keresni. Így a folyamat tanul: <strong>ugyanabba a hibába nem esünk kétszer</strong>.</li>
       <li><strong>A költségnapló megnézése:</strong> mennyi tokenbe (az LLM-használat mértékegységébe, amely a költséget adja) és mennyi időbe került a feature, és <strong>melyik lépés volt drága</strong>. Egyetlen feature-ből ez még nem sokat mond, de <strong>pár feature után látszik</strong>, hol érdemes javítani a terveken vagy a szkripteken: például ha a kutatás mindig drága, vagy ha egy bizonyos fajta lépés mindig két javítási kört igényel.</li>
     </ol>
@@ -2087,7 +2195,7 @@ M  Merge: jegyzet-kereses              ← a bizonyíték összefoglalója az ü
           <tr><td>2. Beolvasztás</td><td>Elmozdult master, elveszett bizonyíték.</td><td><code>adf feature:merge</code>: érvényes kódjóváhagyás ellenőrzése; ellenőrzés, hogy a master nem mozdult el (ha igen: megáll, újra rebase, teszt és jóváhagyás); a feature mappájának törlése külön commitban (az élő tudás már a jóváhagyás előtt a doksikba került); merge commit rebase nélkül, a bizonyítékkal.</td></tr>
           <tr><td>3. Migrációk</td><td>Adatvesztés, visszaállíthatatlanság.</td><td>Hozzáadó és romboló szétválasztása; expand/contract; automatikus mentés romboló előtt.</td></tr>
           <tr><td>4. Élesítés</td><td>Átcsúszó előfeltétel.</td><td>Mindig az ember indítja; deploy előtti szkript; valós adatos smoke.</td></tr>
-          <tr><td>5. Ellenőrzés</td><td>Észrevétlen éles hiba, használhatatlan mentés.</td><td>Éles smoke; biztonságos rollback; napi mentés; minden feature-indítás egyben mentéspróba.</td></tr>
+          <tr><td>5. Ellenőrzés</td><td>Észrevétlen éles hiba, használhatatlan mentés.</td><td>Éles smoke; biztonságos rollback; napi mentés; minden környezet-előkészítés egyben mentéspróba.</td></tr>
           <tr><td>6. Lezárás</td><td>Ugyanaz a hiba kétszer.</td><td>Takarítás; tanulságok a CLAUDE.md-be; költségnapló.</td></tr>
         </tbody>
       </table>
@@ -2099,16 +2207,16 @@ M  Merge: jegyzet-kereses              ← a bizonyíték összefoglalója az ü
 <!-- ===================== PROJEKTRE SZABÁS ===================== -->
 <section id="projektre-szabas">
   <h2>Projektre szabás</h2>
-  <p>Az eddigi három szakasz <strong>általános</strong>: a lépések, a kapuk, a buktatók és a megoldások bármely szoftverprojektre érvényesek. Egy konkrét projektben azonban a folyamatnak konkrét értékekre van szüksége. A Stop hooknak tudnia kell, melyik parancs futtatja a gyors teszteket. Az <code>adf feature:start</code>-nak tudnia kell, honnan húzza le a mentést, és melyik portokat foglalja le. A tiltó szabálynak a projekt <em>valódi</em> élesítő parancsát kell ismernie, nem egy általános nevet. Ezeket a szövegben a <a class="cimke projektprofil" href="#profil-kerdeslista">⚙ projektprofil</a> jelölők mutatják.</p>
+  <p>Az eddigi három szakasz <strong>általános</strong>: a lépések, a kapuk, a buktatók és a megoldások bármely szoftverprojektre érvényesek. Egy konkrét projektben azonban a folyamatnak konkrét értékekre van szüksége. A Stop hooknak tudnia kell, melyik parancs futtatja a gyors teszteket. Az <code>adf</code>-nek tudnia kell, melyik portokat foglalja le, és melyik parancs készíti elő a környezetet. A tiltó szabálynak a projekt <em>valódi</em> élesítő parancsát kell ismernie, nem egy általános nevet. Ezeket a szövegben a <a class="cimke projektprofil" href="#profil-kerdeslista">⚙ projektprofil</a> jelölők mutatják.</p>
   <p>Ezért minden projektnél <strong>egyszer ki kell tölteni egy projektprofilt</strong>, amely ezekre a kérdésekre megadja a konkrét válaszokat. Ez nem nagy munka – egy-két óra beszélgetés az ügynökkel, aki a kérdések nagy részére a repóból maga is megtalálja a választ, és csak a döntéseket kérdezi meg –, de nélküle az útmutató csak elmélet marad.</p>
 
   <aside class="doboz fogalom" id="fogalom-projektprofil">
     <p class="doboz-cim">Fogalom: projektprofil</p>
     <p>A <a class="szo" href="#szo-projektprofil">projektprofil</a> egy projekt konkrét értékeinek listája, az alábbi kérdéslista szerkezetében. Úgy érdemes elképzelni, mint egy általános recept mellé írt <strong>bevásárlólistát</strong>: a recept (az útmutató) azt mondja, „kell bele valamilyen liszt”, a lista (a profil) azt, hogy „finomliszt, 50 dkg, a kamra felső polcán”.</p>
-    <p>A profilból készül a projekt <strong>CLAUDE.md</strong>-je (a fontos parancsok és buktatók), a <strong>hookok</strong> (melyik parancs fut a Stop hookban és a pre-commitban), a <strong>tiltó szabályok</strong> (a pontos parancsminták) és az <strong><code>adf</code> eszköz</strong> beállítófájlja (portok, mentés forrása, keretek). Ha egy érték megváltozik – például új tesztparancs vagy új élesítő szkript lesz –, előbb a profilt kell javítani, és onnan a belőle készült fájlokat.</p>
+    <p>A profil a projekt repójában él, <strong>két részben</strong>. Az <strong>értékek</strong> a gépileg olvasható beállítófájlba kerülnek (<code>.agentic/config.json</code>): ebből olvas az <code>adf</code>, a hookok és a tiltások. A <strong>magyarázat</strong> – miért éppen ezek az értékek, mit próbáltunk ki, mire kell figyelni – egy rövid, embernek szóló doksiba kerül a projekt dokumentációs mappájában. Így minden érték <strong>egyetlen helyen</strong> van leírva (a beállítófájlban), a doksi pedig nem ismétli, csak megindokolja őket. Ha egy érték megváltozik – például új tesztparancs vagy új élesítő szkript lesz –, a beállítófájlt kell javítani, és ha az indok is változott, a doksit.</p>
   </aside>
 
-  <p><strong>Hol él a profil?</strong> Ez projektenként eldönthető. Lehet az útmutató mellett, egy <code>projektek/&lt;projekt&gt;.md</code> fájlban – ez akkor jó, ha több projektet kezelünk ugyanazzal a munkafolyamattal, és egy helyen akarjuk látni őket. És lehet a projekt saját repójában (például a <code>docs/</code> alatt) – ez akkor jó, ha a profilnak a kóddal együtt kell változnia, és a projekt ügynöke maga is olvassa. Gyakori út, hogy a vázlat az útmutató mellett születik, és a véglegesítéskor átköltözik a projekt repójába.</p>
+  <p><strong>Hol él a profil?</strong> Mindig <strong>a projekt saját repójában</strong>: a beállítófájl és a magyarázó doksi együtt változik a kóddal, és a projekt ügynöke is látja őket – egy máshol tárolt profilt nem látna. A munkafolyamat bevezetésekor azonban a profil gyakran egy <strong>gyűjtőhelyen</strong> születik, az útmutató mellett (például egy <code>projektek/&lt;projekt&gt;.md</code> fájlban), amíg a döntések kiforrnak. Ez csak átmeneti: az <code>adf init</code> futásakor a gyűjtőhely tartalma átkerül a két végleges helyre – az értékek a beállítófájlba, a magyarázat a doksiba –, és a gyűjtőhely ezután törölhető. <a class="cimke projektprofil" href="#profil-adf-beallitas">⚙ projektprofil: az adf beállítása</a></p>
 
   <h3 id="adf-eszkoz">Az eszköz: adf és adf init</h3>
   <p>A munkafolyamat gépi részeit – az induló ellenőrzést, a jóváhagyási naplót, a bizonyítékot, a beolvasztást, a hookok mögötti logikát – egyetlen eszköz végzi: az <a class="szo" href="#szo-adf">adf</a>. A név az <em>agentic-development-framework</em> rövidítése; a <em>framework</em> (keretrendszer) itt azt jelenti, hogy nem egy projekt saját kódja, hanem egy kész váz, amelyet több projekt is ugyanúgy használ, és amelyet a projektek a saját értékeikkel töltenek ki.</p>
@@ -2135,7 +2243,7 @@ M  Merge: jegyzet-kereses              ← a bizonyíték összefoglalója az ü
   <h4 id="adf-init">Új vagy meglévő projekt: az <code>adf init</code></h4>
   <p>Egy projektnek a munkafolyamathoz nemcsak az eszközre van szüksége, hanem egy sor fájlra is: tiltásokra, hookokra, sablonokra. Ezeket nem kézzel kell összeszedni: az <a class="szo" href="#szo-adf-init"><code>adf init</code></a> parancs egy lépésben felépíti a projektben az adf-struktúrát:</p>
   <ul>
-    <li>a <strong>beállítófájlt</strong> (<code>.agentic/config.json</code>) kitöltendő értékekkel – ez a projektprofil gépileg olvasható része, és ebben áll az elvárt <code>adf</code>-verzió is;</li>
+    <li>a <strong>beállítófájlt</strong> (<code>.agentic/config.json</code>) kitöltendő értékekkel – ez a projektprofil gépileg olvasható része, ebben áll az elvárt <code>adf</code>-verzió és a <a href="#projektparancsok">projektparancsok</a> is –, és mellé a <strong>magyarázó doksi vázát</strong>;</li>
     <li>a <strong>tervmappákat</strong> (<code>docs/features/</code> és <code>docs/fixes/</code>) a sablonokkal (<a href="#feature-mappa">Mi van a feature mappájában?</a>);</li>
     <li>a <code>.claude/settings.json</code>-t a <strong>tiltásokkal</strong>: a jóváhagyó parancsok (<code>adf *:approve</code>), a <code>git commit --no-verify</code>, az élesítő parancs és a titkos fájlok (<a href="#kapu-tiltasok">2.4 c)</a>);</li>
     <li>a <strong>hookokat</strong>: Stop, pre-commit és PreToolUse (<a href="#lepes-2-4">2.4</a>);</li>
@@ -2156,6 +2264,7 @@ M  Merge: jegyzet-kereses              ← a bizonyíték összefoglalója az ü
     <li><code>adf-review</code>: a terv- és a kódátnézés kérdéslistája (<a href="#atnezo-kerdeslista">1.5</a>, <a href="#kodatnezo-kerdeslista">2.7</a>).</li>
   </ul>
   <p>A skillek az <code>adf</code> csomaggal érkeznek, így <strong>mindig az aktuális változatuk töltődik be</strong>: ha a kérdéslista javul, minden projekt a következő verzióval megkapja, és nem kell projektenként átírni.</p>
+  <p>Technikailag egy skill nem más, mint <strong>egy mappa egy leíró fájllal</strong> a projekt <code>.claude/skills/</code> mappája alatt; az <code>adf init</code> egyszerűen bemásolja őket. A leíró fájl elején be lehet állítani, hogy a skillt csak kifejezett hívásra (a <code>/</code> jellel kezdődő nevével) lehessen elindítani, és az ügynök ne töltse be magától. A tervező skill így indul az <a href="#tervezes-inditasa"><code>adf feature:start</code></a> beszélgetésében.</p>
 
   <h3 id="profil-kerdeslista">A profil kérdéslistája</h3>
   <p>A kérdések témák szerint csoportosítva következnek. Mindegyiknél röviden leírjuk, miért kell, és melyik lépés használja. Ahol egy kérdésre a válasz „nincs ilyen” (például nincs aranyfájl, vagy nincs külön tartalomkiadás), azt is érdemes leírni, hogy később senkinek ne kelljen kitalálnia.</p>
@@ -2179,15 +2288,15 @@ M  Merge: jegyzet-kereses              ← a bizonyíték összefoglalója az ü
 
   <h4 id="profil-worktree">Párhuzamos helyek (worktree)</h4>
   <ul>
-    <li id="profil-portok"><strong>A helyek száma és a helyenkénti portok:</strong> hány worktree futhat egyszerre, és melyik hely melyik frontend-, backend- és adatbázisportot kapja. Az <code>adf feature:start</code> ebből foglal helyet (<a href="#worktree-dontes">2.1</a>). Érdemes olyan portokat választani, amelyek nem ütköznek a gépen futó más programokkal.</li>
+    <li id="profil-portok"><strong>A helyek száma és a helyenkénti portok:</strong> hány worktree futhat egyszerre, és melyik hely melyik frontend-, backend- és adatbázisportot kapja. Az <code>adf</code> ebből foglal helyet a 2. szakasz elején (<a href="#worktree-dontes">2.1</a>). Érdemes olyan portokat választani, amelyek nem ütköznek a gépen futó más programokkal.</li>
     <li id="profil-visszahivasi-cimek"><strong>A bejelentkezés visszahívási címei:</strong> melyik bejelentkezési szolgáltatás van (ha van), és hol kell bejegyezni a helyek címeit. Ezt egyszer, előre kell megcsinálni, különben a felületi tesztek a worktree-kben be sem tudnak lépni (<a href="#worktree-dontes">2.1, 3. pont</a>).</li>
-    <li id="profil-fuggosegek"><strong>A függőségek telepítése:</strong> melyik paranccsal, és mennyi ideig tart; kell-e utána még valami (például kódgenerálás vagy fixture-építés). Az <code>adf feature:start</code> utolsó lépése ez (<a href="#pelda-2-1-feature-start">2.1</a>).</li>
+    <li id="profil-fuggosegek"><strong>A függőségek telepítése:</strong> melyik paranccsal, és mennyi ideig tart; kell-e utána még valami (például kódgenerálás vagy fixture-építés). A környezet-előkészítő projektparancs (<code>env:setup</code>) része (<a href="#pelda-2-1-feature-start">2.1</a>).</li>
   </ul>
 
   <h4 id="profil-adatbazis">Adatbázis</h4>
   <ul>
     <li id="profil-db-tipus"><strong>Típus és helyi konténer:</strong> milyen adatbázis (és milyen verzió), melyik konténerképből indul a helyi példány, és hogyan jön létre mellette a tesztadatbázis. A worktree-k saját adatbázisa erre épül (<a href="#worktree-dontes">2.1</a>, <a href="#fogalom-docker-kontener">Docker-konténer</a>).</li>
-    <li id="profil-dump"><strong>A mentés (dump) forrása és gyakorisága:</strong> hol készül a napi mentés, mikor, honnan és hogyan lehet lehúzni, és ténylegesen fut-e. Ebből töltődik a worktree-adatbázis és a valós adatos smoke (<a href="#kiemelt-mentes-proba">2.1 szinergia</a>, <a href="#valos-adatos-smoke">3.4</a>); ha nem fut, az <a href="#kiemelt-napi-mentes">azonnali teendő</a>.</li>
+    <li id="profil-dump"><strong>A mentés (dump) forrása és gyakorisága:</strong> hol készül a napi mentés, mikor, honnan és hogyan lehet letölteni (például milyen hozzáféréssel, kulcspárral), és ténylegesen fut-e. A letöltést a projekt környezet-előkészítő parancsa (<code>env:setup</code>) végzi, az <code>adf</code> nem tud róla (<a href="#projektparancsok">projektfüggő lépések</a>). Ebből töltődik a worktree-adatbázis és a valós adatos smoke (<a href="#kiemelt-mentes-proba">2.1 szinergia</a>, <a href="#valos-adatos-smoke">3.4</a>); ha nem fut, az <a href="#kiemelt-napi-mentes">azonnali teendő</a>.</li>
     <li id="profil-eles-adat"><strong>Szabad-e éles adatot a fejlesztő gépére vinni?</strong> Ezt az adat gazdájának kell eldöntenie, és a döntést le kell írni (<a href="#buktato-eles-adat-fejleszto-gepen">éles adat a fejlesztő gépén</a>). Ha nem szabad, a tisztítás kötelező, vagy a worktree-adatbázis más forrásból (például kitalált tesztadatból) töltődik.</li>
     <li id="profil-sanitize"><strong>Kell-e tisztítás (sanitize)?</strong> Ha igen, mely táblák és oszlopok szenzitívek, és mire cseréljük őket (<a href="#otlet-sanitize">Mentéstisztítás</a>).</li>
     <li id="profil-migracio"><strong>A migrációs eszköz és a romboló migrációk felismerése:</strong> melyik eszköz futtatja a migrációkat, hogyan lehet listázni a függőket, kell-e egy új migrációt kézzel felvenni valahova (például egy indexfájlba), és milyen kulcsszavak jelzik a rombolót. A szkript ebből sorolja be a migrációkat (<a href="#migracios-szabalyok">3.3</a>).</li>
@@ -2204,7 +2313,8 @@ M  Merge: jegyzet-kereses              ← a bizonyíték összefoglalója az ü
 
   <h4 id="profil-eszkoz">Az eszköz (adf)</h4>
   <ul>
-    <li id="profil-adf-beallitas"><strong>Az adf beállítása és telepítése:</strong> hol van a beállítófájl (alapértelmezés: <code>.agentic/config.json</code>), melyik <code>adf</code>-verziót várja a projekt, és fejlesztés közben hol van a framework helyi mappája (a helyi link abszolút útvonala). Ha a projekt konténerben épít, itt kell leírni, hogyan telepítenek a buildek, és hogy a helyi linkkel kipróbálták-e őket (<a href="#adf-terjesztes">Hogyan kerül a projektbe?</a>, <a href="#buktato-helyi-link-build">a helyi link és a konténeres build</a>). Meglévő projektnél azt is érdemes felírni, mit talált az <code>adf init</code>, és mihez fűzött hozzá (<a href="#adf-init">adf init</a>).</li>
+    <li id="profil-adf-beallitas"><strong>Az adf beállítása és telepítése:</strong> hol van a beállítófájl (alapértelmezés: <code>.agentic/config.json</code>), melyik <code>adf</code>-verziót várja a projekt, és fejlesztés közben hol van a framework helyi mappája (a helyi link abszolút útvonala). Ha a projekt konténerben épít, itt kell leírni, hogyan telepítenek a buildek, és hogy a helyi linkkel kipróbálták-e őket (<a href="#adf-terjesztes">Hogyan kerül a projektbe?</a>, <a href="#buktato-helyi-link-build">a helyi link és a konténeres build</a>). Meglévő projektnél azt is érdemes felírni, mit talált az <code>adf init</code>, és mihez fűzött hozzá (<a href="#adf-init">adf init</a>). A magyarázó doksi helyét is itt kell rögzíteni (például a projekt dokumentációs mappájában).</li>
+    <li id="profil-projektparancsok"><strong>A projektparancsok:</strong> melyik parancs készíti elő a környezetet (<code>env:setup</code>: függőségek, konténer, adatbázis a mentésből, <code>.env</code>), melyik bontja le (<code>env:teardown</code>), és melyik futtatja a tesztszinteket, a smoke-ot, a valós adatos smoke-ot, a deploy előtti ellenőrzést és az éles smoke-ot. Az <code>adf</code> ezeket a megfelelő pillanatban hívja, de nem tudja, mi van bennük (<a href="#projektparancsok">projektfüggő lépések</a>). Érdemes azt is felírni, nagyjából mennyi ideig tart az előkészítés.</li>
   </ul>
 
   <h4 id="profil-koltseg">Költség</h4>
@@ -2234,7 +2344,7 @@ Párhuzamos helyek
   bejelentkezés: Auth0, a 3 hely címe egyszer bejegyezve
 Adatbázis
   Postgres 16, helyi Docker-konténer helyenként
-  dump: minden éjjel 2:00, a mentőszerverről letöltve
+  dump: minden éjjel 2:00; az env:setup tölti le a mentőszerverről (kulcspárral)
   éles adat a gépen: nem → sanitize kötelező (e-mail, név, jegyzetszöveg)
   migráció: Knex; romboló kulcsszavak: DROP, DELETE, RENAME, ALTER … TYPE
 Élesítés
@@ -2245,6 +2355,9 @@ Adatbázis
   éles smoke: főoldal, Jegyzetek lista, egy jegyzet (csak olvasás)
 Eszköz
   adf:         devDependency, rögzített verzió (1.4.0), .agentic/config.json
+  magyarázat:  docs/adf.md
+  env:setup:   ./scripts/dev-env.sh up   (~3 perc: npm ci, konténer, dump, .env)
+  env:teardown: ./scripts/dev-env.sh down
   fejlesztés:  link:/abszolút/út/agentic-development (csak ezen a gépen)
   build:       a Docker-build a frontendet szűrve telepíti, kipróbálva: rendben
 Költség
@@ -2253,7 +2366,7 @@ Költség
                előtte üres volt, automata csak megadott kerettel)
   alapmodell:  erős modell; kivétel: kutatás gyors modellel</code></pre>
   </aside>
-  <p>Egy valódi projekt profiljának első vázlata megtalálható az útmutató mellett, a <code>projektek/</code> mappában; jó kiindulópont, ha egy új projekt profilját kell megírni.</p>
+  <p>Egy valódi projekt profiljának első vázlata megtalálható az útmutató mellett, a <code>projektek/</code> mappában (ez a gyűjtőhely, amelynek tartalma az <code>adf init</code>-kor a projekt repójába költözik); jó kiindulópont, ha egy új projekt profilját kell megírni.</p>
 </section>
 
 <!-- ===================== ÖTLETEK A JÖVŐRE ===================== -->
@@ -2284,6 +2397,9 @@ Költség
   <h3 id="otlet-tervek-kulon">A tervek a masteren kívül</h3>
   <p>Ma a feature mappája a feature branchen él, és a beolvasztáskor egy külön commit törli (lásd: <a href="#takaritas-merge-nel">Takarítás a merge-nél</a>). Ennek ára két plusz commit a branch végén: a kódjóváhagyás naplósora és a mappa törlése. Egy hosszú távon tisztább irány az, hogy <strong>a tervek soha ne kerüljenek a masterre</strong>: a feature mappája egy külön branchen vagy a git belső mappájában (<code>.git/adf/</code>) éljen, és a kód branchén csak a kód legyen. Ekkor nem kellene semmit törölni, és a jóváhagyás után egyetlen commit sem kerülne a kód mellé.</p>
   <p>Ma azért nem ezt választjuk, mert <strong>két helyre kellene írni</strong>, elveszne a „<a href="#branch-fajl-egyezes">a branchből megtalálom a tervet</a>” egyszerűsége, és a <code>.git</code>-es változat nem kerülne a távoli repóba. Ha egyszer a két plusz commit zavaróvá válik – például mert sok kis feature fut párhuzamosan –, érdemes újra elővenni; az <code>adf</code> parancsai ezt az átállást elfedhetik, mert a terv helyét úgyis az eszköz számolja ki.</p>
+
+  <h3 id="otlet-plugin">Skillek, hookok és parancsok egy csomagban (plugin)</h3>
+  <p>Ma az <code>adf init</code> másolja be a projektbe a <a href="#adf-skillek">skilleket</a> és a hookokat. A Claude Code ismer egy csomagformát is, a <strong>plugint</strong>, amely skilleket, hookokat és parancsokat egyben terjeszt. Ha lesz hozzá terjesztési csatorna, a munkafolyamat ilyen csomagként is érkezhet, és a frissítése egyszerűbb lehet. Addig a bemásolás egyszerűbb, és pontosan látszik, mi került a projektbe.</p>
 
   <h3 id="otlet-mutacios-teszt">Mutációs teszt rendszeresen</h3>
   <p>A <a href="#fogalom-mutacios-teszt">mutációs teszt</a> (JavaScriptben a Stryker eszközzel) rendszeres, ütemezett futtatása a fontos részeken – például hetente, vagy egy nagyobb funkció lezárása után. Ez a legjobb fegyver a gyengített tesztek ellen, de lassú és drága, ezért nem a commitok mellé, hanem külön, időnként való. Részletesen lásd a <a href="#lepes-2-5">tesztőrről szóló 5. lépést</a> (a védelem 4. rétege).</p>
@@ -2333,7 +2449,7 @@ Költség
     <dd>Elzárt kis környezet, amelyben egy program (a munkafolyamatban egy adatbázisszerver, például Postgres) a gép többi részétől elválasztva fut; egy paranccsal indítható, leállítható és nyomtalanul eldobható, a benne lévő adatokkal együtt. A munkafolyamatban minden worktree-hely saját konténert kap saját adatbázisporttal, az éles adatbázis napi mentéséből feltöltve; az <code>adf feature:finish</code> eldobja. <a class="vissza" href="#fogalom-docker-kontener">↩ a szövegben</a></dd>
 
     <dt id="szo-dump">Dump (adatbázis-mentés fájlba)</dt>
-    <dd>Az adatbázis teljes tartalmának (szerkezet és adatok) kiírása egyetlen fájlba, Postgresnél a <code>pg_dump</code> paranccsal; a fájlból egy üres adatbázisba minden visszatölthető. A munkafolyamatban a napi éles mentés egyszerre biztonsági mentés és a worktree-adatbázisok, valamint a valós adatos smoke forrása, ezért minden feature-indítás egyben a mentés visszatöltési próbája. <a class="vissza" href="#fogalom-dump">↩ a szövegben</a></dd>
+    <dd>Az adatbázis teljes tartalmának (szerkezet és adatok) kiírása egyetlen fájlba, Postgresnél a <code>pg_dump</code> paranccsal; a fájlból egy üres adatbázisba minden visszatölthető. A munkafolyamatban a napi éles mentés egyszerre biztonsági mentés és a worktree-adatbázisok, valamint a valós adatos smoke forrása, ezért minden környezet-előkészítés egyben a mentés visszatöltési próbája. A letöltését a projekt <code>env:setup</code> parancsa végzi, az <code>adf</code> nem tud róla. <a class="vissza" href="#fogalom-dump">↩ a szövegben</a></dd>
 
     <dt id="szo-ears">EARS / HA–AKKOR forma</dt>
     <dd>Bevált mondatforma elfogadási feltételekhez (az Amazon Kiro is használja): „HA [ez a helyzet], AKKOR a rendszer [ezt csinálja].” Minden ilyen mondatból közvetlenül teszt írható, és felszínre hozza a hiányzó döntéseket. <a class="vissza" href="#fogalom-ears">↩ a szövegben</a></dd>
@@ -2368,6 +2484,9 @@ Költség
     <dt id="szo-merge">Merge (beolvasztás)</dt>
     <dd>Az a művelet, amellyel egy branch változásai bekerülnek a fő ágba, a masterbe. A munkafolyamatban merge-kor a branch feature-mappája (a tervvel együtt) egy külön commitban törlődik; az élő tudás már a jóváhagyás előtt átkerült a tartós doksikba, a terv a git történetben visszakereshető. <a class="vissza" href="#fogalom-merge">↩ a szövegben</a></dd>
 
+    <dt id="szo-merge-base">Merge-base (közös ős)</dt>
+    <dd>Az a commit, ahonnan a branch a masterből elágazott; a két ág legutolsó közös pontja (<code>git merge-base master HEAD</code>). Rebase után a master új végére ugrik. A munkafolyamatban ebből derül ki a kiinduló master-állapot (ezért nem kell a terv fejlécébe írni), az induló ellenőrzés ehhez méri a master elmozdulását, a beolvasztás pedig ebből tudja, hogy a master a rebase óta nem mozdult. <a class="vissza" href="#fogalom-merge-base">↩ a szövegben</a></dd>
+
     <dt id="szo-merge-commit">Merge commit (beolvasztó commit)</dt>
     <dd>Különleges, kétszülős commit, amely jelzi, hogy itt olvadt be egy branch; a git <code>--no-ff</code> kapcsolója kényszeríti ki. A munkafolyamatban megőrzi a lépéscommitok sorrendjét, és az üzenetébe kerül a bizonyíték összefoglalója, amely így a terv törlése után is megmarad. <a class="vissza" href="#fogalom-merge-commit">↩ a szövegben</a></dd>
 
@@ -2377,11 +2496,17 @@ Költség
     <dt id="szo-mutacios-teszt">Mutációs teszt</dt>
     <dd>Egy eszköz szándékosan apró hibákat tesz a kódba (pl. <code>hossz &gt;= 2</code> helyett <code>hossz &gt; 2</code>), és megnézi, észreveszik-e a tesztek. Ha egyik teszt sem pirosodik, a tesztek gyengék. A legjobb fegyver a gyengített tesztek ellen, de lassú és drága, ezért csak időnként fut, a fontos részeken; JavaScriptben a Stryker végzi. A munkafolyamatban státusza: „később”. <a class="vissza" href="#fogalom-mutacios-teszt">↩ a szövegben</a></dd>
 
+    <dt id="szo-nem-interaktiv-mod">Nem interaktív (headless) mód</dt>
+    <dd>A Claude Code olyan futtatása, amelyben senki nem ül a terminál előtt: egy szkript adja a feladatot, és a beszélgetés a végén magától befejeződik. Gépileg olvasható összegzést ad vissza (becsült költség, körök száma, a beszélgetés azonosítója, a megállás oka); a hookok és a tiltások itt is érvényesek, a hookokat kikapcsoló „csupasz” (bare) üzemmód viszont tilos. Ha a gépen API-kulcs van beállítva, azt használja (külön költség), egyébként az előfizetés keretéből fut. Az automatikus léptetés erre épül. <a class="vissza" href="#nem-interaktiv-mod">↩ a szövegben</a></dd>
+
     <dt id="szo-piros-zold">Piros–zöld teszt (red/green)</dt>
     <dd>Tesztelési módszer, amelyben a teszt a kód előtt készül egy HA–AKKOR mondatból, és kétszer fut: a kód előtt pirosnak kell lennie (ez bizonyítja, hogy a teszt képes bukni, tehát tényleg figyel valamire – mint a füstjelző tesztgombja), a kód után zöldnek. Mindkét kimenet bekerül a <code>haladas.md</code>-be, és onnan a bizonyítékba. <a class="vissza" href="#fogalom-piros-zold">↩ a szövegben</a></dd>
 
     <dt id="szo-pre-commit-hook">Pre-commit hook</dt>
     <dd>A git saját hookja, amely minden commit előtt lefut – embernél és ügynöknél egyaránt. A munkafolyamatban a teljes ellenőrzést futtatja (teljes tesztkészlet, típusellenőrzés, lint, tesztőr), és feature-branchen kódot csak érvényes tervjóváhagyással enged commitolni; ha bármi piros, nincs commit, így a master mindig zöld. A <code>git commit --no-verify</code> kiskaput tiltó szabály zárja le az ügynök előtt. <a class="vissza" href="#kapu-pre-commit">↩ a szövegben</a></dd>
+
+    <dt id="szo-projektparancs">Projektparancs</dt>
+    <dd>A projekt beállítófájljában megadott parancs, amelyet az <code>adf</code> a folyamat egy adott pontján lefuttat, anélkül hogy tudná, mi van benne. Például: <code>env:setup</code> (a környezet előkészítése a 2. szakasz elején, a mentés letöltésével együtt), <code>env:teardown</code> (takarítás), a tesztparancsok és a smoke-ok. Így az <code>adf</code> csak azt tudja, <em>mikor</em> kell valami, a projekt pedig azt, <em>hogyan</em>. <a class="vissza" href="#fogalom-projektparancs">↩ a szövegben</a></dd>
 
     <dt id="szo-projektprofil">Projektprofil</dt>
     <dd>Egy projekt konkrét értékeinek egyszer kitöltött listája: tesztparancsok és futásidők, a tervek mappái, a worktree-helyek portjai, az adatbázis és a mentés, az élesítő parancs és a tiltandó parancsok, a költségkeret. Az útmutató általános; a profil teszi egy adott projektre alkalmazhatóvá. Belőle készül a projekt CLAUDE.md-je, a hookok, a tiltó szabályok és az <code>adf</code> beállítófájlja. A szövegben a ⚙ jelölők mutatnak a profil kérdéseire. <a class="vissza" href="#fogalom-projektprofil">↩ a szövegben</a> · <a class="vissza" href="#altalanos-utmutato">↩ első említés</a></dd>
@@ -2417,10 +2542,13 @@ Költség
     <dd>Harmadik környezet a dev és az éles között, ugyanolyan, mint az éles, csak felhasználók nélkül; itt az élesítést élesítés előtt ki lehet próbálni. Egy fejlesztőnek többe kerül, mint amennyit hoz (szerver, adatbázis, bejelentkezési beállítás, esetleg tartalom karbantartása), ezért a munkafolyamatban a valós adatos smoke a köztes megoldás. <a class="vissza" href="#fogalom-staging">↩ a szövegben</a></dd>
 
     <dt id="szo-stop-hook">Stop hook</dt>
-    <dd>A Claude Code hookja, amely akkor fut, amikor az ügynök késznek mondja magát és meg akar állni. A munkafolyamatban lefuttatja a típusellenőrzést és az érintett rész gyors tesztjeit; ha valami piros, az ügynök nem állhat meg, hanem visszakapja a hibaüzenetet. A harmadik visszaküldés után megállhat, de be kell írnia a <code>haladas.md</code>-be, mi maradt piros. <a class="vissza" href="#kapu-stop-hook">↩ a szövegben</a></dd>
+    <dd>A Claude Code hookja, amely akkor fut, amikor az ügynök késznek mondja magát és meg akar állni. A munkafolyamatban lefuttatja a típusellenőrzést és az érintett rész gyors tesztjeit; ha valami piros, az ügynök nem állhat meg, hanem visszakapja a hibaüzenetet. A harmadik visszaküldés után megállhat, de be kell írnia a <code>haladas.md</code>-be, mi maradt piros. A visszaküldéseket az eszköznek magának kell számolnia, mert a Claude Code csak azt jelzi, volt-e már visszaküldés. <a class="vissza" href="#kapu-stop-hook">↩ a szövegben</a></dd>
 
     <dt id="szo-tartalom-ujjlenyomat">Tartalom-ujjlenyomat (blob hash)</dt>
     <dd>Rövid azonosító, amelyet a git egy fájl tartalmából számol ki (<code>git hash-object terv.md</code>, a mindennapokban elég az első hét karaktere, például <code>3f9a2c1</code>). Csak a tartalomtól függ: ugyanaz a szöveg mindig ugyanazt adja, egyetlen betű változása egészen mást; attól viszont nem függ, melyik commitban van a fájl, ezért rebase után is ugyanaz marad. Mint egy ujjlenyomat, amely a szövegről készül, nem a borítékról, amelyben van. A munkafolyamatban a tervjóváhagyás ehhez kötődik; a különbséget két ujjlenyomat között a <code>git diff &lt;régi&gt; &lt;új&gt;</code> mutatja meg. <a class="vissza" href="#fogalom-tartalom-ujjlenyomat">↩ a szövegben</a></dd>
+
+    <dt id="szo-terminal-tty">Terminál, valódi (TTY)</dt>
+    <dd>A szöveges ablak, amelyben parancsokat gépelünk; a rendszer egy programnak meg tudja mondani, hogy a bemenete valódi terminál-e (egy ember billentyűzete), vagy egy fájl, illetve egy másik program kimenete. A jóváhagyó parancsok csak valódi terminálról futnak, és mindig rákérdeznek, így a válasz nem csövezhető beléjük (például <code>echo i | …</code> formában), és ügynöknek nem működnek. <a class="vissza" href="#fogalom-terminal-tty">↩ a szövegben</a></dd>
 
     <dt id="szo-terv">Terv</dt>
     <dd>Írásos dokumentum, amelyből egy ügynök találgatás nélkül meg tudja valósítani a feladatot. Részei: „Cél és rögzített döntések”, „Mi van meg, mi hiányzik”, „Lépések” (mindegyikhez ellenőrzéssel), „Kész, ha…” (sorszámozott HA–AKKOR feltételek), „Nyitott kérdések”, és L méretnél „Telepítés”. A feature mappájában a <code>terv.md</code> fájlban él; jóváhagyott, ha a tartalom-ujjlenyomata megegyezik a jóváhagyási napló utolsó tervjóváhagyásában rögzítettel. Az ember figyelme elsősorban erre megy, mert itt a legolcsóbb javítani. <a class="vissza" href="#lepes-1-1">↩ a szövegben</a></dd>
@@ -2429,7 +2557,7 @@ Költség
     <dd>Szkript, amely a branch tesztjeit összeveti a masterével, és elbukik, ha csökkent a tesztek száma, ha új <code>.skip</code> vagy <code>.only</code> került be, vagy ha egy teszt eltűnt, és nincs a sírkőtáblán. A nehezen észrevehető formákat (gyengítés, hozzáigazítás) nem tiltja, hanem listázza: a módosult meglévő tesztek és aranyfájlok bekerülnek a bizonyítékba. A pre-commit kapuban és az automata ellenőrzésében fut. <a class="vissza" href="#fogalom-tesztor">↩ a szövegben</a></dd>
 
     <dt id="szo-worktree">Worktree (munkakönyvtár)</dt>
-    <dd>Egy branch saját munkakönyvtárban, vagyis ugyanabból a repóból nyitott második mappa, amelyben egy másik branch van kint – ugyanannak a repónak két ablaka: a commitok a közös git történetben látszanak, de a fájlok nem keverednek. Így két ügynök két branchen párhuzamosan dolgozhat, vagy az ügynök dolgozik, az ember közben mást néz. A munkafolyamatban a worktree-k például a <code>.claude/worktrees/&lt;név&gt;</code> alatt vannak, és a kódon kívül a közös dolgokat is szét kell választani: mindegyik saját helyi Docker-adatbázist (az éles adatbázis napi mentéséből, saját adatbázisporttal) és saját portokat kap (egy fix helysorszámból, amelynek portjai a bejelentkezési szolgáltatás visszahívási címei közé előre be vannak jegyezve; egyszerre legfeljebb annyi, ahány hely van, például 3), és saját függőségtelepítést. Létrehozza: <code>adf feature:start &lt;név&gt;</code>, lezárja (a Docker-adatbázist is eldobva): <code>adf feature:finish &lt;név&gt;</code> (mindkettő a központi <code>adf</code> eszköz parancsa). <a class="vissza" href="#fogalom-worktree">↩ részletesen a 2. szakaszban</a> · <a class="vissza" href="#elotekintes-worktree">↩ első említés</a></dd>
+    <dd>Egy branch saját munkakönyvtárban, vagyis ugyanabból a repóból nyitott második mappa, amelyben egy másik branch van kint – ugyanannak a repónak két ablaka: a commitok a közös git történetben látszanak, de a fájlok nem keverednek. Így két ügynök két branchen párhuzamosan dolgozhat, vagy az ügynök dolgozik, az ember közben mást néz. A munkafolyamatban a worktree-k például a <code>.claude/worktrees/&lt;név&gt;</code> alatt vannak, és a kódon kívül a közös dolgokat is szét kell választani: mindegyik saját helyi Docker-adatbázist (az éles adatbázis napi mentéséből, saját adatbázisporttal) és saját portokat kap (egy fix helysorszámból, amelynek portjai a bejelentkezési szolgáltatás visszahívási címei közé előre be vannak jegyezve; egyszerre legfeljebb annyi, ahány hely van, például 3), és saját függőségtelepítést. Létrehozza: az <code>adf feature:start &lt;név&gt;</code> a terv mentésekor; a környezetét (Docker-adatbázis, függőségek) a projekt <code>env:setup</code> parancsa készíti elő a tervjóváhagyás után; lezárja (a Docker-adatbázist is eldobva): <code>adf feature:finish &lt;név&gt;</code> (mindkettő a központi <code>adf</code> eszköz parancsa). <a class="vissza" href="#fogalom-worktree">↩ részletesen a 2. szakaszban</a> · <a class="vissza" href="#elotekintes-worktree">↩ első említés</a></dd>
   </dl>
 </section>
 
@@ -2438,6 +2566,7 @@ Költség
   <h2>Források</h2>
   <ul>
     <li>Anthropic: <a href="https://code.claude.com/docs/en/best-practices">Claude Code best practices</a></li>
+    <li>Anthropic: Claude Code dokumentáció – <a href="https://code.claude.com/docs/en/headless">nem interaktív (headless) futtatás</a>, <a href="https://code.claude.com/docs/en/cli-reference">parancssori kapcsolók</a>, <a href="https://code.claude.com/docs/en/hooks">hookok</a>, <a href="https://code.claude.com/docs/en/skills">skillek</a> (2026-12-16-i állapot)</li>
     <li>HumanLayer / Dex Horthy: <a href="https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/ace-fca.md">Advanced Context Engineering for Coding Agents</a></li>
     <li>Harper Reed: <a href="https://harper.blog/2025/02/16/my-llm-codegen-workflow-atm/">My LLM codegen workflow</a></li>
     <li>Birgitta Böckeler (Thoughtworks): <a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Spec-driven development tools</a></li>
