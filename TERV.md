@@ -57,7 +57,7 @@ Minden pont elfogadott döntés, kivéve, ahol *(javaslat)* jelölés áll.
 | 1.10 | **A „Kész, ha…” HA–AKKOR (EARS) mondatokból áll**, K-számozva, részekre bontva (végpontonként, plusz egy „teljes út” rész). A lépések K-számmal hivatkoznak rájuk („Lefedi: K1–K3”). A feltételek nincsenek bemásolva a lépésekbe | egy helyen jóváhagyható, minden K-ból teszt lesz |
 | 1.11 | **Minden részhez legalább egy „mi NE történjen” feltétel** (pl. más felhasználó adata nem látszik) | ezeket felejtik ki, és gyakran biztonsági kérdések |
 | 1.12 | **A tervet friss, csak olvasó al-ügynök nézi át**, rögzített kérdéslistával: léteznek-e a hivatkozott dolgok · minden döntés meg van-e hozva · minden lépéshez van-e ellenőrzés · mérhetők-e a K-k · minden K-t lefed-e egy lépés · van-e „mi ne történjen” feltétel · van-e veszélyes elem (migráció, adattörlés, élesítés). Súlyosság szerint rangsorol, stílussal nem foglalkozik, a „nincs érdemi probléma” is elfogadható | a szerző nem látja a saját hibáját; az átnéző mindig talál valamit |
-| 1.13 | **1. kapu: az ember jóváhagyja a tervet, és a jóváhagyás a tartalomhoz kötődik, nem a dátumhoz.** A `feature approve <név> [megjegyzés]` egy sort ír a `jovahagyasok.md`-be: dátum, `terv`, annak a commitnak a SHA-ja, amelyben a jóváhagyott `terv.md` van, és a megjegyzés; utána ezt commitolja. A parancs előbb ellenőrzi, hogy a `terv.md` commitolva van és tiszta. A napló csak hozzáírható, több jóváhagyás is lehet. **Érvényességi szabály:** mindig az utolsó tervjóváhagyás számít, de csak akkor, ha a `terv.md` azóta nem változott (`git diff <SHA> -- terv.md` üres). Nincs tervjóváhagyás → 📝 terv; van, és a terv azóta nem változott → ✅ jóváhagyva; van, de a terv azóta változott → ⚠️ módosítva a jóváhagyás után: nem lehet továbbmenni (az automata megáll, a pre-commit nem enged kódot commitolni). Az újbóli jóváhagyásnál a szkript a különbséget mutatja meg, csak azt kell elolvasni. **Az approve-ot mindig ember futtatja:** az ügynöknek a `feature approve` és a `jovahagyasok.md` szerkesztése tiltva van (tiltó szabály vagy hook); a beszélgetésből `! feature approve <név> "megjegyzés"` formában (a `!` előtaggal az ember futtatja, nem az ügynök) | egy dátum nem mondja meg, hogy a terv azóta változott-e; hasonlat: az aláírás a szövegre vonatkozik, nem a napra. A gép ezt ellenőrzi, mielőtt kódot enged írni. Ha az ügynök hagyhatná jóvá, egy célratörő ügynök a saját módosítását hagyná jóvá |
+| 1.13 | **1. kapu: az ember jóváhagyja a tervet, és a jóváhagyás a tartalomhoz kötődik, nem a dátumhoz.** A `feature approve <név> [megjegyzés]` egy sort ír a `jovahagyasok.md`-be: dátum, `terv`, a jóváhagyott `terv.md` **tartalom-ujjlenyomata** (git blob hash, `git hash-object terv.md`), és a megjegyzés; utána ezt commitolja. Az ujjlenyomat csak a fájl tartalmától függ, attól nem, hogy melyik commitban van, ezért **rebase után is ugyanaz marad** (a commit-SHA nem: lásd 11. nyitott kérdés, eldöntve). A napló tájékoztatásul a jóváhagyáskori commitot is rögzítheti, de ez nem része az érvényességnek: ha rebase miatt elérhetetlenné válik, a jóváhagyás attól érvényes marad. A parancs előbb ellenőrzi, hogy a `terv.md` commitolva van és tiszta. A napló csak hozzáírható, több jóváhagyás is lehet. **Érvényességi szabály:** mindig az utolsó tervjóváhagyás számít, de csak akkor, ha a `terv.md` mostani ujjlenyomata megegyezik az abban rögzítettel. Nincs tervjóváhagyás → 📝 terv; van, és a terv azóta nem változott → ✅ jóváhagyva; van, de a terv azóta változott → ⚠️ módosítva a jóváhagyás után: nem lehet továbbmenni (az automata megáll, a pre-commit nem enged kódot commitolni). Az újbóli jóváhagyásnál a szkript a különbséget mutatja meg (`git diff <rögzített ujjlenyomat> <mostani ujjlenyomat>`, ez két blob között is működik), csak azt kell elolvasni. **Az approve-ot mindig ember futtatja:** az ügynöknek a `feature approve` és a `jovahagyasok.md` szerkesztése tiltva van (tiltó szabály vagy hook); a beszélgetésből `! feature approve <név> "megjegyzés"` formában (a `!` előtaggal az ember futtatja, nem az ügynök) | egy dátum nem mondja meg, hogy a terv azóta változott-e; hasonlat: az aláírás a szövegre vonatkozik, nem a napra (és nem a borítékra: az ujjlenyomat a szövegről készül, nem a commitról, amelyben van). A gép ezt ellenőrzi, mielőtt kódot enged írni. Ha az ügynök hagyhatná jóvá, egy célratörő ügynök a saját módosítását hagyná jóvá |
 | 1.14 | **S méretnél** a rövid leírás is elég, átnézési kör nélkül, de a jóváhagyás itt is az approve paranccsal történik, amelyet az ember futtat (egy sor: `! feature approve <név>`). A korábbi „szóban rábólintott” megszűnt | arányos folyamat, de minden feladat egyformán működik, és a gép S-nél is ellenőrizni tudja |
 | 1.15 | **A javítási leírás négy része:** tünet · ok · helyes viselkedés (HA–AKKOR, ebből lesz a piros, majd zöld teszt) · ellenőrzés. Nagy javításnál teljes tervvé bővül | a javításnak is van nyoma és bizonyítéka |
 | 1.16 | **A terv csendben nem változik.** Ha egy pont nem tartható, az ügynök megáll, a `haladas.md`-be beírja: `🛑 KÉRDÉS: …`. Menete: (1) megállás és kérdés → (2) megbeszélés után a `terv.md` módosul, ettől a jóváhagyás automatikusan érvénytelen (⚠️) → (3) az ember megnézi a különbséget, és megjegyzéssel újra jóváhagyja (`! feature approve <név> "K4: 5 → 10"`) → (4) az automata megy tovább. Nagy változásnál (pl. új lépések) a független tervátnéző újra lefuttatható, csak a különbségre | ne kerüljön be jóvá nem hagyott döntés; a módosítás ténye gépileg látszik |
@@ -83,16 +83,17 @@ Minden pont elfogadott döntés, kivéve, ahol *(javaslat)* jelölés áll.
 | 2.15 | **Tesztőr:** elbukik, ha csökkent a tesztszám, ha új `.skip`/`.only` került be, vagy ha egy teszt eltűnt és nincs a sírkőtáblában. **A meglévő tesztek módosítását nem tiltja, hanem listázza**, és az aranyfájl-változásokat is | rejtve semmi ne maradjon, de a jogos módosítás ne akadjon el |
 | 2.16 | **Mutációs teszt:** később, alkalmanként, a fontos részeken | a gyengített tesztek ellen |
 | 2.17 | **K-jelölés a tesztnévben:** `<feature-név>/K<n>: <leírás>`, és merge után is megmarad. A pontos formát a profil adja meg | gépi párosítás; a merge után ne ütközzenek a K-k |
-| 2.18 | **A bizonyítékot szkript állítja elő** (`feature evidence <név>`), nem az ügynök írja. A feature-mappa `bizonyitek.md` fájljába írja. Tartalma: K-lefedettségi tábla (teszt, piros volt-e, most), a teljes teszteredmény, a tesztőr listája, képernyőképek (mobil és asztali), az átnéző jelentése | „elhiszem, hogy kész” ellen |
+| 2.18 | **A bizonyítékot szkript állítja elő** (`feature evidence <név>`), nem az ügynök írja. Elsőként a friss masterre rebase-el (2.21), utána fut minden más. A feature-mappa `bizonyitek.md` fájljába írja. Tartalma: K-lefedettségi tábla (teszt, piros volt-e, most), a teljes teszteredmény, a tesztőr listája, képernyőképek (mobil és asztali), az átnéző jelentése | „elhiszem, hogy kész” ellen |
 | 2.19 | **A bizonyíték helye:** szövegesen a `bizonyitek.md`-ben, majd a merge commit üzenetében. A képernyőképek a nem verziózott `.evidence/<név>/` mappába kerülnek | a terv törlése után is visszakereshető |
 | 2.20 | **Független kódátnézés a végén**, egyszer: friss, csak olvasó al-ügynök kapja a tervet, a diffet és a bizonyítékot. Kérdései: teljesül-e pontosan minden K · erősek-e a tesztek · jogosan módosultak-e a meglévő tesztek · van-e terven kívüli változás · teljesülnek-e a „mi ne történjen” feltételek. Súlyos hiba esetén vissza a 2. szakaszba, legfeljebb két körig | szem elől tévesztett hiba, terven kívüli változás ellen |
+| 2.21 | **Rebase a 2. szakasz végén, a bizonyíték előtt, még a feature branchen.** Sorrend: rebase a friss masterre → teljes teszt → bizonyíték (`feature evidence`) → kódátnézés (`feature review --kod`); így ezek már arra a kódra vonatkoznak, ami ténylegesen bekerül a masterbe. *(javaslat:)* a rebase-t maga a `feature evidence` végzi elsőként, nem külön lépés; ütközésnél megáll, az ügynök feloldja az ütközést, és újrafuttatja. A rebase nem viszi a kódot a masterbe, csak a feature branchet frissíti a master mostani állapotára | azt kell tesztelni, átnézni és jóváhagyni, ami a masterbe kerül; ha a jóváhagyás után jönne a rebase, egy régi masterre épülő kódot hagynánk jóvá, a masterbe pedig egy olyan változat kerülne, amelyet sem a teszt, sem az ember nem látott, és a rebase új SHA-t adna, amitől a kódjóváhagyás érvénytelenné válna; a gép nem felejti el |
 
 ### 3.3 Harmadik szakasz: jóváhagyás és élesítés
 
 | # | Döntés | Röviden miért |
 |---|---|---|
-| 3.1 | **2. kapu: kódjóváhagyás.** Sorrend: lefedettségi tábla (van-e ⚠️) → tesztváltozások → átnéző jelentése → kipróbálás a worktree-ben (saját portok, valós adatok) → migrációk. A jóváhagyást az ember a `feature approve <név> --kod [megjegyzés]` paranccsal rögzíti: `kod` sor a `jovahagyasok.md`-ben, a branch utolsó commitjának (HEAD) SHA-jával. Ha utána új commit kerül a branchre (a jóváhagyási napló saját commitját kivéve), a kódjóváhagyás érvénytelen. Visszadobáskor (a gond a `haladas.md`-be kerül) a 2. szakaszba, tervszintű gondnál az 1. szakaszba megy vissza (a terv módosul → újra 1. kapu) | az ember a bizonyítékot és a teszteket nézi; a jóváhagyás arra a kódra vonatkozik, amit látott |
-| 3.2 | **`feature merge <név>`:** ellenőrzi, hogy van érvényes kódjóváhagyás (a napló utolsó `kod` sora a mostani HEAD-re mutat) → rebase a masterre → teljes teszt → lezáró commit (az élő tudás átkerül a tartós doksikba, a teljes feature-mappa törlődik) → `--no-ff` merge, a bizonyíték a merge commit üzenetében | elmozdult master, elfelejtett lezárás ellen |
+| 3.1 | **2. kapu: kódjóváhagyás.** Sorrend: lefedettségi tábla (van-e ⚠️) → tesztváltozások → átnéző jelentése → kipróbálás a worktree-ben (saját portok, valós adatok) → migrációk. A jóváhagyást az ember a `feature approve <név> --kod [megjegyzés]` paranccsal rögzíti: `kod` sor a `jovahagyasok.md`-ben, a **rebase-elt** branch utolsó commitjának (HEAD) SHA-jával (a rebase a 2.21 szerint már a bizonyíték előtt megtörtént; a kód ekkor még mindig a feature branchen van). Ha utána új commit kerül a branchre (a jóváhagyási napló saját commitját kivéve), a kódjóváhagyás érvénytelen. Visszadobáskor (a gond a `haladas.md`-be kerül) a 2. szakaszba, tervszintű gondnál az 1. szakaszba megy vissza (a terv módosul → újra 1. kapu) | az ember a bizonyítékot és a teszteket nézi; a jóváhagyás arra a kódra vonatkozik, amit látott, és ez az, ami a masterbe kerül |
+| 3.2 | **`feature merge <név>`:** a kód csak itt kerül a masterbe. Ellenőrzi, hogy van érvényes kódjóváhagyás (a napló utolsó `kod` sora a mostani HEAD-re mutat, a napló saját commitját nem számítva) → ellenőrzi, hogy **a master nem mozdult el** a rebase óta (a branch merge-base-e megegyezik a master HEAD-jével). **Ha nem mozdult:** lezáró commit (az élő tudás átkerül a tartós doksikba, a teljes feature-mappa törlődik) → `--no-ff` merge **rebase nélkül**, a bizonyíték a merge commit üzenetében; a jóváhagyott commit változatlanul kerül a master történetébe, a jóváhagyás érvényes marad. **Ha elmozdult:** megáll ezzel: „a master elmozdult, rebase, teszt, aztán újra jóváhagyás kell” → újra `feature evidence` (rebase, teljes teszt, bizonyíték) → újra `! feature approve <név> --kod`; ennél csak azt kell megnézni, mi jött be a masterről, a saját feature-t nem kell újra átnézni | a masterbe a jóváhagyott kód kerüljön, változatlanul; elmozdult master, elfelejtett lezárás ellen |
 | 3.3 | **Egy feature-ben csak hozzáadó migráció lehet.** A romboló migráció mindig külön, későbbi lépés, saját branchen és saját jóváhagyással (expand/contract) | mindig legyen visszaút |
 | 3.4 | **Migráció-osztályozó szkript:** listázza a függő migrációkat, és kulcsszavak alapján megjelöli a rombolókat (`DROP`, `DELETE`, `RENAME`, `ALTER … TYPE`, …) | a kézi lista átcsúszik |
 | 3.5 | **Romboló migráció előtt kötelező az automatikus mentés.** Ha a mentés nem sikerül, a migráció nem indul el. Ez a közös dev adatbázisra is vonatkozik: ott csak a szkript migrálhat, mentéssel és az ember jóváhagyásával | adatvesztés ellen |
@@ -121,12 +122,12 @@ Projektfüggetlen eszközök, amelyeket a projektprofil paraméterez.
 |---|---|---|
 | `feature start` / `finish` | branch, worktree, hely, Docker-adatbázis a dumpból, `.env`, függőségek; takarítás | 2.2–2.4, 3.11 |
 | `feature start` (a tervírás elején is, lásd nyitott kérdések) | a feature-mappa a `terv.md` vázával, a branch első commitja | 1.4, 1.6 |
-| `feature status` (induló ellenőrzés) | branch → `terv.md` → a jóváhagyás érvényessége (⚠️ esetben a különbség) → `haladas.md` → master-elmozdulás; rövid jelentés | 2.1 |
-| `feature approve <név> [--kod] [megjegyzés]` | **csak ember futtatja** (az ügynöknek tiltva). Ellenőrzi, hogy a `terv.md` (illetve `--kod`-nál a branch) commitolva van és tiszta; hozzáír egy sort a `jovahagyasok.md`-hez (dátum, `terv`/`kod`, SHA, megjegyzés), és commitolja. Újbóli jóváhagyás előtt megmutatja a különbséget az előző jóváhagyás óta (`git diff <SHA> -- terv.md`) | 1.13, 1.14, 1.16, 3.1 |
+| `feature status` (induló ellenőrzés) | branch → `terv.md` → a jóváhagyás érvényessége (a `terv.md` ujjlenyomata egyezik-e; ⚠️ esetben a különbség) → `haladas.md` → master-elmozdulás; rövid jelentés | 2.1 |
+| `feature approve <név> [--kod] [megjegyzés]` | **csak ember futtatja** (az ügynöknek tiltva). Ellenőrzi, hogy a `terv.md` (illetve `--kod`-nál a branch) commitolva van és tiszta; hozzáír egy sort a `jovahagyasok.md`-hez (dátum, `terv`/`kod`, `terv`-nél a `terv.md` blob-ujjlenyomata, `kod`-nál a HEAD commit-SHA-ja, megjegyzés), és commitolja. Újbóli jóváhagyás előtt megmutatja a különbséget az előző jóváhagyás óta (`git diff <előző ujjlenyomat> <mostani ujjlenyomat>`) | 1.13, 1.14, 1.16, 3.1 |
 | `feature run [--auto]` | érvényes tervjóváhagyás ellenőrzése → lépésprompt → nem interaktív Claude (keret, körlimit) → utóellenőrzés → napló → megállási feltételek | 2.5–2.10, 4.x |
-| `feature evidence` | tesztek futtatása, K-párosítás, tesztőr-lista, képernyőképek → `bizonyitek.md` | 2.17–2.19 |
+| `feature evidence` | *(javaslat)* elsőként rebase a friss masterre (ütközésnél megáll), utána tesztek futtatása, K-párosítás, tesztőr-lista, képernyőképek → `bizonyitek.md` | 2.17–2.19, 2.21 |
 | `feature review [--kod]` | csak olvasó átnéző al-ügynök indítása (tervátnézés, illetve `--kod`-dal kódátnézés); újbóli tervátnézésnél csak a különbségre. A tervátnézés jelentése a beszélgetésbe és a `haladas.md`-be, a kódátnézésé a `bizonyitek.md`-be kerül | 1.12, 1.16, 2.20 |
-| `feature merge` | érvényes kódjóváhagyás ellenőrzése, rebase, teszt, lezáró commit (a feature-mappa törlése), `--no-ff` merge a bizonyítékkal | 3.2 |
+| `feature merge` | érvényes kódjóváhagyás ellenőrzése, annak ellenőrzése, hogy a master nem mozdult el (merge-base = master HEAD; ha elmozdult, megáll: rebase, teszt, újra jóváhagyás kell), lezáró commit (a feature-mappa törlése), `--no-ff` merge rebase nélkül, a bizonyítékkal | 3.2 |
 | Tesztőr szkript | tesztszám, skip/only, sírkőtábla, módosult tesztek és aranyfájlok listája | 2.15 |
 | Migráció-osztályozó + automatikus mentés | függő migrációk, romboló jelölés, mentés romboló migráció előtt | 3.3–3.5 |
 | Deploy előtti ellenőrző | a 3.7 pontjai, utána a projekt saját dry-runja | 3.7 |
@@ -163,14 +164,16 @@ master: 1a2b3c4           # a master SHA-ja a terv írásakor (az induló ellen�
 ---
 ```
 
-**A `jovahagyasok.md` sorformátuma:** soronként egy jóváhagyás, szóközzel tagolt mezők: dátum, fajta (`terv` | `kod`), rövid SHA, szabad szöveges megjegyzés. Csak hozzáírni lehet, sort törölni vagy átírni nem.
+**A `jovahagyasok.md` sorformátuma:** soronként egy jóváhagyás, szóközzel tagolt mezők: dátum, fajta (`terv` | `kod`), előtaggal jelölt azonosító (`blob:` vagy `commit:`), szabad szöveges megjegyzés. Csak hozzáírni lehet, sort törölni vagy átírni nem.
 ```
-2026-12-16  terv  a1b2c3d  első jóváhagyás
-2026-12-17  terv  e4f5a6b  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
-2026-12-18  kod   9c8d7e6  minden K zöld, átnéző: nincs súlyos
+2026-12-16  terv  blob:3f9a2c1  első jóváhagyás
+2026-12-17  terv  blob:7d4e8b2  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
+2026-12-18  kod   commit:9c8d7e6  minden K zöld, átnéző: nincs súlyos
+2026-12-19  kod   commit:1f2e3d4  a master elmozdult; csak a masterről bejött változás átnézve
 ```
-- `terv` sor: a SHA annak a commitnak az azonosítója, amelyben a jóváhagyott `terv.md` van. Érvényes, ha ez az utolsó `terv` sor, és `git diff <SHA> HEAD -- terv.md` üres.
-- `kod` sor: a SHA a branch akkori HEAD-je. Érvényes, ha ez az utolsó `kod` sor, és a SHA óta a branchen csak a `jovahagyasok.md` változott.
+- `terv` sor: a `blob:` a jóváhagyott `terv.md` tartalom-ujjlenyomata (`git hash-object terv.md`). Érvényes, ha ez az utolsó `terv` sor, és a `terv.md` mostani ujjlenyomata ugyanez. A különbség: `git diff <rögzített> <mostani>` (blobok között). Rebase nem érinti, mert az ujjlenyomat csak a tartalomtól függ.
+- *(javaslat)* a `terv` sorba a megjegyzés elé tájékoztatásul egy `commit:<SHA>` mező is kerülhet (a jóváhagyáskori commit); az előtag miatt egyértelműen olvasható. Az érvényességet nem befolyásolja: ha rebase miatt elérhetetlen, a jóváhagyás érvényes marad.
+- `kod` sor: a `commit:` a **rebase-elt** branch akkori HEAD-je. Érvényes, ha ez az utolsó `kod` sor, és a SHA óta a branchen csak a `jovahagyasok.md` változott. A `feature merge` ezen felül ellenőrzi, hogy a master nem mozdult el (merge-base = master HEAD); ha elmozdult, új rebase, teszt és új `kod` sor kell (a példa 4. sora).
 - Az állapot, amit a szkript kiír: 📝 terv (nincs `terv` sor) · ✅ jóváhagyva · ⚠️ módosítva a jóváhagyás után (a különbséggel együtt) · ✅ kód jóváhagyva · ⚠️ kód változott a jóváhagyás után.
 
 **A `haladas.md` bejegyzése:**
@@ -181,96 +184,14 @@ Amit érdemes tudni: …
 🛑 KÉRDÉS: …          ← ha van; az automata erre megáll
 ```
 
-**K-jelölés a tesztnévben:** `<feature-név>/K<n>: <leírás>`, és merge után is megmarad. A pontos formát a profil adja meg | gépi párosítás; a merge után ne ütközzenek a K-k |
-| 2.18 | **A bizonyítékot szkript állítja elő** (`feature evidence <név>`), nem az ügynök írja. A feature-mappa `bizonyitek.md` fájljába írja. Tartalma: K-lefedettségi tábla (teszt, piros volt-e, most), a teljes teszteredmény, a tesztőr listája, képernyőképek (mobil és asztali), az átnéző jelentése | „elhiszem, hogy kész” ellen |
-| 2.19 | **A bizonyíték helye:** szövegesen a `bizonyitek.md`-ben, majd a merge commit üzenetében. A képernyőképek a nem verziózott `.evidence/<név>/` mappába kerülnek | a terv törlése után is visszakereshető |
-| 2.20 | **Független kódátnézés a végén**, egyszer: friss, csak olvasó al-ügynök kapja a tervet, a diffet és a bizonyítékot. Kérdései: teljesül-e pontosan minden K · erősek-e a tesztek · jogosan módosultak-e a meglévő tesztek · van-e terven kívüli változás · teljesülnek-e a „mi ne történjen” feltételek. Súlyos hiba esetén vissza a 2. szakaszba, legfeljebb két körig | szem elől tévesztett hiba, terven kívüli változás ellen |
-
-### 3.3 Harmadik szakasz: jóváhagyás és élesítés
-
-| # | Döntés | Röviden miért |
-|---|---|---|
-| 3.1 | **2. kapu: kódjóváhagyás.** Sorrend: lefedettségi tábla (van-e ⚠️) → tesztváltozások → átnéző jelentése → kipróbálás a worktree-ben (saját portok, valós adatok) → migrációk. A jóváhagyást az ember a `feature approve <név> --kod [megjegyzés]` paranccsal rögzíti: `kod` sor a `jovahagyasok.md`-ben, a branch utolsó commitjának (HEAD) SHA-jával. Ha utána új commit kerül a branchre (a jóváhagyási napló saját commitját kivéve), a kódjóváhagyás érvénytelen. Visszadobáskor (a gond a `haladas.md`-be kerül) a 2. szakaszba, tervszintű gondnál az 1. szakaszba megy vissza (a terv módosul → újra 1. kapu) | az ember a bizonyítékot és a teszteket nézi; a jóváhagyás arra a kódra vonatkozik, amit látott |
-| 3.2 | **`feature merge <név>`:** ellenőrzi, hogy van érvényes kódjóváhagyás (a napló utolsó `kod` sora a mostani HEAD-re mutat) → rebase a masterre → teljes teszt → lezáró commit (az élő tudás átkerül a tartós doksikba, a teljes feature-mappa törlődik) → `--no-ff` merge, a bizonyíték a merge commit üzenetében | elmozdult master, elfelejtett lezárás ellen |
-| 3.3 | **Egy feature-ben csak hozzáadó migráció lehet.** A romboló migráció mindig külön, későbbi lépés, saját branchen és saját jóváhagyással (expand/contract) | mindig legyen visszaút |
-| 3.4 | **Migráció-osztályozó szkript:** listázza a függő migrációkat, és kulcsszavak alapján megjelöli a rombolókat (`DROP`, `DELETE`, `RENAME`, `ALTER … TYPE`, …) | a kézi lista átcsúszik |
-| 3.5 | **Romboló migráció előtt kötelező az automatikus mentés.** Ha a mentés nem sikerül, a migráció nem indul el. Ez a közös dev adatbázisra is vonatkozik: ott csak a szkript migrálhat, mentéssel és az ember jóváhagyásával | adatvesztés ellen |
-| 3.6 | **Élesítést mindig ember indít.** Az ügynöknek ez tiltva van | a legnagyobb tét |
-| 3.7 | **Deploy előtti ellenőrző szkript** a dry-run előtt: tiszta és zöld-e a master · mi kerül ki · milyen migrációk jönnek (hozzáadó vagy romboló) · van-e friss mentés romboló migrációhoz · rendben van-e a tartalomkiadás sorrendje | a kézi checklist átcsúszik |
-| 3.8 | **Teljes staging nincs.** Helyette a smoke az éles napi dump másolatán fut, nem üres adatbázison | a migrációk az adatokon buknak el |
-| 3.9 | **Éles smoke az élesítés után:** rövid, csak olvasó Playwright-út (fő oldalak, bejelentkezés) | észrevétlen éles hiba ellen |
-| 3.10 | **A rollback biztonságos**, mert csak hozzáadó migráció megy ki egy feature-rel | az expand/contract valódi célja |
-| 3.11 | **Lezárás:** `feature finish` · a `haladas.md` „Amit érdemes tudni” bejegyzéseiből az általános tanulságok a CLAUDE.md „buktatók” részébe kerülnek · a költségnapló átnézése | a folyamat tanul |
-
-### 3.4 Költség és modell
-
-| # | Döntés |
-|---|---|
-| 4.1 | A **költségkeret** (lépésenként és összesen) és az **alapmodell** projektbeállítás. |
-| 4.2 | A keret kezdetben üres. Az első számok a kézi léptetések költségnaplójából jönnek, a keretet ezek alapján állítjuk be. Addig automata csak indításkor kifejezetten megadott kerettel fut. |
-| 4.3 | Az eLearning alapmodellje az **Opus**, az al-ügynököknél is, ha egy lépés mást nem kér. |
-
----
-
-## 4. Megépítendő elemek
-
-Projektfüggetlen eszközök, amelyeket a projektprofil paraméterez.
-
-| Elem | Feladata | Kapcsolódó döntések |
-|---|---|---|
-| `feature start` / `finish` | branch, worktree, hely, Docker-adatbázis a dumpból, `.env`, függőségek; takarítás | 2.2–2.4, 3.11 |
-| `feature start` (a tervírás elején is, lásd nyitott kérdések) | a feature-mappa a `terv.md` vázával, a branch első commitja | 1.4, 1.6 |
-| `feature status` (induló ellenőrzés) | branch → `terv.md` → a jóváhagyás érvényessége (⚠️ esetben a különbség) → `haladas.md` → master-elmozdulás; rövid jelentés | 2.1 |
-| `feature approve <név> [--kod] [megjegyzés]` | **csak ember futtatja** (az ügynöknek tiltva). Ellenőrzi, hogy a `terv.md` (illetve `--kod`-nál a branch) commitolva van és tiszta; hozzáír egy sort a `jovahagyasok.md`-hez (dátum, `terv`/`kod`, SHA, megjegyzés), és commitolja. Újbóli jóváhagyás előtt megmutatja a különbséget az előző jóváhagyás óta (`git diff <SHA> -- terv.md`) | 1.13, 1.14, 1.16, 3.1 |
-| `feature run [--auto]` | érvényes tervjóváhagyás ellenőrzése → lépésprompt → nem interaktív Claude (keret, körlimit) → utóellenőrzés → napló → megállási feltételek | 2.5–2.10, 4.x |
-| `feature evidence` | tesztek futtatása, K-párosítás, tesztőr-lista, képernyőképek → `bizonyitek.md` | 2.17–2.19 |
-| `feature review [--kod]` | csak olvasó átnéző al-ügynök indítása (tervátnézés, illetve `--kod`-dal kódátnézés); újbóli tervátnézésnél csak a különbségre. A tervátnézés jelentése a beszélgetésbe és a `haladas.md`-be, a kódátnézésé a `bizonyitek.md`-be kerül | 1.12, 1.16, 2.20 |
-| `feature merge` | érvényes kódjóváhagyás ellenőrzése, rebase, teszt, lezáró commit (a feature-mappa törlése), `--no-ff` merge a bizonyítékkal | 3.2 |
-| Tesztőr szkript | tesztszám, skip/only, sírkőtábla, módosult tesztek és aranyfájlok listája | 2.15 |
-| Migráció-osztályozó + automatikus mentés | függő migrációk, romboló jelölés, mentés romboló migráció előtt | 3.3–3.5 |
-| Deploy előtti ellenőrző | a 3.7 pontjai, utána a projekt saját dry-runja | 3.7 |
-| Valós adatos smoke | a meglévő smoke futtatása a dump másolatán | 3.8 |
-| Éles smoke | csak olvasó Playwright-út | 3.9 |
-| Hookok | Stop (visszaküldés-számlálóval), pre-commit (benne: kód csak érvényes tervjóváhagyással), PreToolUse (benne: `feature approve` és `jovahagyasok.md` tiltása) | 2.12–2.14 |
-| `.claude/settings.json` | tiltások: éles deploy, közös dev migráció, `--no-verify`, titkos fájlok, `feature approve`, a `jovahagyasok.md` írása | 2.13–2.14 |
-| Sablonok | feature-mappa (`terv.md` S/M/L, `haladas.md`, `jovahagyasok.md` fejléce), javítási leírás | 1.4, 1.8, 1.15 |
-| Promptok | lépés-végrehajtó, tervátnéző, kódátnéző | 1.12, 2.5, 2.20 |
-| Beállítófájl | a profil gépileg olvasható értékei (az egyetlen forrás) | 2. fejezet |
-| CLAUDE.md | rövid: fő szabályok, parancsok, mutató a profilra, buktatók | 2. fejezet, 3.11 |
-
-## 5. Formátumok *(javaslat, az implementáció előtt véglegesítendő)*
-
-A szkriptek ezeket olvassák, ezért pontos formátum kell. A beszélgetésben eddig „📝 → ✅ a fejlécben” szerepelt. Gépi olvasáshoz egy szerkezetes fejléc biztonságosabb.
-
-**A tervfájl fejléce:**
-```yaml
----
-tipus: feature            # feature | fix
-nev: jegyzet-kereses      # = a branch neve az előtag nélkül
-meret: M                  # S | M | L
-allapot: terv             # terv | jovahagyva | kod-jovahagyva
-master: 1a2b3c4           # a master SHA-ja a terv írásakor
-terv_jovahagyva: 2026-12-16
-kod_jovahagyva:
----
-```
-
-**Haladás bejegyzés:**
-```markdown
-### 2. lépés: előzmények-végpont · ⏳ folyamatban   (⏳ | ✅ | 🛑)
-Ellenőrzés: <parancs> → <eredmény>
-Amit érdemes tudni: …
-🛑 KÉRDÉS: …          ← ha van; az automata erre megáll
-```
-
-**K-jelölés a tesztnévben:** `<feature-név>/K<n>: <leírás>`, a párosító minta: `^<feature-név>/K\d+: `.
+**K-jelölés a tesztnévben:** `<feature-név>/K<n>: <leírás>`, és merge után is megmarad; a párosító minta: `^<feature-név>/K\d+: `.
 
 **Lépés a tervben:** `N. <cím>. Lefedi: K1–K3. Ellenőrzés: <parancs> → <várt eredmény>. Veszélyes: igen/nem`.
 
 ## 6. Nyitott kérdések
 
 1. **A beállítófájl formája és helye** (pl. `.agentic/profil.json` vagy a profil md-jének egy szerkezetes része).
-2. **A fenti formátumok véglegesítése** (5. fejezet), köztük a `jovahagyasok.md` sorformátuma.
+2. **A fenti formátumok véglegesítése** (5. fejezet), köztük a `jovahagyasok.md` sorformátuma (a mezők iránya eldöntve: `blob:` a tervhez, `commit:` a kódhoz; a pontos forma még véglegesítendő).
 3. **Miben készül a `feature` szkript** (Node/TypeScript vagy Bash), és hol él: a projekt repójában, vagy közös eszközként, amit a projektek behúznak.
 4. **Hogyan hívja az automata a Claude-ot:** nem interaktív `claude -p`, `--max-turns`/`--max-budget-usd`, a saját előfizetés keretéből. A pontos kapcsolókat ellenőrizni kell.
 5. **A dump elérése:** honnan és hogyan húzza le a `feature start` (ssh/scp), és mennyi ideig őrizzük helyben.
@@ -279,7 +200,7 @@ Amit érdemes tudni: …
 8. **A `.evidence/` megőrzése:** meddig maradnak meg a képernyőképek.
 9. **A profil végleges helye az eLearningnél** (javaslat: `docs/fejlesztes/munkafolyamat.md`), és hogy mi marad az `agentic-development/projektek/` alatt (javaslat: csak hivatkozás).
 10. **Mikor fut a `feature start`?** Javaslat: már az 1. szakasz 4. lépésében (tervírás), mert a feature-mappa a `terv.md`-vel a branch első commitja; így a worktree és az adatbázis már a tervírásnál létrejön. Kérdés: kell-e egy könnyű változat (csak branch és mappa), és a worktree meg az adatbázis csak a 2. szakasz elején jöjjön létre (pl. `feature start <név>` könnyű, `feature start <név> --hely` vagy a `feature status` első futása foglal helyet)?
-11. **Rebase a branch élete közben:** ha a branchet a merge előtt rebase-elik, a naplóban rögzített SHA-k elérhetetlenné válhatnak, és a jóváhagyás érvénytelennek látszik. Javaslat: a `terv` sorba a commit SHA mellé a `terv.md` tartalmának hash-e (git blob) is kerüljön, és az érvényesség ehhez mérjen; vagy a szabály: a branchet merge előtt csak a `feature merge` rebase-eli.
+11. ~~**Rebase a branch élete közben**~~ **(eldöntve, 2026-12-16):** a tervjóváhagyás a `terv.md` blob-ujjlenyomatához kötődik (1.13), a rebase a bizonyíték elé került (2.21), a kódjóváhagyás a rebase-elt HEAD-hez kötődik (3.1), a merge pedig rebase nélkül olvaszt be, és megáll, ha a master elmozdult (3.2).
 
 ## 7. Azonnali teendők (eLearning, a munkafolyamattól függetlenül)
 

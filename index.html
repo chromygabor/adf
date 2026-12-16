@@ -391,7 +391,7 @@
   <div class="abra-burok">
 <svg xmlns="http://www.w3.org/2000/svg" class="folyamat-svg" viewBox="0 0 1100 548" width="1100" height="548" role="img" aria-labelledby="fa-cim fa-leiras">
 <title id="fa-cim">A teljes munkafolyamat: három szakasz úszósávokban, két emberi jóváhagyási kapuval</title>
-<desc id="fa-leiras">1. szakasz: tisztázás, méret, kutatás, terv (feature start), tervátnézés (feature review), 1. kapu: tervjóváhagyás (az ember futtatja: feature approve). 2. szakasz: indulás (feature status), lépésenként (feature run, kézi vagy automatikus, körönként a következő lépés), piros aztán zöld teszt, gépi kapuk (hookok és tesztőr), bizonyíték (feature evidence), kódátnézés (feature review --kod). Ha munka közben kérdés merül fel, a terv módosul, a jóváhagyás érvénytelen, és újra az 1. kapu jön. 3. szakasz: 2. kapu: kódjóváhagyás (az ember futtatja: feature approve --kod; visszadobáskor vissza a 2. szakaszba), beolvasztás (feature merge), migrációk (csak hozzáadó, mentéssel), élesítés (ember), ellenőrzés (éles smoke, rollback), lezárás (feature finish).</desc>
+<desc id="fa-leiras">1. szakasz: tisztázás, méret, kutatás, terv (feature start), tervátnézés (feature review), 1. kapu: tervjóváhagyás (az ember futtatja: feature approve). 2. szakasz: indulás (feature status), lépésenként (feature run, kézi vagy automatikus, körönként a következő lépés), piros aztán zöld teszt, gépi kapuk (hookok és tesztőr), bizonyíték (elsőként rebase a friss masterre, aztán feature evidence), kódátnézés (feature review --kod). Ha munka közben kérdés merül fel, a terv módosul, a jóváhagyás érvénytelen, és újra az 1. kapu jön. 3. szakasz: 2. kapu: kódjóváhagyás (az ember futtatja: feature approve --kod; visszadobáskor vissza a 2. szakaszba), beolvasztás (feature merge, rebase nélkül, ha a master nem mozdult; ha elmozdult, vissza a bizonyítékhoz: rebase, teszt, újra 2. kapu), migrációk (csak hozzáadó, mentéssel), élesítés (ember), ellenőrzés (éles smoke, rollback), lezárás (feature finish).</desc>
 <defs>
 <marker id="fa-hegy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-hegy" d="M0,0 L10,5 L0,10 z"/></marker>
 <marker id="fa-hegy-vissza" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-hegy-vissza" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -437,6 +437,8 @@
 <text class="fa-vissza-szoveg" x="333.0" y="167">🛑 KÉRDÉS → terv módosul → a jóváhagyás érvénytelen → újra 1. kapu</text>
 <path class="fa-vissza" d="M206,419 L206,293" fill="none" marker-end="url(#fa-hegy-vissza)"/>
 <text class="fa-vissza-szoveg" x="199" y="360" text-anchor="end">visszadobva</text>
+<path class="fa-vissza" d="M372,419 L372,352 L839,352 L839,293" fill="none" marker-end="url(#fa-hegy-vissza)"/>
+<text class="fa-vissza-szoveg" x="384" y="367">a master elmozdult → újra rebase, teszt, 2. kapu</text>
 <a href="#lepes-1-1" class="fa-link">
 <rect class="fa-doboz fa-vegyes" x="76" y="48" width="150" height="70" rx="9"/>
 <text class="fa-nev" x="151.0" y="77" text-anchor="middle">Tisztázás</text>
@@ -491,8 +493,9 @@
 </a>
 <a href="#lepes-2-6" class="fa-link">
 <rect class="fa-doboz fa-gep" x="764" y="220" width="150" height="70" rx="9"/>
-<text class="fa-nev" x="839.0" y="249" text-anchor="middle">Bizonyíték</text>
-<text class="fa-parancs" x="839.0" y="271" text-anchor="middle">feature evidence</text>
+<text class="fa-nev" x="839.0" y="246" text-anchor="middle">Bizonyíték</text>
+<text class="fa-parancs" x="839.0" y="265" text-anchor="middle">rebase +</text>
+<text class="fa-parancs" x="839.0" y="278" text-anchor="middle">feature evidence</text>
 </a>
 <a href="#lepes-2-7" class="fa-link">
 <rect class="fa-doboz fa-alugynok" x="936" y="220" width="150" height="70" rx="9"/>
@@ -508,8 +511,9 @@
 </a>
 <a href="#lepes-3-2" class="fa-link">
 <rect class="fa-doboz fa-gep" x="248" y="420" width="150" height="70" rx="9"/>
-<text class="fa-nev" x="323.0" y="449" text-anchor="middle">Beolvasztás</text>
-<text class="fa-parancs" x="323.0" y="471" text-anchor="middle">feature merge</text>
+<text class="fa-nev" x="323.0" y="446" text-anchor="middle">Beolvasztás</text>
+<text class="fa-parancs" x="323.0" y="465" text-anchor="middle">feature merge</text>
+<text class="fa-parancs" x="323.0" y="478" text-anchor="middle">(master nem mozdult?)</text>
 </a>
 <a href="#lepes-3-3" class="fa-link">
 <rect class="fa-doboz fa-gep" x="420" y="420" width="150" height="70" rx="9"/>
@@ -542,7 +546,7 @@
     <li><span class="jm-minta jm-kapu"></span> 🔒 kapu: emberi jóváhagyás</li>
     <li><span class="jm-minta jm-vissza"></span> visszaút</li>
   </ul>
-  <p>Az ábrán két visszaút látszik, és mindkettő fontos tanulságot hordoz. A felső: ha munka közben kiderül, hogy a terv valamelyik pontja nem tartható, az ügynök <code>🛑 KÉRDÉS</code>-t ír, a terv a megbeszélés után módosul, ettől a jóváhagyása <a href="#jovahagyas-ervenyessege">magától érvénytelen lesz</a>, és a munka csak egy újabb 1. kapu után folytatódhat. Az alsó: ha az ember a 2. kapunál visszadobja a munkát, az visszamegy a 2. szakaszba, egy új induló ellenőrzéssel. A „Lépésenként” doboz környila pedig azt jelzi, hogy a terv lépései egymás után, mindig új beszélgetésben készülnek el.</p>
+  <p>Az ábrán három visszaút látszik, és mindegyik fontos tanulságot hordoz. A felső: ha munka közben kiderül, hogy a terv valamelyik pontja nem tartható, az ügynök <code>🛑 KÉRDÉS</code>-t ír, a terv a megbeszélés után módosul, ettől a jóváhagyása <a href="#jovahagyas-ervenyessege">magától érvénytelen lesz</a>, és a munka csak egy újabb 1. kapu után folytatódhat. A bal alsó: ha az ember a 2. kapunál visszadobja a munkát, az visszamegy a 2. szakaszba, egy új induló ellenőrzéssel. A jobb alsó: a „Bizonyíték” doboz elsőként <a href="#frissites-rebase">frissíti a branchet a friss masterre (rebase)</a>, így a teszt, az átnéző és az ember is azt látja, ami a masterbe kerül; ha a master a jóváhagyás után mégis továbbmegy, a beolvasztás <a href="#master-elmozdult-e">megáll</a>, és a munka a bizonyítékhoz tér vissza: újra rebase, teszt, és egy könnyű újbóli 2. kapu, amelyen csak a masterről bejött változást kell megnézni. A „Lépésenként” doboz környila pedig azt jelzi, hogy a terv lépései egymás után, mindig új beszélgetésben készülnek el.</p>
 
   <h3 id="tervezett-parancsok">A tervezett parancsok</h3>
   <p>Az ábra dobozaiban szereplő <code>feature …</code> parancsok a munkafolyamat <strong>tervezett</strong> eszközei, nem kész programok: projektenként egyetlen szkriptként kell megvalósítani őket, a beállításaikat pedig a projektprofil adja (lásd a <a href="#feature-szkript-megjegyzes">megjegyzést a 2. szakasz 1. lépésében</a>). <a class="cimke projektprofil" href="#projektre-szabas">⚙ projektprofil: a feature szkript</a> A <code>&lt;név&gt;</code> mindenhol a feature neve, például <code>jegyzet-kereses</code>.</p>
@@ -556,12 +560,12 @@
         <tr><td><code>feature status</code></td><td>a gép (minden munkamenet elején), bárki kézzel is</td><td><a href="#lepes-2-1">2.1 Indulás</a></td><td>Induló ellenőrzés: melyik feature, érvényes-e a terv jóváhagyása (⚠️ esetén a változással), melyik lépés jön a <code>haladas.md</code> szerint, mozdult-e a master.</td></tr>
         <tr><td><code>feature review &lt;név&gt;</code></td><td>az ügynök indítja; egy friss, csak olvasó al-ügynök végzi</td><td><a href="#lepes-1-5">1.5 Tervátnézés</a></td><td>Független tervátnézés a rögzített kérdéslistával; újbóli jóváhagyás előtt csak a különbségre.</td></tr>
         <tr><td><code>feature review &lt;név&gt; --kod</code></td><td>az ügynök vagy az automata indítja; al-ügynök végzi</td><td><a href="#lepes-2-7">2.7 Kódátnézés</a></td><td>Független kódátnézés: a tervet, a diffet és a bizonyítékot kapja; a jelentés a <code>bizonyitek.md</code>-be kerül.</td></tr>
-        <tr><td><code>feature approve &lt;név&gt; [megjegyzés]</code></td><td><strong>csak az ember</strong> (a beszélgetésből <code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-1-6">1.6 – 1. kapu</a></td><td>Ellenőrzi, hogy a terv commitolva van és tiszta, majd egy <code>terv</code> sort ír a <code>jovahagyasok.md</code>-be a commit-azonosítóval, és commitolja. Újbóli jóváhagyásnál előbb megmutatja a változást.</td></tr>
-        <tr><td><code>feature approve &lt;név&gt; --kod [megjegyzés]</code></td><td><strong>csak az ember</strong> (<code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-3-1">3.1 – 2. kapu</a></td><td>Ellenőrzi, hogy a branch tiszta, és egy <code>kod</code> sort ír a naplóba a branch utolsó commitjának azonosítójával. Új commit után érvénytelen.</td></tr>
+        <tr><td><code>feature approve &lt;név&gt; [megjegyzés]</code></td><td><strong>csak az ember</strong> (a beszélgetésből <code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-1-6">1.6 – 1. kapu</a></td><td>Ellenőrzi, hogy a terv commitolva van és tiszta, majd egy <code>terv</code> sort ír a <code>jovahagyasok.md</code>-be a <code>terv.md</code> <a href="#fogalom-tartalom-ujjlenyomat">tartalom-ujjlenyomatával</a> (ez rebase után is ugyanaz), és commitolja. Újbóli jóváhagyásnál előbb megmutatja a változást.</td></tr>
+        <tr><td><code>feature approve &lt;név&gt; --kod [megjegyzés]</code></td><td><strong>csak az ember</strong> (<code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-3-1">3.1 – 2. kapu</a></td><td>Ellenőrzi, hogy a branch tiszta, és egy <code>kod</code> sort ír a naplóba a (már rebase-elt) branch utolsó commitjának azonosítójával. Új commit után érvénytelen.</td></tr>
         <tr><td><code>feature run &lt;név&gt;</code></td><td>az ember indítja</td><td><a href="#lepes-2-2">2.2 Lépésenként</a></td><td>Egy tervlépés egy friss, nem interaktív beszélgetésben; utána a szkript maga ellenőriz (commit, <code>haladas.md</code>, érvényes jóváhagyás, zöld tesztek).</td></tr>
         <tr><td><code>feature run &lt;név&gt; --auto</code></td><td>az ember indítja, utána a gép léptet</td><td><a href="#lepes-2-2">2.2 Lépésenként</a></td><td>Lépésről lépésre halad kerettel, amíg kész nincs, vagy egy <a href="#mikor-all-meg">megállási feltétel</a> meg nem állítja (köztük: <code>🛑 KÉRDÉS</code>, érvénytelenné vált jóváhagyás, elfogyott keret).</td></tr>
-        <tr><td><code>feature evidence &lt;név&gt;</code></td><td>a gép (az ügynök vagy az automata indítja)</td><td><a href="#lepes-2-6">2.6 Bizonyíték</a></td><td>Maga futtatja a teszteket, párosítja a K-feltételeket, és a <code>bizonyitek.md</code>-be írja a lefedettséget, a teszteredményt, a tesztőr listáját és a képernyőképek helyét.</td></tr>
-        <tr><td><code>feature merge &lt;név&gt;</code></td><td>az ember indítja, a gép végzi</td><td><a href="#lepes-3-2">3.2 Beolvasztás</a></td><td>Érvényes kódjóváhagyást ellenőriz, rebase-el, teljes tesztet futtat, lezáró commitot készít (élő tudás a tartós doksikba, a feature mappája törölve), majd <code>--no-ff</code> merge a bizonyítékkal az üzenetben.</td></tr>
+        <tr><td><code>feature evidence &lt;név&gt;</code></td><td>a gép (az ügynök vagy az automata indítja)</td><td><a href="#lepes-2-6">2.6 Bizonyíték</a> (<a href="#frissites-rebase">rebase</a>)</td><td><span class="cimke javaslat">javaslat</span> Elsőként a friss masterre rebase-eli a branchet (ütközésnél megáll), aztán maga futtatja a teljes tesztkészletet, párosítja a K-feltételeket, és a <code>bizonyitek.md</code>-be írja a lefedettséget, a teszteredményt, a tesztőr listáját és a képernyőképek helyét.</td></tr>
+        <tr><td><code>feature merge &lt;név&gt;</code></td><td>az ember indítja, a gép végzi</td><td><a href="#lepes-3-2">3.2 Beolvasztás</a></td><td>Érvényes kódjóváhagyást ellenőriz, és azt, hogy a master nem mozdult-e el a rebase óta (ha igen, megáll: újra rebase, teszt és jóváhagyás kell). Ha nem mozdult, lezáró commitot készít (élő tudás a tartós doksikba, a feature mappája törölve), majd <strong>rebase nélkül</strong> <code>--no-ff</code> merge a bizonyítékkal az üzenetben.</td></tr>
         <tr><td><code>feature finish &lt;név&gt;</code></td><td>az ember indítja, a gép végzi</td><td><a href="#lepes-3-6">3.6 Lezárás</a></td><td>Törli a worktree-t, eldobja a saját adatbázist, felszabadítja a helyet.</td></tr>
       </tbody>
     </table>
@@ -917,34 +921,47 @@
     </aside>
 
     <p>Egy hétköznapi hasonlat segít. Egy aláírt szerződés nem azt jelenti, hogy „december 16-án aláírtam valamit”, hanem azt, hogy <strong>„ezt a szöveget írtam alá”</strong>. Ha utólag átírnak benne egy mondatot, az aláírásom nem vonatkozik az új szövegre – akkor sem, ha a papír alján továbbra is ott a nevem. A jóváhagyásnak ugyanígy kell működnie: azt kell rögzítenie, <em>melyik szövegre</em> mondta az ember, hogy igen.</p>
-    <p>Szerencsére a git ehhez mindent megad. Minden commitnak van egy egyedi azonosítója, és ez az azonosító pontosan egy tartalomhoz tartozik.</p>
+    <p>Szerencsére a git ehhez mindent megad. A git ugyanis minden fájltartalomhoz kiszámol egy rövid azonosítót, egyfajta ujjlenyomatot, amely csak a tartalomtól függ. Ezt kötjük a jóváhagyáshoz.</p>
+
+    <aside class="doboz fogalom" id="fogalom-tartalom-ujjlenyomat">
+      <p class="doboz-cim">Fogalom: tartalom-ujjlenyomat (blob hash)</p>
+      <p>A git minden fájltartalomhoz kiszámol egy hosszú, betűkből és számokból álló azonosítót, amelyet <a class="szo" href="#szo-tartalom-ujjlenyomat">tartalom-ujjlenyomatnak</a> nevezünk (a git saját szavával ez a <em>blob hash</em>: a <em>blob</em> a git nyelvén egy fájl tartalmát jelenti, a <em>hash</em> pedig az ebből kiszámolt ujjlenyomatot). A mindennapokban elég az első hét karaktere, például <code>3f9a2c1</code>. Bármelyik fájlét megkaphatjuk a <code>git hash-object terv.md</code> paranccsal.</p>
+      <p>Két tulajdonsága teszi ilyen hasznossá. <strong>Ugyanaz a szöveg mindig ugyanazt az ujjlenyomatot adja</strong>, bárhol, bármikor, bárkinek a gépén. <strong>Egyetlen betű változása viszont egészen mást</strong>: nem „kicsit mást”, hanem egy teljesen eltérő karaktersort, így a legapróbb módosítás sem marad rejtve. Az ujjlenyomat <strong>csak a tartalomtól függ</strong>: attól nem, hogy a fájl melyik commitban van, mikor került oda, vagy mi történt előtte a branchen.</p>
+      <p>Egy hasonlat: olyan ez, mint egy ujjlenyomat, amely <strong>a szövegről készül, nem a borítékról</strong>, amelyben a szöveg van. Ha ugyanazt a levelet új borítékba tesszük, az ujjlenyomata ugyanaz marad; ha viszont egy szót átírunk benne, már másik levélről van szó.</p>
+      <p>A git azt is meg tudja mutatni, mi a különbség két ilyen tartalom között: a <code>git diff 3f9a2c1 7d4e8b2</code> parancs két ujjlenyomat között is működik, és soronként kiírja, miben tér el a két szöveg.</p>
+    </aside>
+
+    <p><strong>A megoldás tehát:</strong> a jóváhagyás a jóváhagyott <code>terv.md</code> tartalom-ujjlenyomatát rögzíti. Ezt nem kézzel írjuk be, hanem egy parancs végzi: <code>feature approve jegyzet-kereses</code> (a <a href="#feature-szkript-megjegyzes">tervezett <code>feature</code> szkript</a> része). A parancs előbb ellenőrzi, hogy a terv commitolva van-e, és nincs-e benne commitolatlan módosítás – hiszen azt kell jóváhagyni, ami a branchen tényleg ott van –, aztán kiszámolja a <code>terv.md</code> ujjlenyomatát, egy sort ír vele a feature <a class="szo" href="#szo-jovahagyasi-naplo">jóváhagyási naplójába</a>, a <code>jovahagyasok.md</code> fájlba, és ezt a sort maga is commitolja.</p>
+
+    <h4 id="miert-nem-commit-azonosito">Miért nem a commit azonosítóját rögzítjük?</h4>
+    <p>Kézenfekvőnek tűnhetne, hogy a jóváhagyás egyszerűen azt a commitot jegyezze fel, amelyben a jóváhagyott terv van. Hiszen a commitoknak is van azonosítójuk:</p>
 
     <aside class="doboz fogalom" id="fogalom-commit-sha">
       <p class="doboz-cim">Fogalom: commit-azonosító (SHA)</p>
       <p>A gitben minden commit kap egy hosszú, betűkből és számokból álló azonosítót, például <code>a1b2c3d4e5…</code>. Ezt <a class="szo" href="#szo-commit-azonosito">commit-azonosítónak</a> vagy röviden <strong>SHA</strong>-nak hívjuk (a nevét az előállító eljárásról kapta). A mindennapi használatban elég az első hét karaktere, például <code>a1b2c3d</code>.</p>
-      <p>Az azonosító a commit <strong>teljes tartalmából</strong> számolódik ki: ha egyetlen betű is más, egészen más azonosító jön ki. Úgy érdemes elképzelni, mint egy ujjlenyomatot: ugyanahhoz a tartalomhoz mindig ugyanaz tartozik, és két különböző tartalomnak gyakorlatilag soha nincs azonos ujjlenyomata. Ezért ha valaki azt mondja, „a <code>a1b2c3d</code> commitban lévő tervet hagytam jóvá”, az pontosan egy szöveget jelöl ki, betűre.</p>
-      <p>A git azt is meg tudja mutatni, mi változott egy fájlban két commit között: a <code>git diff a1b2c3d -- terv.md</code> parancs kiírja, miben tér el a terv mostani állapota attól, ami az <code>a1b2c3d</code> commitban volt. Ha semmiben, a kimenet üres.</p>
+      <p>Az azonosító a commit <strong>teljes tartalmából számolódik ki, és ebbe az előzménye is beletartozik</strong>: az, hogy melyik commit után következik (a „szülője”), ki és mikor készítette. Ha egyetlen betű is más – akár a fájlokban, akár az előzményben –, egészen más azonosító jön ki. Ezért egy commit-azonosító nemcsak egy tartalmat jelöl ki, hanem <strong>egy pontot a történetben</strong> is.</p>
     </aside>
 
-    <p><strong>A megoldás tehát:</strong> a jóváhagyás azt a commitot rögzíti, amelyikben a jóváhagyott terv van. Ezt nem kézzel írjuk be, hanem egy parancs végzi: <code>feature approve jegyzet-kereses</code> (a <a href="#feature-szkript-megjegyzes">tervezett <code>feature</code> szkript</a> része). A parancs előbb ellenőrzi, hogy a terv commitolva van-e, és nincs-e benne commitolatlan módosítás – hiszen csak commitolt tartalomnak van azonosítója –, aztán egy sort ír a feature <a class="szo" href="#szo-jovahagyasi-naplo">jóváhagyási naplójába</a>, a <code>jovahagyasok.md</code> fájlba, és ezt a sort maga is commitolja.</p>
+    <p>A gond pont ez az utolsó mondat. A commit-azonosító az előzménytől is függ, és a munkafolyamatban a 2. szakasz végén a branch előzménye megváltozik: a <a href="#frissites-rebase">bizonyíték előtti frissítéskor (rebase)</a> a branch minden commitja új alapra kerül, és <strong>új azonosítót kap</strong>, akkor is, ha a tartalma betűre ugyanaz. Ha a tervjóváhagyás a régi commit-azonosítóhoz kötődne, az a rebase után „eltűnne”: a napló egy olyan commitra mutatna, amely már nincs a branchen, és a saját szabályunk szerint a jóváhagyás érvénytelenné válna – éppen a beolvasztás előtt, amikor a legnagyobb szükség volna rá. A tartalom-ujjlenyomattal ez nem történhet meg: a <code>terv.md</code> szövege a rebase-től nem változik, így az ujjlenyomata sem.</p>
+    <p>A napló <strong>tájékoztatásul</strong> a jóváhagyáskori commitot is feljegyezheti <span class="cimke javaslat">javaslat</span>, de ez nem része az érvényességnek: ha a commit egy rebase miatt később elérhetetlenné válik, a jóváhagyás attól még érvényes. A commit-azonosítónak ettől még fontos szerepe marad: a <strong>kódjóváhagyás</strong> ehhez kötődik (<a href="#lepes-3-1">3. szakasz, 1. lépés</a>), mert ott épp azt akarjuk rögzíteni, hogy a branch pontosan melyik állapotát látta az ember – és azt is látni fogjuk, miért kell a rebase-nek még a kódjóváhagyás <em>előtt</em> megtörténnie.</p>
 
     <aside class="doboz fogalom" id="fogalom-jovahagyasi-naplo">
       <p class="doboz-cim">Fogalom: jóváhagyási napló</p>
-      <p>A <a class="szo" href="#szo-jovahagyasi-naplo">jóváhagyási napló</a> (<code>jovahagyasok.md</code>) a feature mappájában lévő kis fájl, amelybe minden jóváhagyás egy sort kap: <strong>a dátumot</strong>, <strong>a fajtáját</strong> (<code>terv</code> vagy <code>kod</code>), <strong>a commit-azonosítót</strong>, és egy rövid <strong>megjegyzést</strong>. A napló <strong>csak hozzáírható</strong>: régi sort nem törlünk és nem írunk át, csak újat teszünk a végére. Így a napló a jóváhagyások teljes története, mint egy hajónapló, amelybe minden esemény bekerül, és utólag semmi nem radírozható ki belőle.</p>
+      <p>A <a class="szo" href="#szo-jovahagyasi-naplo">jóváhagyási napló</a> (<code>jovahagyasok.md</code>) a feature mappájában lévő kis fájl, amelybe minden jóváhagyás egy sort kap: <strong>a dátumot</strong>, <strong>a fajtáját</strong> (<code>terv</code> vagy <code>kod</code>), <strong>az azonosítót</strong> (tervnél a <code>terv.md</code> tartalom-ujjlenyomatát <code>blob:</code> előtaggal, kódnál a commit-azonosítót <code>commit:</code> előtaggal), és egy rövid <strong>megjegyzést</strong>. A napló <strong>csak hozzáírható</strong>: régi sort nem törlünk és nem írunk át, csak újat teszünk a végére. Így a napló a jóváhagyások teljes története, mint egy hajónapló, amelybe minden esemény bekerül, és utólag semmi nem radírozható ki belőle.</p>
       <p>Mivel a napló története is a gitben van, az is látszik, ki és mikor írta bele az egyes sorokat.</p>
     </aside>
 
     <aside class="doboz pelda" id="pelda-1-6">
       <p class="doboz-cim">A példán: a jegyzetkeresés jóváhagyási naplója</p>
-<pre><code>2026-12-16  terv  a1b2c3d  első jóváhagyás
-2026-12-17  terv  e4f5a6b  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
-2026-12-18  kod   9c8d7e6  minden K zöld, átnéző: nincs súlyos</code></pre>
-      <p>Sorról sorra: december 16-án az ember jóváhagyta a tervet, ahogy az <code>a1b2c3d</code> commitban állt. Másnap a terv módosult (a K4 szerint mostantól 10 előzmény látszik, nem 5), és az ember az új változatot, az <code>e4f5a6b</code> commitban lévőt is jóváhagyta, megjegyzéssel. December 18-án pedig a kész kódot hagyta jóvá (erről a <a href="#lepes-3-1">3. szakasz 1. lépése</a> szól). Több jóváhagyás is lehet tehát, mindegyik a saját dátumával – és mindegyikről pontosan tudjuk, melyik szövegre vonatkozott.</p>
+<pre><code>2026-12-16  terv  blob:3f9a2c1  első jóváhagyás
+2026-12-17  terv  blob:7d4e8b2  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
+2026-12-18  kod   commit:9c8d7e6  minden K zöld, átnéző: nincs súlyos</code></pre>
+      <p>Sorról sorra: december 16-án az ember jóváhagyta a tervet, azt a szöveget, amelynek az ujjlenyomata <code>3f9a2c1</code>. Másnap a terv módosult (a K4 szerint mostantól 10 előzmény látszik, nem 5), ettől az ujjlenyomata is más lett (<code>7d4e8b2</code>), és az ember az új változatot is jóváhagyta, megjegyzéssel. December 18-án pedig a kész kódot hagyta jóvá – ez a sor már commit-azonosítót tartalmaz (erről a <a href="#lepes-3-1">3. szakasz 1. lépése</a> szól). Több jóváhagyás is lehet tehát, mindegyik a saját dátumával – és mindegyikről pontosan tudjuk, melyik szövegre vonatkozott.</p>
       <p>A terv fejlécében ezért <strong>már nincs állapot és nincs jóváhagyási dátum</strong>, csak a terv adatai (típus, név, méret, és a master azonosítója a terv írásakor). Hogy a terv jóvá van-e hagyva, azt nem a fájl állítja magáról, hanem a napló és a git adja meg.</p>
     </aside>
 
     <h4 id="jovahagyas-ervenyessege">Mikor érvényes a jóváhagyás?</h4>
-    <p>A szabály egy mondat: <strong>mindig az utolsó tervjóváhagyás számít, de csak akkor, ha a terv azóta nem változott.</strong> A szkript ezt bármikor ki tudja számolni: megkeresi a napló utolsó <code>terv</code> sorát, és megnézi, hogy a <code>terv.md</code> mostani tartalma eltér-e attól, ami az ott rögzített commitban volt. Három eset lehetséges:</p>
+    <p>A szabály egy mondat: <strong>mindig az utolsó tervjóváhagyás számít, de csak akkor, ha a terv azóta nem változott.</strong> A szkript ezt bármikor ki tudja számolni: megkeresi a napló utolsó <code>terv</code> sorát, kiszámolja a <code>terv.md</code> mostani ujjlenyomatát, és összeveti az ott rögzítettel. Ha a kettő megegyezik, a terv betűre ugyanaz, mint amit az ember jóváhagyott. Három eset lehetséges:</p>
     <div class="tablazat-burok">
       <table>
         <thead>
@@ -952,13 +969,13 @@
         </thead>
         <tbody>
           <tr><td>A naplóban még nincs tervjóváhagyás.</td><td>📝 terv</td><td>Kódot írni és commitolni még nem lehet; a terven lehet dolgozni.</td></tr>
-          <tr><td>Van tervjóváhagyás, és a <code>terv.md</code> azóta nem változott.</td><td>✅ jóváhagyva</td><td>Mehet a munka: az ügynök kódot írhat, a commitok átmennek.</td></tr>
-          <tr><td>Van tervjóváhagyás, de a <code>terv.md</code> azóta változott.</td><td>⚠️ módosítva a jóváhagyás után</td><td>Nem lehet továbbmenni: az automata megáll, a commit előtti ellenőrzés nem enged kódot commitolni, és az induló ellenőrzés kiírja, mi változott. Újabb jóváhagyás kell.</td></tr>
+          <tr><td>Van tervjóváhagyás, és a <code>terv.md</code> ujjlenyomata ugyanaz, mint a jóváhagyáskor.</td><td>✅ jóváhagyva</td><td>Mehet a munka: az ügynök kódot írhat, a commitok átmennek.</td></tr>
+          <tr><td>Van tervjóváhagyás, de a <code>terv.md</code> ujjlenyomata azóta más lett.</td><td>⚠️ módosítva a jóváhagyás után</td><td>Nem lehet továbbmenni: az automata megáll, a commit előtti ellenőrzés nem enged kódot commitolni, és az induló ellenőrzés kiírja, mi változott. Újabb jóváhagyás kell.</td></tr>
         </tbody>
       </table>
     </div>
     <p>A harmadik sor a fontos újdonság: a módosítás ténye <strong>magától kiderül</strong>, senkinek nem kell emlékeznie arra, hogy szóljon. Az induló ellenőrzés (<a href="#lepes-2-1">2. szakasz, 1. lépés</a>) ilyenkor például ezt írja ki: <code>A terv a 12-16-i jóváhagyás óta módosult. Változás: K4 (5 → 10).</code></p>
-    <p>Ebből egy ajándék is következik. Mivel tudjuk, melyik szöveget hagyta jóvá az ember, a szkript meg tudja mutatni, <strong>mi változott azóta</strong> (<code>git diff &lt;jóváhagyott SHA&gt; -- terv.md</code>). Az újbóli jóváhagyásnál így nem kell az egész tervet újra elolvasni, <strong>elég a változást</strong> – a fenti példában egyetlen sort a K4-ben.</p>
+    <p>Ebből egy ajándék is következik. Mivel tudjuk, melyik szöveget hagyta jóvá az ember, a szkript meg tudja mutatni, <strong>mi változott azóta</strong> (<code>git diff &lt;jóváhagyott ujjlenyomat&gt; &lt;mostani ujjlenyomat&gt;</code>). Az újbóli jóváhagyásnál így nem kell az egész tervet újra elolvasni, <strong>elég a változást</strong> – a fenti példában egyetlen sort a K4-ben.</p>
 
     <aside class="doboz buktato" id="buktato-terv-csendben-valtozik">
       <p class="doboz-cim">Buktató és megoldás: a terv csendben megváltozik munka közben</p>
@@ -985,7 +1002,7 @@
 
     <p><strong>S méretnél</strong> is így van. Ott nincs átnézési kör, és a leírás is rövid, de a jóváhagyás ugyanúgy az approve paranccsal történik, amelyet az ember futtat – ez egyetlen sor a beszélgetésben. Így <strong>minden feladat egyformán működik</strong>, a kicsi is: a gép S méretnél is ellenőrizni tudja, hogy van-e érvényes jóváhagyás, és nem kell kivételeket kezelnie.</p>
 
-    <p><strong>A lépés kimenete:</strong> jóváhagyott terv: egy sor a <code>jovahagyasok.md</code>-ben, amely a jóváhagyott tartalom commit-azonosítóját rögzíti. Amíg a terv nem változik, a jóváhagyás érvényes; ha változik, magától érvénytelenné válik, és újra jóvá kell hagyni. Ezzel véget ér az első szakasz, és a munka átléphet a <a href="#szakasz-2">2. szakaszba</a>.</p>
+    <p><strong>A lépés kimenete:</strong> jóváhagyott terv: egy sor a <code>jovahagyasok.md</code>-ben, amely a jóváhagyott <code>terv.md</code> tartalom-ujjlenyomatát rögzíti (ez a rebase után is ugyanaz marad). Amíg a terv nem változik, a jóváhagyás érvényes; ha változik, magától érvénytelenné válik, és újra jóvá kell hagyni. Ezzel véget ér az első szakasz, és a munka átléphet a <a href="#szakasz-2">2. szakaszba</a>.</p>
   </section>
 
   <!-- ---------- Hol él a terv? ---------- -->
@@ -1038,7 +1055,7 @@
       <li><strong><code>terv.md</code> – a szerződés.</strong> A cél és a rögzített döntések, a meglévő és hiányzó részek, a lépések, a „Kész, ha…” lista K-feltételei, a nyitott kérdések, és L méretnél a telepítés (lásd a <a href="#terv-sablon">terv részeit</a>). Ezt hagyja jóvá az ember, és ez munka közben csak megbeszélés után változhat (<a href="#ujra-jovahagyas">újbóli jóváhagyással</a>).</li>
       <li><strong><code>haladas.md</code> – a munkanapló.</strong> Melyik lépés kész, milyen ellenőrzéssel, mi derült ki közben, és ha elakadt az ügynök, a <code>🛑 KÉRDÉS</code>. Az ügynök minden lépés végén írja; ez a következő beszélgetés <a href="#fogalom-kezbesito-jegyzet">kézbesítő jegyzete</a>.</li>
       <li><strong><code>bizonyitek.md</code> – a bizonyíték.</strong> A lefuttatott tesztek eredménye, a K-lefedettség, a tesztőr listája és az átnéző jelentése. Nem az ügynök írja, hanem egy szkript állítja elő (<a href="#lepes-2-6">2. szakasz, 6. lépés</a>).</li>
-      <li><strong><code>jovahagyasok.md</code> – a jóváhagyási napló.</strong> Soronként egy jóváhagyás, a jóváhagyott tartalom commit-azonosítójával (<a href="#jovahagyas-rogzitese">lásd a 6. lépést</a>). Csak a jóváhagyó parancs írja, és azt csak ember futtathatja.</li>
+      <li><strong><code>jovahagyasok.md</code> – a jóváhagyási napló.</strong> Soronként egy jóváhagyás: tervnél a jóváhagyott <code>terv.md</code> tartalom-ujjlenyomatával, kódnál a jóváhagyott commit azonosítójával (<a href="#jovahagyas-rogzitese">lásd a 6. lépést</a>). Csak a jóváhagyó parancs írja, és azt csak ember futtathatja.</li>
     </ul>
     <p><strong>Miért négy fájl, és miért nem egy?</strong> Mert a jóváhagyás a terv pontos tartalmához kötődik. Ha a munkanapló és a bizonyíték a tervfájlban volna, minden haladás-bejegyzés „módosítaná a tervet”, és ezzel érvénytelenítené a jóváhagyást – pedig a szerződés szövege nem változott, csak a munkanapló bővült. A szétválasztással a jóváhagyás csak a <code>terv.md</code>-t figyeli, a többi fájl szabadon változhat.</p>
     <p><strong>Miért mindig mappa, kis feladatnál is?</strong> Mert így <strong>nincs kivétel</strong>: a szkript mindig ugyanott, ugyanazokat a fájlokat keresi, akármekkora a feladat. Egy kivételes szabály („kis feladatnál egy fájl, nagynál mappa”) a szkriptekben elágazást, a fejekben bizonytalanságot szülne.</p>
@@ -1118,7 +1135,7 @@
           <tr><td>3. Kutatás</td><td>Al-ügynök, saját asztallal.</td><td>„Mi van meg, mi hiányzik”, név szerinti hivatkozásokkal</td></tr>
           <tr><td>4. Terv</td><td>A fő ügynök (<code>feature start</code> hozza létre a branchet és a mappát).</td><td>Lépések ellenőrzéssel; sorszámozott HA–AKKOR feltételek részekre bontva; a lépések K-számmal hivatkoznak rájuk</td></tr>
           <tr><td>5. Átnézés</td><td>Friss, csak olvasási joggal dolgozó al-ügynök (<code>feature review</code>).</td><td>Rangsorolt jelentés</td></tr>
-          <tr><td>6. Jóváhagyás</td><td>Az ember (<code>! feature approve</code>; az ügynöknek tiltva).</td><td>Egy sor a <code>jovahagyasok.md</code>-ben, a jóváhagyott terv commit-azonosítójával; ha a terv változik, a jóváhagyás érvénytelen</td></tr>
+          <tr><td>6. Jóváhagyás</td><td>Az ember (<code>! feature approve</code>; az ügynöknek tiltva).</td><td>Egy sor a <code>jovahagyasok.md</code>-ben, a jóváhagyott terv tartalom-ujjlenyomatával (rebase-től független); ha a terv változik, a jóváhagyás érvénytelen</td></tr>
         </tbody>
       </table>
     </div>
@@ -1154,7 +1171,7 @@
       <li><a href="#lepes-2-3">Előbb a teszt</a> – piros, aztán zöld.</li>
       <li><a href="#lepes-2-4">Gépi visszaküldés</a></li>
       <li><a href="#lepes-2-5">Tesztőr</a> – csalás elleni védelem.</li>
-      <li><a href="#lepes-2-6">Bizonyíték összegyűjtése</a></li>
+      <li><a href="#lepes-2-6">Bizonyíték összegyűjtése</a> – előbb frissítés a friss masterre (rebase), aztán a gép által előállított bizonyíték.</li>
       <li><a href="#lepes-2-7">Független kódátnézés</a></li>
     </ol>
   </section>
@@ -1574,6 +1591,51 @@
     <p>Miért fontos ez? Mert az ügynök <strong>emlékezetből vagy reményből</strong> is írhatja, hogy „minden zöld” – akár futtatás nélkül, akár egy régebbi futásra emlékezve, amely óta a kód megváltozott. Nem hazudik, egyszerűen nem különbözteti meg elég élesen, mit ellenőrzött ténylegesen, és mit gondol igaznak.</p>
     <p>Ezért <strong>egy szkript készíti</strong> a bizonyítékot, például: <code>feature evidence jegyzet-kereses</code>. A szkript <strong>maga futtatja</strong> a teszteket, és <strong>maga írja</strong> a kimenetet a feature mappájának <code>bizonyitek.md</code> fájljába. (Ez is azért külön fájl, és nem a terv része, hogy a bizonyíték frissítése ne érvénytelenítse a terv jóváhagyását.) Így ami ott áll, az biztosan egy valódi, friss futás eredménye. (Ez is a projektenként megírandó <a href="#feature-szkript-megjegyzes"><code>feature</code> szkript</a> része, ahogy a többi <code>feature</code> parancs.)</p>
 
+    <h4 id="frissites-rebase">Frissítés a friss masterre (rebase) a bizonyíték előtt</h4>
+    <p>Mielőtt a szkript bármit lefuttatna, van egy fontos előkészítő lépés. Mire a feature elkészül, a branch gyakran napok óta él, és ezalatt a master sem állt meg. A bizonyítéknak, a kódátnézésnek és az ember jóváhagyásának viszont arról kell szólnia, <strong>ami ténylegesen bekerül a masterbe</strong>, nem egy régi állapotról. Ezért a 2. szakasz végén, <strong>még a feature branchen</strong>, ez a sorrend: <strong>rebase a friss masterre → teljes teszt → bizonyíték → kódátnézés</strong>. <span class="cimke javaslat">javaslat</span> A rebase-t maga a <code>feature evidence</code> végzi el elsőként, nem külön parancs: így nem lehet elfelejteni, és a bizonyíték mindig a mai masterre épített kódról szól.</p>
+
+    <aside class="doboz buktato" id="buktato-elmozdult-master">
+      <p class="doboz-cim">Buktató és megoldás: a branch alatt elmozdult a master</p>
+      <p><strong>A buktató:</strong> amíg a feature a branchen készült, a masterre közben más is bekerülhetett: például egy sürgős javítás, vagy egy másik feature egy másik worktree-ből. A branch tesztjei <strong>a régi masteren</strong> voltak zöldek. Lehet, hogy a kettő külön-külön működik, de <strong>együtt már nem</strong>: például a javítás átnevezett egy függvényt, amelyet a keresés is használ.</p>
+      <p><strong>A megoldás:</strong> a bizonyíték előtt a branchet a master mostani végére tesszük (rebase, lásd lent), utána <strong>a teljes tesztkészlet újra lefut</strong>, és csak zöld után készül el a bizonyíték. Ezt nem az ember és nem az ügynök csinálja kézzel, hanem a <code>feature evidence</code>. Ha a rebase közben ütközés lesz (ugyanazt a sort a masteren is módosították), a szkript megáll, az ügynök a branchen feloldja az ütközést, és újrafuttatja – ez rendes munka, ugyanúgy, mint bármely más javítás. A beolvasztáskor pedig egy második ellenőrzés is véd: ha a master a jóváhagyás után mozdult el, a beolvasztó szkript megáll (<a href="#master-elmozdult-e">3. szakasz, 2. lépés</a>).</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-rebase">
+      <p class="doboz-cim">Fogalom: rebase (áthelyezés)</p>
+      <p>A <a class="szo" href="#szo-rebase">rebase</a> során a branch commitjait <strong>átrakjuk a master mostani végére</strong>, mintha a munkát a mostani állapotból kezdtük volna. Képzeljük el, hogy a branch egy lépcsősor, amelyet a master egy régebbi fokára építettünk; a rebase leemeli és a master legfelső fokára teszi át, ugyanazokkal a lépcsőfokokkal. A commitok változtatásai ugyanazok maradnak, csak az alapjuk lesz friss. Mivel azonban a <a href="#fogalom-commit-sha">commit-azonosító</a> az előzménytől is függ, <strong>az áthelyezett commitok új azonosítót kapnak</strong>. Ha közben ugyanazt a sort a masteren is módosították, ütközés lehet, ezt fel kell oldani.</p>
+      <p>Utána a teljes tesztkészlet újra lefut, mert csak így derül ki, hogy a feature a <em>mai</em> masterrel együtt is működik.</p>
+    </aside>
+
+    <aside class="doboz kiemelt" id="kiemelt-rebase-jovahagyas-elott">
+      <p class="doboz-cim">Fontos: a rebase nem viszi a kódot a masterbe – és miért kell a jóváhagyás előtt?</p>
+      <p><strong>A rebase nem viszi a kódot a masterbe, hanem a feature branchet frissíti.</strong> A master a rebase-től egyetlen betűt sem változik; csak a feature branch kerül új alapra, a master mostani végére. A kód ezután is a feature branchen van, és ott is marad a kódjóváhagyás alatt; a masterbe csak a <a href="#lepes-3-2">beolvasztáskor</a> kerül. Az alábbi ábra lépésről lépésre mutatja.</p>
+      <p><strong>Miért a jóváhagyás előtt kell?</strong> Mert <strong>azt kell jóváhagyni, ami ténylegesen bekerül a masterbe</strong>. Ha a jóváhagyás után jönne a rebase, egy A-ra épülő kódot hagynánk jóvá, a masterbe viszont egy B-re épített változat kerülne, amelyet <strong>sem a teszt, sem az ember nem látott</strong>. Ráadásul a rebase új azonosítót adna a commitoknak, és a commit-azonosítóhoz kötött kódjóváhagyás <strong>érvénytelenné válna</strong> – pont a beolvasztás pillanatában.</p>
+      <p><strong>Egy hasonlat:</strong> a közös dokumentum a master, a saját piszkozatunk a feature branch. Beküldés előtt frissítjük a piszkozatot a közös dokumentum legújabb változatára (ez a rebase), így az ellenőr azt látja, ami tényleg bekerül. Jóváhagyás után beillesztjük (ez a merge). Ha közben valaki belenyúlt a közös dokumentumba, újra frissítünk, és az ellenőr csak a különbséget nézi meg.</p>
+    </aside>
+
+    <aside class="doboz pelda" id="pelda-2-6-rebase">
+      <p class="doboz-cim">A példán: mi történik a rebase-kor és a merge-kor?</p>
+      <p>A jegyzetkeresés branchének három commitja van (1, 2, 3). A branch az A commitból ágazott el, de azóta a masterre egy másik munka is bekerült (B). A vessző (például <code>1'</code>) <strong>új commitot</strong> jelöl: új azonosítóval, de ugyanazzal a változtatással.</p>
+<pre><code>Előtte: a feature branch az A-ból ágazik el, a master azóta B-re lépett
+
+  master:    A ── B
+              \
+  feature:     1 ── 2 ── 3
+
+A rebase után: a master változatlan, a feature branch most B-ből ágazik el
+
+  master:    A ── B
+                   \
+  feature:          1' ── 2' ── 3'
+
+A merge után: az M merge commit a 3'-t olvasztja be a masterbe
+
+  master:    A ── B ────────────── M
+                   \              /
+  feature:          1' ── 2' ── 3'</code></pre>
+      <p>A sorrend tehát: a <code>feature evidence</code> elkészíti a második állapotot, és erre futnak a tesztek, a bizonyíték és a kódátnézés. Az ember a <code>3'</code> commitot hagyja jóvá. A <code>feature merge</code> pedig a harmadik állapotot hozza létre, <strong>újabb rebase nélkül</strong>, így a jóváhagyott <code>3'</code> változatlanul kerül a master történetébe. Közben a <code>terv.md</code> szövege nem változott, ezért a tervjóváhagyás <a href="#fogalom-tartalom-ujjlenyomat">tartalom-ujjlenyomata</a> is ugyanaz maradt: a rebase a tervjóváhagyást nem érinti.</p>
+    </aside>
+
     <h4 id="bizonyitek-tartalma">A bizonyíték tartalma</h4>
     <ol>
       <li><strong>Feltétel-lefedettség.</strong> Minden K-számhoz: melyik teszt vizsgálja (a teszt nevében álló <a href="#tesztnev-szabaly">K-jelölés</a> alapján), piros volt-e előtte (a <a href="#lepes-2-3">3. lépés</a> szerint), és mi az eredmény most.</li>
@@ -1642,7 +1704,7 @@
       <li><strong>A képernyőképek nem kerülnek gitbe.</strong> A képek nagyok, és feleslegesen hízlalnák a repót – minden klónozásnál mindenki letöltené őket, örökre. Ehelyett egy <strong>nem verziózott mappába</strong> kerülnek (a git nem követi a tartalmát): <code>.evidence/jegyzet-kereses/</code>, és a merge után <strong>egy ideig megmaradnak</strong>, hogy ha kell, vissza lehessen nézni őket.</li>
     </ul>
 
-    <p><strong>A lépés kimenete:</strong> a <code>bizonyitek.md</code>-ben egy gép által előállított, friss összeállítás: K-lefedettség (piros előtte, zöld most, figyelmeztetés a lefedetlen feltételekre), a teljes tesztkészlet eredménye, a tesztőr jelentése, képernyőképek és az átnéző jelentése.</p>
+    <p><strong>A lépés kimenete:</strong> a friss masterre rebase-elt branch, és a <code>bizonyitek.md</code>-ben egy gép által előállított, friss összeállítás erről a kódról: K-lefedettség (piros előtte, zöld most, figyelmeztetés a lefedetlen feltételekre), a teljes tesztkészlet eredménye, a tesztőr jelentése, képernyőképek és az átnéző jelentése.</p>
   </section>
 
   <!-- ---------- 2.7. lépés ---------- -->
@@ -1671,7 +1733,7 @@
     </ol>
 
     <h4 id="kodatnezo-mikor">Mikor fut?</h4>
-    <p><strong>Egyszer, a végén</strong>, amikor minden lépés kész, a <code>feature review jegyzet-kereses --kod</code> paranccsal (ugyanaz a parancs, mint a tervátnézésnél, a <code>--kod</code> kapcsolóval). A jelentés a <code>bizonyitek.md</code>-be kerül. Lépésenként túl drága lenne: minden futás egy új al-ügynök, amely elolvassa a tervet, a diffet és a bizonyítékot. Automatikus módban ez az <strong>utolsó kör</strong>. Hogy az átnéző (és a többi al-ügynök) melyik modellel fusson – az erősebb, drágább vagy a gyorsabb, olcsóbb modellel –, az <strong>projektbeállítás</strong>: a projekt rögzít egy <a href="#szo-alapmodell">alapmodellt</a>, amellyel minden fut, hacsak egy lépés kifejezetten mást nem kér. Hogy az átnéző mennyibe kerül, az a kézi futások <a href="#keret-kezi-futasokbol">költségnaplójából</a> derül ki, és ennek alapján dönthető el, megéri-e más modellt választani hozzá. <a class="cimke projektprofil" href="#profil-modellvalasztas">⚙ projektprofil: modellválasztás</a></p>
+    <p><strong>Egyszer, a végén</strong>, amikor minden lépés kész, és a branch már a friss masterre van rebase-elve (<a href="#frissites-rebase">6. lépés</a>) – így az átnéző azt a kódot nézi, ami a masterbe kerül –, a <code>feature review jegyzet-kereses --kod</code> paranccsal (ugyanaz a parancs, mint a tervátnézésnél, a <code>--kod</code> kapcsolóval). A jelentés a <code>bizonyitek.md</code>-be kerül. Lépésenként túl drága lenne: minden futás egy új al-ügynök, amely elolvassa a tervet, a diffet és a bizonyítékot. Automatikus módban ez az <strong>utolsó kör</strong>. Hogy az átnéző (és a többi al-ügynök) melyik modellel fusson – az erősebb, drágább vagy a gyorsabb, olcsóbb modellel –, az <strong>projektbeállítás</strong>: a projekt rögzít egy <a href="#szo-alapmodell">alapmodellt</a>, amellyel minden fut, hacsak egy lépés kifejezetten mást nem kér. Hogy az átnéző mennyibe kerül, az a kézi futások <a href="#keret-kezi-futasokbol">költségnaplójából</a> derül ki, és ennek alapján dönthető el, megéri-e más modellt választani hozzá. <a class="cimke projektprofil" href="#profil-modellvalasztas">⚙ projektprofil: modellválasztás</a></p>
     <p>Ha az átnéző <strong>súlyos hibát</strong> talál, az visszamegy a <a href="#lepes-2-2">2. lépésbe</a> javításra: egy új beszélgetés kapja feladatként (tiszta asztallal, a hibaleírással). Ez <strong>legfeljebb két körig</strong> megy így; ha a második javítás után is marad súlyos hiba, <strong>az ember dönt</strong>. (Ugyanaz a logika, mint a <a href="#buktato-ket-sikertelen-javitas">két sikertelen javításnál</a>.)</p>
 
     <aside class="doboz pelda" id="pelda-2-7">
@@ -1707,12 +1769,12 @@
           <tr><td>3. Előbb a teszt</td><td>Semmit nem ellenőrző és a kódot tükröző teszt.</td><td>Piros, aztán zöld; mindkettő feljegyezve.</td></tr>
           <tr><td>4. Gépi visszaküldés</td><td>Túl korai „kész”, elfelejtett szabály.</td><td>Három kapu: Stop hook (nem állhat meg pirossal), pre-commit hook (pirossal és érvényes tervjóváhagyás nélkül nincs kódcommit, <code>--no-verify</code> tiltva), tiltások (élesítés, közös adatbázis, titkok, jóváhagyás).</td></tr>
           <tr><td>5. Tesztőr</td><td>Tesztcsalás (törlés, kikapcsolás, gyengítés, hozzáigazítás, aranyfájl-frissítés).</td><td>Tesztőr szkript sírkőtáblával; megjelölés (módosult tesztek és aranyfájlok listája); emberi olvasás; később mutációs teszt.</td></tr>
-          <tr><td>6. Bizonyíték</td><td>„Elhiszem, hogy kész.”</td><td>Szkript állítja elő (<code>feature evidence</code> → <code>bizonyitek.md</code>), nem az ügynök írja; K-lefedettség (feature-név és K-szám a teszt nevében); teljes tesztkészlet; tesztőr jelentése; képernyőképek; átnéző jelentése.</td></tr>
+          <tr><td>6. Bizonyíték</td><td>„Elhiszem, hogy kész.” Elmozdult master.</td><td>Szkript állítja elő (<code>feature evidence</code> → <code>bizonyitek.md</code>), nem az ügynök írja; előtte rebase a friss masterre és teljes teszt; K-lefedettség (feature-név és K-szám a teszt nevében); teljes tesztkészlet; tesztőr jelentése; képernyőképek; átnéző jelentése.</td></tr>
           <tr><td>7. Átnézés</td><td>Észrevétlen hiba, terven kívüli változás.</td><td>Friss, csak olvasó al-ügynök a végén (<code>feature review --kod</code>), a tervhez mérve; legfeljebb két javítási kör, utána az ember dönt.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>A szakasz végén a branchen ott van a kész kód és a bizonyíték, és ezzel kezdődik a <a href="#szakasz-3">3. szakasz</a>: az ember jóváhagyása és az élesítés.</p>
+    <p>A szakasz végén a branchen ott van a kész, a friss masterre rebase-elt kód és a róla szóló bizonyíték – még mindig a feature branchen –, és ezzel kezdődik a <a href="#szakasz-3">3. szakasz</a>: az ember jóváhagyása, a beolvasztás és az élesítés.</p>
   </section>
 </section>
 
@@ -1745,7 +1807,7 @@
     <p>A harmadik szakasz hat lépésből áll:</p>
     <ol>
       <li><a href="#lepes-3-1">Jóváhagyás (2. kapu)</a> – az ember eldönti, hogy a munka mehet-e a masterre.</li>
-      <li><a href="#lepes-3-2">Beolvasztás a masterbe</a> – rebase, teljes teszt, lezáró commit, merge commit a bizonyítékkal.</li>
+      <li><a href="#lepes-3-2">Beolvasztás a masterbe</a> – ellenőrzés, hogy a master nem mozdult el, lezáró commit, merge commit a bizonyítékkal, rebase nélkül.</li>
       <li><a href="#lepes-3-3">Migrációk biztonsága</a> – a szakasz legfontosabb lépése.</li>
       <li><a href="#lepes-3-4">Élesítés</a> – mindig az ember indítja, előtte ellenőrző szkript.</li>
       <li><a href="#lepes-3-5">Ellenőrzés és visszaállás</a> – éles smoke, biztonságos rollback, napi mentés.</li>
@@ -1777,34 +1839,31 @@
       <li><strong>Visszadobott a terv szintjén:</strong> ha a gond nem a kódban van, hanem kiderült, hogy <em>mégsem ezt akarjuk</em> (például kipróbálás közben látszik, hogy az előzménylistának inkább 10 keresést kellene mutatnia, nem 5-öt, vagyis a K4 maga rossz), akkor a munka az <a href="#szakasz-1">1. szakaszba</a> megy vissza: a terv módosul, ettől a tervjóváhagyás magától érvénytelen lesz, és az ember a változást megnézve újra jóváhagyja (<a href="#ujra-jovahagyas">az újbóli jóváhagyás menete</a>). Ez ugyanaz az 1. kapu, csak most csak a különbségről kell dönteni.</li>
     </ul>
     <p><strong>Rögzítés:</strong> ugyanúgy, mint az első kapunál (<a href="#jovahagyas-rogzitese">1.6</a>), csak egy kapcsolóval: az ember a beszélgetésből lefuttatja a <code>! feature approve jegyzet-kereses --kod "megjegyzés"</code> parancsot. (A <code>!</code> előtag miatt a parancsot az ember futtatja, nem az ügynök; az ügynöknek ez tiltva van, lásd: <a href="#buktato-onjovahagyas">az ügynök nem hagyhatja jóvá saját magát</a>.) A parancs ellenőrzi, hogy a branchen nincs commitolatlan változás, és egy <code>kod</code> sort ír a jóváhagyási naplóba.</p>
-    <p>Egy különbség van: a tervjóváhagyás a <code>terv.md</code> tartalmához kötődik, a <strong>kódjóváhagyás a branch utolsó commitjához</strong> (a szakszóval: a HEAD-hez, vagyis ahhoz a commithoz, amelyen a branch éppen áll). Ennek oka egyszerű: az ember azt a kódot nézte meg és próbálta ki, amely ebben a commitban van. <strong>Ha utána új commit kerül a branchre</strong> – például az ügynök „még gyorsan” javít valamit –, a jóváhagyás <strong>érvénytelenné válik</strong>, mert az új kódot már senki nem látta. (A jóváhagyó parancs saját commitja, amely csak a naplót bővíti, természetesen nem számít.)</p>
+    <p>Egy különbség van: a tervjóváhagyás a <code>terv.md</code> <a href="#fogalom-tartalom-ujjlenyomat">tartalom-ujjlenyomatához</a> kötődik, a <strong>kódjóváhagyás a branch utolsó commitjához</strong> (a szakszóval: a HEAD-hez, vagyis ahhoz a commithoz, amelyen a branch éppen áll), az ő <a href="#fogalom-commit-sha">commit-azonosítójával</a>. Ennek oka egyszerű: az ember azt a kódot nézte meg és próbálta ki, amely ebben a commitban van. Ez a commit már a <strong>rebase-elt</strong> branch vége: a frissítés a friss masterre még a bizonyíték előtt megtörtént (<a href="#frissites-rebase">2. szakasz, 6. lépés</a>), így az ember azt hagyja jóvá, ami ténylegesen a masterbe fog kerülni. A kód ekkor <strong>még mindig a feature branchen van</strong>; a masterbe csak a következő lépésben, a beolvasztáskor kerül. <strong>Ha utána új commit kerül a branchre</strong> – például az ügynök „még gyorsan” javít valamit –, a jóváhagyás <strong>érvénytelenné válik</strong>, mert az új kódot már senki nem látta. (A jóváhagyó parancs saját commitja, amely csak a naplót bővíti, természetesen nem számít.)</p>
     <aside class="doboz pelda" id="pelda-3-1">
       <p class="doboz-cim">A példán: a jóváhagyási napló a második kapu után</p>
-<pre><code>2026-12-16  terv  a1b2c3d  első jóváhagyás
-2026-12-17  terv  e4f5a6b  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
-2026-12-18  kod   9c8d7e6  minden K zöld, átnéző: nincs súlyos</code></pre>
-      <p>Az utolsó sor szerint december 18-án az ember jóváhagyta a kódot, ahogy a <code>9c8d7e6</code> commitban állt, és a megjegyzésben azt is rögzítette, mire alapozta a döntést. A beolvasztó szkript ezt a sort <strong>ellenőrzi</strong>: ha nincs kódjóváhagyás, vagy ha a branch azóta továbbment, nem olvaszt be. Így a második kapu sem marad csak kérés, hanem gépi kapu lesz.</p>
+<pre><code>2026-12-16  terv  blob:3f9a2c1  első jóváhagyás
+2026-12-17  terv  blob:7d4e8b2  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
+2026-12-18  kod   commit:9c8d7e6  minden K zöld, átnéző: nincs súlyos</code></pre>
+      <p>Az utolsó sor szerint december 18-án az ember jóváhagyta a kódot, ahogy a rebase-elt branch <code>9c8d7e6</code> commitjában állt, és a megjegyzésben azt is rögzítette, mire alapozta a döntést. A beolvasztó szkript ezt a sort <strong>ellenőrzi</strong>: ha nincs kódjóváhagyás, vagy ha a branch azóta továbbment, nem olvaszt be. A tervjóváhagyások <code>blob:</code> sorai közben sértetlenek maradtak a rebase után is, mert a <code>terv.md</code> szövege nem változott. Így a második kapu sem marad csak kérés, hanem gépi kapu lesz.</p>
     </aside>
 
-    <p><strong>A lépés kimenete:</strong> emberi döntés a bizonyíték, a tesztek, az átnéző jelentése és a kipróbálás alapján; jóváhagyásnál egy <code>kod</code> sor a <code>jovahagyasok.md</code>-ben, a branch utolsó commitjához kötve; visszadobásnál a gond leírása a <code>haladas.md</code>-ben, tervszintű gondnál a terv módosul, és újra kell az 1. kapu.</p>
+    <p><strong>A lépés kimenete:</strong> emberi döntés a bizonyíték, a tesztek, az átnéző jelentése és a kipróbálás alapján; jóváhagyásnál egy <code>kod</code> sor a <code>jovahagyasok.md</code>-ben, a rebase-elt branch utolsó commitjához kötve; visszadobásnál a gond leírása a <code>haladas.md</code>-ben, tervszintű gondnál a terv módosul, és újra kell az 1. kapu.</p>
   </section>
 
   <!-- ---------- 3.2. lépés ---------- -->
   <section id="lepes-3-2" class="lepes">
     <h3>2. lépés: beolvasztás a masterbe</h3>
-    <p>A jóváhagyott munka most a masterbe kerül (ez a <a href="#fogalom-merge">merge</a>, vagyis a beolvasztás). Elsőre ez egyetlen git-parancsnak tűnik, de van benne néhány csapda, és van néhány dolog, amit pont itt érdemes elvégezni, hogy ne lehessen elfelejteni.</p>
+    <p>A jóváhagyott munka most a masterbe kerül (ez a <a href="#fogalom-merge">merge</a>, vagyis a beolvasztás). <strong>A kód csak itt, ebben a lépésben kerül a masterbe</strong>: egészen eddig, a jóváhagyás alatt is, a feature branchen volt. Elsőre ez egyetlen git-parancsnak tűnik, de van benne néhány csapda, és van néhány dolog, amit pont itt érdemes elvégezni, hogy ne lehessen elfelejteni.</p>
 
-    <aside class="doboz buktato" id="buktato-elmozdult-master">
-      <p class="doboz-cim">Buktató és megoldás: a branch alatt elmozdult a master</p>
-      <p>Amíg a feature a branchen készült, a masterre közben más is bekerülhetett: például egy sürgős javítás, vagy egy másik feature egy másik worktree-ből. A branch tesztjei <strong>a régi masteren</strong> voltak zöldek. Lehet, hogy a kettő külön-külön működik, de <strong>együtt már nem</strong>: például a javítás átnevezett egy függvényt, amelyet a keresés is használ.</p>
-      <p><strong>Megoldás:</strong> beolvasztás előtt a branchet a master mostani végére tesszük (rebase, lásd lent), utána <strong>a teljes tesztkészlet újra lefut</strong>, és csak zöld után megy tovább. Ezt nem az ember és nem az ügynök csinálja kézzel, hanem a beolvasztó szkript.</p>
-    </aside>
-
-    <aside class="doboz fogalom" id="fogalom-rebase">
-      <p class="doboz-cim">Fogalom: rebase (áthelyezés)</p>
-      <p>A <a class="szo" href="#szo-rebase">rebase</a> során a branch commitjait <strong>átrakjuk a master mostani végére</strong>, mintha a munkát a mostani állapotból kezdtük volna. Képzeljük el, hogy a branch egy lépcsősor, amelyet a master egy régebbi fokára építettünk; a rebase leemeli és a master legfelső fokára teszi át, ugyanazokkal a lépcsőfokokkal. A commitok tartalma ugyanaz marad, csak az alapjuk lesz friss. Ha közben ugyanazt a sort a masteren is módosították, ütközés lehet, ezt fel kell oldani.</p>
-      <p>Utána a teljes tesztkészlet újra lefut, mert csak így derül ki, hogy a feature a <em>mai</em> masterrel együtt is működik.</p>
-    </aside>
+    <h4 id="master-elmozdult-e">Az első ellenőrzés: mozdult-e a master a rebase óta?</h4>
+    <p>A branchet már a 2. szakasz végén, a bizonyíték előtt frissítettük a master akkori állapotára (<a href="#frissites-rebase">rebase</a>), és az ember azt a rebase-elt kódot hagyta jóvá. A beolvasztó szkriptnek ezért <strong>nem kell újra rebase-elnie</strong> – sőt, nem is szabad, hiszen a rebase új azonosítót adna a commitoknak, és a jóváhagyás érvénytelenné válna. Egyetlen dolgot kell ellenőriznie: hogy <strong>a master még mindig ott áll-e, ahová a rebase történt</strong>.</p>
+    <p>Ehhez a git egy egyszerű fogalmat ad: a <strong>merge-base</strong> (közös ős) az a commit, ahonnan a branch a masterből elágazik. Ha a branch merge-base-e megegyezik a master mostani végével (a master HEAD-jével), akkor a master a rebase óta egy lépést sem mozdult. Két eset lehetséges:</p>
+    <ul>
+      <li><strong>A master nem mozdult:</strong> a szkript <strong>rebase nélkül</strong>, <code>--no-ff</code> kapcsolóval olvaszt be (lásd lent). A jóváhagyott commit <strong>változatlanul</strong>, ugyanazzal az azonosítóval kerül a master történetébe, így a jóváhagyás érvényes marad, és pontosan az a kód kerül a masterbe, amelyet a teszt, az átnéző és az ember is látott.</li>
+      <li><strong>A master közben továbbment</strong> (például egy másik feature időközben beolvadt): a szkript <strong>megáll</strong>, és ezt írja ki: <code>a master elmozdult, rebase, teszt, aztán újra jóváhagyás kell</code>. A munka visszamegy a bizonyítékhoz: a <code>feature evidence</code> újra rebase-el, lefuttatja a teljes tesztkészletet és frissíti a bizonyítékot, utána az ember újra jóváhagy (<code>! feature approve jegyzet-kereses --kod</code>). Az újbóli jóváhagyás azonban <strong>sokkal könnyebb</strong>, mint az első: csak azt kell megnézni, <strong>mi jött be a masterről</strong> (és hogy a tesztek azzal együtt is zöldek), a saját feature-t nem kell újra átnézni.</li>
+    </ul>
+    <p>Hogy ez miért pont így jó, azt a 2. szakasz hasonlata mutatja: ha valaki a beküldés és a beillesztés között belenyúlt a közös dokumentumba, a piszkozatot újra frissítjük, és az ellenőr csak a különbséget nézi meg (lásd: <a href="#kiemelt-rebase-jovahagyas-elott">a rebase nem viszi a kódot a masterbe</a>).</p>
 
     <aside class="doboz fogalom" id="fogalom-merge-commit">
       <p class="doboz-cim">Fogalom: merge commit (beolvasztó commit)</p>
@@ -1831,15 +1890,17 @@
       <p>Ez a parancs sorban:</p>
       <ol>
         <li><strong>ellenőrzi a kódjóváhagyást</strong>: van-e <code>kod</code> sor a jóváhagyási naplóban, és arra a commitra mutat-e, amelyen a branch most áll; ha nincs, vagy a branch azóta továbbment, megáll;</li>
-        <li><strong>rebase-el</strong>: a <code>feature/jegyzet-kereses</code> commitjait a master mostani végére teszi;</li>
-        <li><strong>lefuttatja a teljes tesztkészletet</strong>; ha bármi piros, megáll, és nem olvaszt be;</li>
+        <li><strong>ellenőrzi, hogy a master nem mozdult el</strong>: a <code>feature/jegyzet-kereses</code> merge-base-e megegyezik-e a master HEAD-jével; ha nem, megáll („a master elmozdult, rebase, teszt, aztán újra jóváhagyás kell”);</li>
         <li><strong>elkészíti a lezáró commitot</strong>: az élő tudás a tartós doksikba, a <code>docs/features/jegyzet-kereses/</code> mappa törölve;</li>
-        <li>és <strong>beolvasztja a branchet</strong> egy merge committal (<code>--no-ff</code>), amelynek üzenetében ott a bizonyíték összefoglalója.</li>
+        <li>és <strong>rebase nélkül beolvasztja a branchet</strong> egy merge committal (<code>--no-ff</code>), amelynek üzenetében ott a bizonyíték összefoglalója.</li>
       </ol>
+      <p>Ha a master közben elmozdult, a jóváhagyási napló egy újabb sorral bővül, miután a <code>feature evidence</code> újra rebase-elt és tesztelt, és az ember megnézte, mi jött be a masterről:</p>
+<pre><code>2026-12-18  kod   commit:9c8d7e6  minden K zöld, átnéző: nincs súlyos
+2026-12-19  kod   commit:1f2e3d4  a master elmozdult; csak a masterről bejött változás átnézve</code></pre>
       <p><em>Ahogy a többi <code>feature</code> parancs, ez is a projektenként megírandó szkript része (lásd a <a href="#feature-szkript-megjegyzes">megjegyzést a 2.1-ben</a>).</em></p>
     </aside>
 
-    <p><strong>A lépés kimenete:</strong> a feature a masteren van, a mai masterrel együtt zöld tesztekkel; a lépéscommitok megmaradtak, a merge commit üzenete őrzi a bizonyítékot, az élő tudás a tartós doksikban van, a feature mappája törölve.</p>
+    <p><strong>A lépés kimenete:</strong> a feature a masteren van, pontosan abban az állapotban, amelyet az ember jóváhagyott, a mai masterre építve és azzal együtt zöld tesztekkel; a lépéscommitok megmaradtak, a merge commit üzenete őrzi a bizonyítékot, az élő tudás a tartós doksikban van, a feature mappája törölve.</p>
   </section>
 
   <!-- ---------- 3.3. lépés ---------- -->
@@ -1993,8 +2054,8 @@
           <tr><th>Lépés</th><th>Mi ellen véd?</th><th>Hogyan?</th></tr>
         </thead>
         <tbody>
-          <tr><td>1. Jóváhagyás</td><td>Kész, de rossz munka.</td><td>Bizonyíték → tesztek változása → átnéző → kipróbálás a worktree-ben; <code>! feature approve --kod</code>, a branch utolsó commitjához kötve (új commit után érvénytelen).</td></tr>
-          <tr><td>2. Beolvasztás</td><td>Elmozdult master, elveszett bizonyíték.</td><td><code>feature merge</code>: érvényes kódjóváhagyás ellenőrzése; rebase és teljes teszt; merge commit a bizonyítékkal; lezáró commit (élő tudás a doksikba, a feature mappája törölve).</td></tr>
+          <tr><td>1. Jóváhagyás</td><td>Kész, de rossz munka.</td><td>Bizonyíték → tesztek változása → átnéző → kipróbálás a worktree-ben; <code>! feature approve --kod</code>, a rebase-elt branch utolsó commitjához kötve (új commit után érvénytelen).</td></tr>
+          <tr><td>2. Beolvasztás</td><td>Elmozdult master, elveszett bizonyíték.</td><td><code>feature merge</code>: érvényes kódjóváhagyás ellenőrzése; ellenőrzés, hogy a master nem mozdult el (ha igen: megáll, újra rebase, teszt és jóváhagyás); lezáró commit (élő tudás a doksikba, a feature mappája törölve); merge commit rebase nélkül, a bizonyítékkal.</td></tr>
           <tr><td>3. Migrációk</td><td>Adatvesztés, visszaállíthatatlanság.</td><td>Hozzáadó és romboló szétválasztása; expand/contract; automatikus mentés romboló előtt.</td></tr>
           <tr><td>4. Élesítés</td><td>Átcsúszó előfeltétel.</td><td>Mindig az ember indítja; deploy előtti szkript; valós adatos smoke.</td></tr>
           <tr><td>5. Ellenőrzés</td><td>Észrevétlen éles hiba, használhatatlan mentés.</td><td>Éles smoke; biztonságos rollback; napi mentés; minden feature-indítás egyben mentéspróba.</td></tr>
@@ -2162,7 +2223,7 @@ Költség
     <dd>A kód egy párhuzamos fejlődési ága a verziókezelőben, ahol a munka a fő ágtól, a mastertől elkülönítve folyhat, és csak a végén olvad be. A munkafolyamatban funkciónál <code>feature/&lt;név&gt;</code>, javításnál <code>fix/&lt;név&gt;</code> a neve, és ugyanilyen nevű mappa tartozik hozzá a <code>docs/features/</code> vagy <code>docs/fixes/</code> alatt, benne a tervvel. <a class="vissza" href="#fogalom-branch">↩ a szövegben</a></dd>
 
     <dt id="szo-commit-azonosito">Commit-azonosító (SHA)</dt>
-    <dd>A git minden commitnak egyedi azonosítót ad, amely a commit teljes tartalmából számolódik ki (a mindennapokban elég az első hét karaktere, például <code>a1b2c3d</code>). Mint egy ujjlenyomat: ha egyetlen betű más, egészen más azonosító jön ki, ezért egy azonosító pontosan egy tartalmat jelöl ki. A munkafolyamatban a jóváhagyási napló ezzel rögzíti, melyik tervszöveget (illetve melyik kódállapotot) hagyta jóvá az ember; a <code>git diff &lt;SHA&gt; -- terv.md</code> megmutatja, mi változott azóta. <a class="vissza" href="#fogalom-commit-sha">↩ a szövegben</a></dd>
+    <dd>A git minden commitnak egyedi azonosítót ad, amely a commit teljes tartalmából számolódik ki (a mindennapokban elég az első hét karaktere, például <code>a1b2c3d</code>). Mint egy ujjlenyomat: ha egyetlen betű más, egészen más azonosító jön ki, ezért egy azonosító pontosan egy tartalmat jelöl ki. Az azonosító az előzménytől (a szülő committól) is függ, ezért rebase után a commitok új azonosítót kapnak, akkor is, ha a tartalmuk ugyanaz. A munkafolyamatban a kódjóváhagyás ezzel rögzíti, a branch melyik állapotát hagyta jóvá az ember; a tervjóváhagyás viszont a rebase-től független <a href="#szo-tartalom-ujjlenyomat">tartalom-ujjlenyomathoz</a> kötődik. <a class="vissza" href="#fogalom-commit-sha">↩ a szövegben</a></dd>
 
     <dt id="szo-crontab">Crontab (időzített feladat)</dt>
     <dd>A szerver beállítása, amely egy parancsot adott időközönként (pl. minden éjjel 3-kor) magától lefuttat; a <code>cron</code> háttérprogram figyeli az órát. Ezzel kell beállítani a napi mentést; gyakori hiba, hogy a mentőszkript megvan, de azért nem fut, mert nincs időzítve. <a class="vissza" href="#fogalom-crontab">↩ a szövegben</a></dd>
@@ -2195,7 +2256,7 @@ Költség
     <dd>A migrációk két fajtája. Hozzáadó: új tábla, oszlop vagy index; semmi nem vész el, és a régi kód az új szerkezettel is működik. Romboló: törlés, átnevezés, típusváltás, adattörlés; adat veszhet el, és a régi kód már nem működik. Kívülről egyformák, ezért a szkript kulcsszavak (<code>DROP</code>, <code>DELETE</code>, <code>RENAME</code>, <code>ALTER … TYPE</code>) alapján jelöli meg a rombolókat. Javasolt szabály: egy feature-ben csak hozzáadó lehet. <a class="vissza" href="#fogalom-hozzaado-rombolo">↩ a szövegben</a></dd>
 
     <dt id="szo-jovahagyasi-naplo">Jóváhagyási napló</dt>
-    <dd>A feature mappájában lévő <code>jovahagyasok.md</code>: csak hozzáírható lista, soronként egy jóváhagyással (dátum, fajta: <code>terv</code> vagy <code>kod</code>, commit-azonosító, megjegyzés). Mindig az utolsó tervjóváhagyás számít, de csak akkor, ha a <code>terv.md</code> azóta nem változott; különben a terv állapota „⚠️ módosítva a jóváhagyás után”, és újra jóvá kell hagyni. A kódjóváhagyás a branch utolsó commitjához kötődik. A naplót csak a <code>feature approve</code> parancs írja, és azt csak ember futtathatja (a beszélgetésből <code>!</code> előtaggal); az ügynöknek mindkettő tiltva van. <a class="vissza" href="#fogalom-jovahagyasi-naplo">↩ a szövegben</a></dd>
+    <dd>A feature mappájában lévő <code>jovahagyasok.md</code>: csak hozzáírható lista, soronként egy jóváhagyással (dátum, fajta: <code>terv</code> vagy <code>kod</code>, azonosító, megjegyzés). A <code>terv</code> sor a <code>terv.md</code> tartalom-ujjlenyomatát rögzíti (<code>blob:</code>), a <code>kod</code> sor a rebase-elt branch utolsó commitjának azonosítóját (<code>commit:</code>). Mindig az utolsó tervjóváhagyás számít, de csak akkor, ha a <code>terv.md</code> mostani ujjlenyomata ugyanaz; különben a terv állapota „⚠️ módosítva a jóváhagyás után”, és újra jóvá kell hagyni. A kódjóváhagyás a branch utolsó commitjához kötődik. A naplót csak a <code>feature approve</code> parancs írja, és azt csak ember futtathatja (a beszélgetésből <code>!</code> előtaggal); az ügynöknek mindkettő tiltva van. <a class="vissza" href="#fogalom-jovahagyasi-naplo">↩ a szövegben</a></dd>
 
     <dt id="szo-k-jeloles">K-jelölés</dt>
     <dd>A teszt nevének az az eleje, amely megmondja, melyik feature melyik elfogadási feltételét vizsgálja: feature-név és K-szám, például <code>jegyzet-kereses/K3: nincs találat esetén üres listát ad</code>. A bizonyítékszkript ebből párosítja a feltételeket a tesztekkel. A feature neve azért kell bele, mert a K-számok csak egy terven belül egyediek, a terv pedig merge-kor törlődik; így a merge commit bizonyítékából később is visszakereshető a feltétel pontos mondata. A pontos formát a projektprofil adja meg. <a class="vissza" href="#fogalom-k-jeloles">↩ a szövegben</a></dd>
@@ -2234,7 +2295,7 @@ Költség
     <dd>Geoffrey Huntley módszere: egy szkript újra és újra elindít egy friss ügynököt ugyanazzal a feladatleírással, és minden kör egy tételt csinál meg a tervből. A munkafolyamatban ez az automatikus léptetés (<code>feature run &lt;név&gt; --auto</code>), amely kapcsolható: kézi léptetéssel is lehet dolgozni. <a class="vissza" href="#fogalom-ralph-ciklus">↩ a szövegben</a></dd>
 
     <dt id="szo-rebase">Rebase (áthelyezés)</dt>
-    <dd>A branch commitjainak átrakása a master mostani végére, mintha a munka a mostani állapotból indult volna; a commitok tartalma ugyanaz marad, csak az alapjuk friss. A munkafolyamatban a beolvasztó szkript végzi, és utána a teljes tesztkészlet újra lefut, hogy kiderüljön, a feature a mai masterrel együtt is működik-e. <a class="vissza" href="#fogalom-rebase">↩ a szövegben</a></dd>
+    <dd>A branch commitjainak átrakása a master mostani végére, mintha a munka a mostani állapotból indult volna; a változtatások ugyanazok maradnak, csak az alapjuk friss, a commitok viszont új azonosítót kapnak. A rebase nem viszi a kódot a masterbe, csak a feature branchet frissíti. A munkafolyamatban a 2. szakasz végén, a bizonyíték előtt történik (javaslat: a <code>feature evidence</code> végzi elsőként), utána a teljes tesztkészlet újra lefut; így a teszt, az átnéző és a kódjóváhagyás már azt a kódot látja, ami a masterbe kerül. A beolvasztás rebase nélkül történik; ha a master közben elmozdult, a beolvasztó szkript megáll, és újra rebase, teszt és jóváhagyás kell. <a class="vissza" href="#fogalom-rebase">↩ a szövegben</a></dd>
 
     <dt id="szo-rollback">Rollback (visszaállás)</dt>
     <dd>Visszatérés a korábbi verzióra, ha az új hibás. Egy jó élesítő szkript tudja, de megtagadja, ha közben megváltozott az adatbázis szerkezete. Ha egy feature-ben csak hozzáadó migráció van, a régi kód az új szerkezettel is működik, és a visszaállás biztonságos; az expand/contract szabály valódi célja ez. <a class="vissza" href="#fogalom-rollback">↩ a szövegben</a></dd>
@@ -2260,8 +2321,11 @@ Költség
     <dt id="szo-stop-hook">Stop hook</dt>
     <dd>A Claude Code hookja, amely akkor fut, amikor az ügynök késznek mondja magát és meg akar állni. A munkafolyamatban lefuttatja a típusellenőrzést és az érintett rész gyors tesztjeit; ha valami piros, az ügynök nem állhat meg, hanem visszakapja a hibaüzenetet. A harmadik visszaküldés után megállhat, de be kell írnia a <code>haladas.md</code>-be, mi maradt piros. <a class="vissza" href="#kapu-stop-hook">↩ a szövegben</a></dd>
 
+    <dt id="szo-tartalom-ujjlenyomat">Tartalom-ujjlenyomat (blob hash)</dt>
+    <dd>Rövid azonosító, amelyet a git egy fájl tartalmából számol ki (<code>git hash-object terv.md</code>, a mindennapokban elég az első hét karaktere, például <code>3f9a2c1</code>). Csak a tartalomtól függ: ugyanaz a szöveg mindig ugyanazt adja, egyetlen betű változása egészen mást; attól viszont nem függ, melyik commitban van a fájl, ezért rebase után is ugyanaz marad. Mint egy ujjlenyomat, amely a szövegről készül, nem a borítékról, amelyben van. A munkafolyamatban a tervjóváhagyás ehhez kötődik; a különbséget két ujjlenyomat között a <code>git diff &lt;régi&gt; &lt;új&gt;</code> mutatja meg. <a class="vissza" href="#fogalom-tartalom-ujjlenyomat">↩ a szövegben</a></dd>
+
     <dt id="szo-terv">Terv</dt>
-    <dd>Írásos dokumentum, amelyből egy ügynök találgatás nélkül meg tudja valósítani a feladatot. Részei: „Cél és rögzített döntések”, „Mi van meg, mi hiányzik”, „Lépések” (mindegyikhez ellenőrzéssel), „Kész, ha…” (sorszámozott HA–AKKOR feltételek), „Nyitott kérdések”, és L méretnél „Telepítés”. A feature mappájában a <code>terv.md</code> fájlban él; jóváhagyott, ha a jóváhagyási napló utolsó tervjóváhagyása óta nem változott. Az ember figyelme elsősorban erre megy, mert itt a legolcsóbb javítani. <a class="vissza" href="#lepes-1-1">↩ a szövegben</a></dd>
+    <dd>Írásos dokumentum, amelyből egy ügynök találgatás nélkül meg tudja valósítani a feladatot. Részei: „Cél és rögzített döntések”, „Mi van meg, mi hiányzik”, „Lépések” (mindegyikhez ellenőrzéssel), „Kész, ha…” (sorszámozott HA–AKKOR feltételek), „Nyitott kérdések”, és L méretnél „Telepítés”. A feature mappájában a <code>terv.md</code> fájlban él; jóváhagyott, ha a tartalom-ujjlenyomata megegyezik a jóváhagyási napló utolsó tervjóváhagyásában rögzítettel. Az ember figyelme elsősorban erre megy, mert itt a legolcsóbb javítani. <a class="vissza" href="#lepes-1-1">↩ a szövegben</a></dd>
 
     <dt id="szo-tesztor">Tesztőr</dt>
     <dd>Szkript, amely a branch tesztjeit összeveti a masterével, és elbukik, ha csökkent a tesztek száma, ha új <code>.skip</code> vagy <code>.only</code> került be, vagy ha egy teszt eltűnt, és nincs a sírkőtáblán. A nehezen észrevehető formákat (gyengítés, hozzáigazítás) nem tiltja, hanem listázza: a módosult meglévő tesztek és aranyfájlok bekerülnek a bizonyítékba. A pre-commit kapuban és az automata ellenőrzésében fut. <a class="vissza" href="#fogalom-tesztor">↩ a szövegben</a></dd>
