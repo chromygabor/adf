@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic development – munkafolyamat</title>
+<!--
+  ============================================================
+  HOGYAN BŐVÍTSD EZT A DOKUMENTUMOT (útmutató későbbi ügynököknek)
+  ============================================================
+  1. Új szakasz / lépés:
+     - Szakasz: <section id="szakasz-N" class="szakasz"> ... </section>
+       benne <h2>N. szakasz: ...</h2>.
+     - Lépés: <section id="lepes-N-M" class="lepes"> ... </section>
+       a szakaszon belül, benne <h3>M. lépés: ...</h3>.
+     - Ha egy helyőrzőt (class="hamarosan") kidolgozol: tartsd meg
+       az id-t, csak vedd le a "hamarosan" osztályt, és cseréld le
+       a tartalmat. Az id-k stabilak, mert kívülről is linkelhetnek rájuk.
+  2. Tartalomjegyzék: a <nav id="tartalom"> listájába vedd fel
+     ugyanazzal az id-vel (href="#..."). Helyőrzőnél a li kapja
+     a class="hamarosan" osztályt; kidolgozáskor vedd le.
+  3. Dobozok:
+     - Fogalom:  <aside class="doboz fogalom" id="fogalom-xyz">
+                 <p class="doboz-cim">Fogalom: ...</p> ...</aside>
+     - Buktató:  <aside class="doboz buktato" id="buktato-xyz">
+                 <p class="doboz-cim">Buktató és megoldás: ...</p> ...</aside>
+     - Példa:    <aside class="doboz pelda" id="pelda-N-M">
+                 <p class="doboz-cim">A példán: ...</p> ...</aside>
+     - Kiemelt: <aside class="doboz kiemelt" id="kiemelt-xyz">
+                 <p class="doboz-cim">...</p> ...</aside>
+                 (sürgős teendőhöz vagy kulcsfontosságú összefüggéshez)
+     - Javaslat-címke: <span class="cimke javaslat">javaslat</span>
+                 (még jóváhagyásra váró szabályok mellé)
+     Az id-k mindig ékezet nélküli, kötőjeles kisbetűk, egyediek.
+  4. Fogalomtár: minden új fogalom kapjon egy <dt id="szo-xyz">
+     bejegyzést a #fogalomtar alatt, ábécérendben; a <dd> végén
+     linkelj vissza az előfordulásra, a szövegben pedig a fogalom
+     első előfordulását tedd <a class="szo" href="#szo-xyz">-be.
+  5. Források: új forrás a #forrasok listájába, és a szövegben
+     hivatkozz rá a nevével.
+  6. Frissítsd a fejlécben az "Utolsó frissítés" dátumát és az
+     állapotot (class="allapot").
+  Stílus: magyarul, bőbeszédűen, tanító hangon; minden szakkifejezést
+  magyarázz el; a végig használt példa a Morzsák-keresés.
+  ============================================================
+-->
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --fg: #1f2328;
+    --muted: #5d6670;
+    --line: #e3e0d8;
+    --accent: #2f5d8a;
+    --nav-bg: #f3f1ec;
+    --code-bg: #efece5;
+    --fog-bg: #eef4fb; --fog-line: #4a7fb5;
+    --buk-bg: #fdf3e7; --buk-line: #c77a1f;
+    --pel-bg: #eef7ef; --pel-line: #3c8a4a;
+    --ham-bg: #f1f1f1; --ham-fg: #8a8f96;
+    --kie-bg: #fcecee; --kie-line: #b8394a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c;
+      --fg: #e4e6ea;
+      --muted: #9aa3ad;
+      --line: #2c3036;
+      --accent: #8cb8e6;
+      --nav-bg: #1d2025;
+      --code-bg: #262a30;
+      --fog-bg: #1a2533; --fog-line: #5d93cc;
+      --buk-bg: #2d2418; --buk-line: #d99a4a;
+      --pel-bg: #19291c; --pel-line: #5fae6c;
+      --ham-bg: #202226; --ham-fg: #7b828b;
+      --kie-bg: #2f1d22; --kie-line: #e0707f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  a { color: var(--accent); }
+  a.szo { text-decoration: underline dotted; text-underline-offset: 3px; }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--code-bg);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+  .elrendezes {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    max-width: 78rem;
+    margin: 0 auto;
+  }
+  nav#tartalom {
+    position: sticky; top: 0;
+    align-self: start;
+    height: 100vh; overflow-y: auto;
+    padding: 1.5rem 1rem 2rem 1.25rem;
+    background: var(--nav-bg);
+    border-right: 1px solid var(--line);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  nav#tartalom h2 {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin: 0 0 0.75rem;
+  }
+  nav#tartalom ul { list-style: none; margin: 0; padding: 0; }
+  nav#tartalom ul ul { padding-left: 0.9rem; margin: 0.2rem 0 0.4rem; }
+  nav#tartalom li { margin: 0.2rem 0; }
+  nav#tartalom a {
+    display: block; padding: 0.15rem 0.5rem; border-radius: 5px;
+    color: var(--fg); text-decoration: none;
+    border-left: 3px solid transparent;
+  }
+  nav#tartalom a:hover { background: var(--line); }
+  nav#tartalom a.aktiv { border-left-color: var(--accent); background: var(--line); font-weight: 600; }
+  nav#tartalom li.hamarosan > a { color: var(--ham-fg); }
+  nav#tartalom li.hamarosan > a::after { content: " · hamarosan"; font-size: 0.8em; }
+  main {
+    padding: 2rem 2rem 5rem;
+    min-width: 0;
+  }
+  .szoveg { max-width: 70ch; margin: 0 auto; }
+  header.fejlec { border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+  header.fejlec h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 0.4rem; }
+  header.fejlec .alcim { font-size: 1.15rem; color: var(--muted); margin: 0 0 1rem; }
+  header.fejlec .meta { font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+  .allapot {
+    display: inline-block; padding: 0.05rem 0.6rem; border-radius: 999px;
+    background: var(--pel-bg); border: 1px solid var(--pel-line); color: var(--fg);
+  }
+  h2 { font-size: 1.6rem; line-height: 1.3; margin: 3rem 0 1rem; padding-top: 0.5rem; border-top: 2px solid var(--line); }
+  h3 { font-size: 1.25rem; line-height: 1.35; margin: 2.25rem 0 0.75rem; }
+  h4 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+  .doboz {
+    margin: 1.5rem 0; padding: 1rem 1.2rem;
+    border-left: 4px solid; border-radius: 0 8px 8px 0;
+  }
+  .doboz > :last-child { margin-bottom: 0; }
+  .doboz-cim { font-weight: 700; margin: 0 0 0.5rem; }
+  .fogalom { background: var(--fog-bg); border-color: var(--fog-line); }
+  .buktato { background: var(--buk-bg); border-color: var(--buk-line); }
+  .pelda {
+    background: var(--pel-bg); border-color: var(--pel-line);
+    border-left-width: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .kiemelt {
+    background: var(--kie-bg); border-color: var(--kie-line);
+    border-left-width: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .kiemelt .doboz-cim::before { content: "! "; color: var(--kie-line); }
+  .cimke.javaslat { background: var(--kie-line); }
+  .pelda .doboz-cim::before { content: "★ "; color: var(--pel-line); }
+  .hamarosan.blokk, section.hamarosan {
+    background: var(--ham-bg); color: var(--ham-fg);
+    border: 1px dashed var(--ham-fg); border-radius: 8px;
+    padding: 0.75rem 1.1rem; margin: 1.25rem 0;
+  }
+  section.hamarosan h2, section.hamarosan h3 { color: var(--ham-fg); border-top: none; margin-top: 0.25rem; padding-top: 0; }
+  .cimke {
+    display: inline-block; font-size: 0.75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.05rem 0.5rem; border-radius: 4px;
+    background: var(--ham-fg); color: var(--bg); vertical-align: middle; margin-left: 0.4rem;
+  }
+  .tablazat-burok { overflow-x: auto; margin: 1.25rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); }
+  th { background: var(--nav-bg); }
+  dl dt { font-weight: 700; margin-top: 1rem; }
+  dl dd { margin: 0.25rem 0 0 1.25rem; }
+  .vissza { font-size: 0.88rem; }
+  pre { overflow-x: auto; background: var(--code-bg); padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.9rem; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  blockquote { margin: 1rem 0; padding: 0.25rem 1rem; border-left: 3px solid var(--line); color: var(--muted); font-style: italic; }
+  @media (max-width: 860px) {
+    .elrendezes { display: block; }
+    nav#tartalom {
+      position: static; height: auto; border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    main { padding: 1.25rem 1rem 4rem; }
+    header.fejlec h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+<div class="elrendezes">
+
+<nav id="tartalom" aria-label="Tartalomjegyzék">
+  <h2>Tartalom</h2>
+  <ul>
+    <li><a href="#bevezeto">Bevezető</a></li>
+    <li class="hamarosan"><a href="#szakasz-0">0. Alapok</a></li>
+    <li><a href="#szakasz-1">1. szakasz: ötlettől tervig</a>
+      <ul>
+        <li><a href="#miert-fontos-1">Miért ez a legfontosabb?</a></li>
+        <li><a href="#pelda-bemutatas">A végig használt példa</a></li>
+        <li><a href="#lepesek-attekintes-1">A hat lépés</a></li>
+        <li><a href="#lepes-1-1">1. Az ötlet tisztázása</a></li>
+        <li><a href="#lepes-1-2">2. A méret eldöntése</a></li>
+        <li><a href="#lepes-1-3">3. Kutatás</a></li>
+        <li><a href="#lepes-1-4">4. A terv megírása</a></li>
+        <li><a href="#lepes-1-5">5. Független átnézés</a></li>
+        <li><a href="#lepes-1-6">6. Jóváhagyás</a></li>
+        <li><a href="#hol-el-a-terv">Hol él a terv?</a></li>
+        <li><a href="#osszefoglalo-1">Összefoglaló</a></li>
+      </ul>
+    </li>
+    <li><a href="#szakasz-2">2. szakasz: tervtől a bizonyítékig</a>
+      <ul>
+        <li><a href="#bevezeto-2">Miről szól? Három veszély</a></li>
+        <li><a href="#lepesek-attekintes-2">A hét lépés</a></li>
+        <li><a href="#lepes-2-1">1. Indulás</a></li>
+        <li><a href="#lepes-2-2">2. Lépésenként dolgozni</a></li>
+        <li><a href="#lepes-2-3">3. Előbb a teszt</a></li>
+        <li><a href="#lepes-2-4">4. Gépi visszaküldés</a></li>
+        <li><a href="#lepes-2-5">5. Tesztőr</a></li>
+        <li><a href="#lepes-2-6">6. Bizonyíték</a></li>
+        <li><a href="#lepes-2-7">7. Független kódátnézés</a></li>
+        <li><a href="#osszefoglalo-2">Összefoglaló</a></li>
+      </ul>
+    </li>
+    <li><a href="#szakasz-3">3. szakasz: jóváhagyás és deploy</a>
+      <ul>
+        <li><a href="#bevezeto-3">Miről szól? Vissza lehet-e állni?</a></li>
+        <li><a href="#lepesek-attekintes-3">A hat lépés</a></li>
+        <li><a href="#lepes-3-1">1. Jóváhagyás (2. kapu)</a></li>
+        <li><a href="#lepes-3-2">2. Beolvasztás a masterbe</a></li>
+        <li><a href="#lepes-3-3">3. Migrációk biztonsága</a></li>
+        <li><a href="#lepes-3-4">4. Élesítés</a></li>
+        <li><a href="#lepes-3-5">5. Ellenőrzés és visszaállás</a></li>
+        <li><a href="#lepes-3-6">6. Lezárás</a></li>
+        <li><a href="#osszefoglalo-3">Összefoglaló</a></li>
+      </ul>
+    </li>
+    <li><a href="#jovobeli-otletek">Ötletek a jövőre</a></li>
+    <li><a href="#fogalomtar">Fogalomtár</a></li>
+    <li><a href="#forrasok">Források</a></li>
+  </ul>
+</nav>
+
+<main>
+<div class="szoveg">
+
+<header class="fejlec">
+  <h1>Agentic development – munkafolyamat</h1>
+  <p class="alcim">Hogyan jut el egy ötlet AI-ügynökök segítségével a tervig, a működő és bizonyítottan tesztelt kódig, majd az éles rendszerig – lépésről lépésre, tanulóknak.</p>
+  <div class="meta">
+    <span>Utolsó frissítés: 2026-12-16</span>
+    <span>Állapot: <span class="allapot">Mindhárom szakasz kész</span></span>
+  </div>
+</header>
+
+<!-- ===================== BEVEZETŐ ===================== -->
+<section id="bevezeto">
+  <h2>Bevezető</h2>
+  <p>Ez a dokumentum egy munkafolyamatot ír le, vagyis egy jól begyakorolható lépéssort arra, hogyan fejlesszünk szoftvert AI-ügynökökkel. Az „agentic development” (ügynökalapú fejlesztés) azt jelenti, hogy nem mi írjuk a kód minden sorát, hanem egy mesterséges intelligenciára épülő <em>ügynöknek</em> adunk feladatot – esetünkben a Claude Code-nak –, amely önállóan olvas fájlokat, futtat parancsokat, ír és módosít kódot. A mi szerepünk ettől nem tűnik el, hanem átalakul: kevesebbet gépelünk, és sokkal többet döntünk, irányítunk és ellenőrzünk.</p>
+  <p>A dokumentum a beszélgetéseinkkel együtt bővül. Ami még nincs kidolgozva, az szürke „Hamarosan” jelzéssel szerepel, hogy mindig látszódjon a teljes kép.</p>
+
+  <h3 id="harom-szakasz">A három szakasz</h3>
+  <p>A munkafolyamatot három nagy szakaszra bontjuk:</p>
+  <ol>
+    <li><strong>Ötlettől tervig.</strong> Egy homályos gondolatból („jó lenne, ha…”) olyan írásos terv lesz, amelyből egy ügynök találgatás nélkül dolgozhat.</li>
+    <li><strong>Tervtől implementációig, tesztekig és bizonyítékig.</strong> Az ügynök megírja a kódot és a teszteket, és nem elég azt mondania, hogy „kész”: bizonyítékot kell felmutatnia arra, hogy a dolog valóban működik.</li>
+    <li><strong>Jóváhagyás és deploy.</strong> Az ember átnézi és jóváhagyja az eredményt, majd a változás biztonságosan kikerül az éles rendszerbe (a „deploy” szó jelentése: telepítés, élesítés).</li>
+  </ol>
+
+  <h3 id="alapgondolat">Az alapgondolat: amit lehet, a gép kényszerítse ki</h3>
+  <p>Az egész munkafolyamat mögött egy egyszerű elv áll: <strong>amire nincs kivétel, azt a gép kényszerítse ki, és ne az ügynök jóindulatára bízzuk.</strong> Az ügynök ugyanis – akárcsak egy ember – néha elfelejt valamit, félreért egy utasítást, vagy egy hosszú munkamenet végére már nem emlékszik minden szabályra. Ezért ami tényleg kötelező, azt érdemes olyan eszközökre bízni, amelyek nem felejtenek:</p>
+  <ul>
+    <li><strong>hook</strong> (horog): egy kis szkript, amelyet a Claude Code automatikusan lefuttat bizonyos események előtt vagy után – például minden fájlmódosítás vagy minden commit előtt –, és amely meg is tudja akadályozni a lépést;</li>
+    <li><strong>tiltó szabály</strong>: a beállításokban rögzített lista azokról a parancsokról, amelyeket az ügynök egyáltalán nem futtathat le (vagy csak kifejezett emberi engedéllyel);</li>
+    <li><strong>szkript</strong>: egy előre megírt program, amely a kötelező lépéseket mindig ugyanabban a sorrendben, kihagyás nélkül végzi el.</li>
+  </ul>
+  <p>Jó példa erre a „ne legyen commit, amíg a tesztek nem zöldek” szabály. (A <em>commit</em> a változtatások rögzítése a verziókezelőben; a „zöld” teszt azt jelenti, hogy sikeresen lefutott.) Ha ez a szabály csak a promptban, vagyis az ügynöknek írt utasításban, vagy az ügynök memóriájában él, könnyen átcsúszik rajta valami: egy sietős pillanatban, egy hosszú beszélgetés végén az ügynök egyszerűen nem gondol rá. Ha viszont egy hook ellenőrzi, akkor a piros teszttel egyszerűen nem lehet commitolni. Hogy ez nem elméleti veszély, azt egy valós eset mutatja: egy adatbázis-<a class="szo" href="#szo-migracio">migráció</a> (az adatbázis szerkezetét módosító lépés) előtt kimaradt a kézi mentés, és ez adatvesztéshez vezetett. Ha a mentést egy szkript kötelezően elvégezte volna a migráció előtt, a hiba nem történhetett volna meg.</p>
+  <p>A munkafolyamat kialakításakor több, mások által már bevált gyakorlatot is átnéztünk; ezek forrásai a dokumentum végén, a <a href="#forrasok">Források</a> részben találhatók.</p>
+</section>
+
+<!-- ===================== 0. ALAPOK (helyőrző) ===================== -->
+<section id="szakasz-0" class="hamarosan">
+  <h2>0. Alapok <span class="cimke">Hamarosan részletezzük</span></h2>
+  <p>Mielőtt a három szakaszba belekezdenénk, néhány alapozó beállítás kell, amelyekre minden későbbi lépés épít. Ezeket később részletesen kifejtjük; egyelőre csak felsoroljuk őket:</p>
+  <ul>
+    <li id="alap-claude-md"><strong>Rövid CLAUDE.md a repóban.</strong> Egy szöveges fájl a projekt gyökerében, amelyet az ügynök minden munkamenet elején elolvas: benne a fontos parancsok (pl. hogyan kell tesztet futtatni), a konvenciók (hogyan szoktunk elnevezni, szervezni dolgokat) és az ismert buktatók.</li>
+    <li id="alap-settings"><strong>Projektszintű <code>.claude/settings.json</code> tiltó szabályokkal.</strong> Itt rögzítjük, mit nem szabad az ügynöknek megtennie – például az éles (prod) deploy parancsát ne futtathassa le magától.</li>
+    <li id="alap-meret"><strong>Méret szerinti út (S/M/L).</strong> Annak eldöntése, hogy egy feladat mennyire nehéz folyamatot kapjon, hogy a kis feladat ne kapjon nehéz folyamatot. A méret csak azt szabja meg, mennyire részletes a munkához tartozó fájl; fájl S méretnél is van, csak rövid. Hogy hová kerül és melyik branchen folyik a munka, azt a típus (funkció vagy javítás) dönti el. (Ezt az <a href="#lepes-1-2">1. szakasz 2. lépésében</a> és a <a href="#hol-el-a-terv">Hol él a terv?</a> alfejezetben már részletesen tárgyaljuk.)</li>
+  </ul>
+</section>
+
+<!-- ===================== 1. SZAKASZ ===================== -->
+<section id="szakasz-1" class="szakasz">
+  <h2>1. szakasz: ötlettől tervig</h2>
+
+  <section id="miert-fontos-1">
+    <h3>Miért ez a legfontosabb?</h3>
+    <p>Gondoljunk egy házépítésre. Ha a tervrajzon rossz helyen van egy fal, radírral egy perc alatt kijavítjuk. Ha viszont a falat már felhúzták, bontani kell: napokba, pénzbe, idegeskedésbe kerül. Minél később vesszük észre a hibát, annál drágább.</p>
+    <p>Az ügynökkel pontosan ugyanez a helyzet, csak felgyorsítva. Az ügynök nagyon gyorsan ír kódot – percek alatt annyit, amennyit egy ember órák alatt –, így egy rossz döntés is nagyon gyorsan szétterjed. Egyetlen félreérthető mondatból a tervben több száz sor rossz irányú kód lesz, amelyet utána meg kell keresni, meg kell érteni és vissza kell bontani. A sebesség tehát kétélű: ha jó az irány, óriási előny, ha rossz, óriási kár.</p>
+    <p>Ebből adódik a szakasz fő gondolata: <strong>az ember figyelme a tervre menjen, ne a kódra.</strong> A tervet még könnyű olvasni és javítani – néhány bekezdés, emberi nyelven. A kész kódot nehéz: sok fájl, sok részlet, és nehéz benne észrevenni, hogy valahol egy rossz feltevés húzódik meg. Ha a figyelmünket ott költjük el, ahol a javítás olcsó, az egész folyamat biztonságosabb és gyorsabb lesz.</p>
+  </section>
+
+  <section id="pelda-bemutatas">
+    <h3>A végig használt példa</h3>
+    <aside class="doboz pelda" id="pelda-1-0">
+      <p class="doboz-cim">Példa: keresés a Morzsák fülön</p>
+      <p>„A Morzsák fülön lehessen keresni a morzsák között.”</p>
+      <p>A <em>morzsák</em> egy tanulóalkalmazás rövid tanulókártyái; a Morzsák fül az alkalmazás azon része, ahol ezek listája látható. Ez az ötlet most még csak egy mondat a fejünkben. A szakasz végére olyan dokumentum lesz belőle, amelyből egy ügynök találgatás nélkül meg tudja csinálni a funkciót. Minden lépésnél megnézzük, mi történik ezzel a példával.</p>
+    </aside>
+  </section>
+
+  <section id="lepesek-attekintes-1">
+    <h3>A hat lépés</h3>
+    <p>Az első szakasz hat lépésből áll:</p>
+    <ol>
+      <li><a href="#lepes-1-1">Az ötlet tisztázása</a></li>
+      <li><a href="#lepes-1-2">A méret eldöntése</a></li>
+      <li><a href="#lepes-1-3">Kutatás</a></li>
+      <li><a href="#lepes-1-4">A terv megírása</a></li>
+      <li><a href="#lepes-1-5">Független átnézés</a></li>
+      <li><a href="#lepes-1-6">Jóváhagyás</a></li>
+    </ol>
+  </section>
+
+  <!-- ---------- 1. lépés ---------- -->
+  <section id="lepes-1-1" class="lepes">
+    <h3>1. lépés: az ötlet tisztázása</h3>
+    <p>Első ránézésre a „lehessen keresni” mondat egyértelműnek tűnik, de ha jobban megnézzük, rengeteg minden eldöntetlen benne:</p>
+    <ul>
+      <li>Csak a morzsa címében keres, vagy a szövegében is?</li>
+      <li>Gépelés közben szűri a listát, vagy csak gombnyomásra keres?</li>
+      <li>Mi történik, ha nincs találat? Üres lista, vagy valamilyen üzenet?</li>
+      <li>Csak a saját morzsáim között keres, vagy az összes között?</li>
+    </ul>
+    <p>Ha ezeket senki nem dönti el, akkor <strong>az ügynök csendben dönt helyettünk</strong>. Nem rosszindulatból: egyszerűen tovább kell haladnia, ezért választ valamit, ami ésszerűnek tűnik. Csakhogy az „ésszerű” nem feltétlenül az, amit mi akartunk – és ez gyakran csak a kész kódnál derül ki, amikor a javítás már sokkal drágább.</p>
+
+    <h4 id="egy-kerdes-modszer">A bevált módszer: egyszerre egy kérdés</h4>
+    <p>Harper Reed módszere szerint az ügynök <strong>egyszerre csak egy kérdést tesz fel</strong>, és a válasz alapján kérdez tovább. Ez jobb, mint egy húszpontos kérdőív, két okból is. Egyrészt a válaszok alakítják a következő kérdést: ha azt mondjuk, hogy csak a címben keressen, akkor a szövegbeli keresés részleteire már nem kell rákérdezni, viszont lehet, hogy felmerül egy új kérdés, ami a kérdőívből kimaradt volna. Másrészt az ember sem fárad el: egy kérdésre könnyű figyelmesen válaszolni, húszra egyszerre nem.</p>
+
+    <h4 id="munkamegosztas">Munkamegosztás: ki miről dönt?</h4>
+    <p>Nem kell minden apróságot az embernek eldöntenie – az is fárasztó és lassú lenne. Az ésszerű munkamegosztás:</p>
+    <ul>
+      <li><strong>Az ember dönt</strong> mindenben, ami a felhasználónak látszik, vagy amit nehéz visszafordítani. Példánkban: keressen-e a szövegben is? Ez a felhasználói élményt határozza meg, tehát emberi döntés.</li>
+      <li><strong>Az ügynök dönthet</strong> a technikai részletekről – például arról, hogy milyen adatbázis-lekérdezést használ a kereséshez –, de ezekről utólag beszámol, hogy az ember lássa, mi történt, és szükség esetén közbeszólhasson.</li>
+    </ul>
+
+    <aside class="doboz pelda" id="pelda-1-1">
+      <p class="doboz-cim">A példán: mit tisztázunk?</p>
+      <p>Az ügynök például így kezdhet: „Csak a morzsák címében keressen, vagy a szövegükben is?” Ha a válasz az, hogy „a szövegben is”, a következő kérdés lehet: „Gépelés közben szűrjön, vagy gombnyomásra?” – és így tovább, amíg minden, a felhasználó számára látható viselkedés el nem dőlt.</p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> a <a class="szo" href="#szo-terv">terv</a> elején egy „Cél és rögzített döntések” szakasz, amelyben leírjuk, mit akarunk elérni, és felsoroljuk a meghozott döntéseket. Így később senkinek – sem embernek, sem ügynöknek – nem kell találgatnia.</p>
+  </section>
+
+  <!-- ---------- 2. lépés ---------- -->
+  <section id="lepes-1-2" class="lepes">
+    <h3>2. lépés: a méret eldöntése</h3>
+    <p>Nem minden feladat egyforma. Egy gomb színének átírásához nevetséges lenne kétoldalas tervet írni, egy olyan funkcióhoz viszont, amely az adatbázist, a backendet (a szerveroldali programot) és a frontendet (a felhasználó által látott felületet) is érinti, kifejezetten kell. Ezért a feladat elején eldöntjük a <a class="szo" href="#szo-meret">méretét</a>:</p>
+
+    <div class="tablazat-burok">
+      <table>
+        <thead>
+          <tr><th>Méret</th><th>Milyen feladat?</th><th>Mennyi tervezés kell?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>S</strong> (kicsi)</td><td>Hibajavítás, apró módosítás, egy-két fájl.</td><td>Rövid leírás kell, nem teljes terv: egy mondatban megbeszéljük, az ügynök felírja egy rövid fájlba (hibajavításnál ez a négyrészes <a href="#javitasi-leiras">javítási leírás</a>), és megy rögtön a <a href="#szakasz-2">2. szakaszba</a>. Fájl tehát S méretnél is van, csak rövid.</td></tr>
+          <tr><td><strong>M</strong> (közepes)</td><td>Egy új, jól körülhatárolt funkció.</td><td>Rövid terv kell: cél, lépések, „Kész, ha” lista (vagyis a feltételek, amelyek teljesülése esetén a feladatot késznek tekintjük).</td></tr>
+          <tr><td><strong>L</strong> (nagy)</td><td>Több réteget érint (adatbázis, backend, frontend), vagy adatot módosít.</td><td>Előbb kutatás, aztán teljes terv.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="doboz pelda" id="pelda-1-2">
+      <p class="doboz-cim">A példán: mekkora a Morzsák-keresés?</p>
+      <p>Valószínűleg <strong>M</strong>: egy új, jól körülhatárolt funkció. Ha azonban kiderül, hogy új adatbázis-index (a keresést gyorsító adatbázis-szerkezet) vagy új backend-végpont (a szerver egy új „címe”, amelyet a felület meghívhat) kell hozzá, akkor átcsúszik <strong>L</strong>-be, mert már több réteget érint.</p>
+    </aside>
+
+    <p><strong>Fontos pontosítás:</strong> a méret <em>nem</em> azt dönti el, hogy lesz-e fájl, hanem csak azt, <strong>mennyire részletes</strong> a fájl. Hogy a fájl melyik mappába kerül, és milyen nevű branchen folyik a munka, azt a feladat <strong>típusa</strong> határozza meg: új funkció vagy hibajavítás. Minden munkához tartozik egy fájl, S méretnél is – csak ott rövid. Erről részletesen a <a href="#hol-el-a-terv">Hol él a terv?</a> alfejezet szól.</p>
+
+    <p><strong>Ki dönt?</strong> A fő ügynök javasolja a méretet, az ember rábólint (vagy módosítja).</p>
+
+    <h4 id="miert-fontos-meret">Miért fontos ez?</h4>
+    <p>Mert a túl nehéz folyamatot az emberek egy idő után kikerülik. Birgitta Böckeler (Thoughtworks) ezt a spec-alapú (specifikációra, azaz részletes írásos leírásra épülő) fejlesztőeszközök vizsgálatakor tapasztalta. Ha minden apróságért háromoldalas tervet kellene jóváhagyni, egy hét múlva már senki nem tenné meg – és ekkor a nagy, kockázatos feladatoknál is elmaradna a tervezés. A méretezés arról gondoskodik, hogy a folyamat ott legyen alapos, ahol megéri, és ott legyen könnyű, ahol nincs rá szükség.</p>
+  </section>
+
+  <!-- ---------- 3. lépés ---------- -->
+  <section id="lepes-1-3" class="lepes">
+    <h3>3. lépés: kutatás (csak M és L méretnél)</h3>
+    <p>Mielőtt a kutatásról beszélnénk, két fogalmat kell megértenünk, mert ezek nélkül nem látszik, miért úgy csináljuk, ahogy csináljuk.</p>
+
+    <aside class="doboz fogalom" id="fogalom-kontextus">
+      <p class="doboz-cim">Fogalom: kontextus</p>
+      <p>A <a class="szo" href="#szo-kontextus">kontextus</a> az ügynök munkamemóriája. Képzeljük el úgy, mint egy íróasztalt. Amit az ügynök a beszélgetés során elolvas – fájlokat, parancskimeneteket, üzeneteket –, az mind kikerül erre az asztalra, és ott is marad.</p>
+      <p>Az asztal mérete véges, és ez két gondot okoz:</p>
+      <ol>
+        <li><strong>Megtelik.</strong> Ilyenkor a rendszer összefoglalja a régebbi részeket, hogy helyet csináljon – az összefoglalás során viszont részletek vesznek el, olyanok is, amelyek később fontosak lettek volna.</li>
+        <li><strong>Már előtte is romlik a minőség.</strong> Ha az asztal tele van lényegtelen papírral – például az ügynök húsz fájlt olvasott el, de csak egyre volt szüksége –, nehezebben találja meg a lényeget, és többet téved.</li>
+      </ol>
+      <p><strong>Ökölszabály:</strong> 40–60% telítettség körül érdemes megállni, és tiszta lappal folytatni (HumanLayer, Dex Horthy).</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-al-ugynok">
+      <p class="doboz-cim">Fogalom: al-ügynök</p>
+      <p>Az <a class="szo" href="#szo-al-ugynok">al-ügynök</a> egy külön ügynök, akit a fő ügynök elküld egy feladattal, <strong>saját, üres asztallal</strong>. Az al-ügynök elolvashat akár húsz fájlt is, de a végén csak egy rövid jelentést ad vissza a fő ügynöknek. A sok papír az ő asztalán marad, a fő asztalra csak a lényeg kerül.</p>
+      <p><strong>Valós példa:</strong> ennek a munkafolyamatnak a tervezésekor két al-ügynök dolgozott. Az egyik több tucat weboldalt olvasott el a bevált gyakorlatokról, a másik a fél kódbázist átnézte – és mégis csak a két összefoglalójuk került a fő ügynök asztalára. Ez a dokumentum is egy al-ügynök munkája, hogy a fő ügynök munkamemóriája tiszta maradjon a további tervezéshez.</p>
+    </aside>
+
+    <h4 id="mi-a-kutatas">Mi a kutatás?</h4>
+    <p>A kutatás annak kiderítése, hogy <strong>mi van már meg a kódban</strong>, ami a feladathoz kell, és mi hiányzik még. Nem új kódot írunk, hanem feltérképezzük a terepet, hogy a terv valós alapokra épüljön, ne feltételezésekre.</p>
+
+    <aside class="doboz pelda" id="pelda-1-3">
+      <p class="doboz-cim">A példán: mit kell kideríteni?</p>
+      <ul>
+        <li>Hol van a Morzsák fül kódja?</li>
+        <li>Honnan jönnek a morzsák adatai, melyik backend-végpontból?</li>
+        <li>Van-e már keresés valahol a rendszerben, amelyet újra lehetne használni?</li>
+        <li>Milyen formában van a morzsa szövege az adatbázisban?</li>
+      </ul>
+    </aside>
+
+    <p>Ezt a munkát egy al-ügynök végzi, hogy a fő ügynök asztala tiszta maradjon a terv megírására. A kutatás sok fájl elolvasásával jár; ha a fő ügynök csinálná, az asztala megtelne lényegtelen részletekkel, mire a tervíráshoz érne.</p>
+    <p><strong>A lépés kimenete:</strong> a terv „Mi van meg, mi hiányzik” szakasza, fájl- és függvénynév szerinti hivatkozásokkal.</p>
+
+    <aside class="doboz buktato" id="buktato-sorszamos-hivatkozas">
+      <p class="doboz-cim">Buktató és megoldás: a sorszámos hivatkozás elavul</p>
+      <p><strong>A buktató:</strong> a sorszámos hivatkozás (például <code>fájl.ts:142</code>, vagyis „a fájl 142. sora”) elavul, amint valaki beszúr három sort a fájl elejére. Onnantól a 142. sor már egészen mást mutat, és a terv csendben elavul – senki nem veszi észre, hogy rossz helyre mutat.</p>
+      <p><strong>A megoldás:</strong> név szerint hivatkozunk, például: „a <code>listCrumbs</code> függvény a <code>crumbs.service.ts</code>-ben”. A név akkor is megmarad, ha a sorok elcsúsznak, és az ügynök egyetlen kereséssel azonnal megtalálja.</p>
+    </aside>
+  </section>
+
+  <!-- ---------- 4. lépés ---------- -->
+  <section id="lepes-1-4" class="lepes">
+    <h3>4. lépés: a terv megírása</h3>
+    <p>Az első három lépés után a kezünkben van a két alapanyag, amelyből a terv összeáll. Az egyik az, hogy <strong>mit akarunk</strong>: ezt a tisztázás (<a href="#lepes-1-1">1. lépés</a>) adta, a cél és a rögzített döntések formájában. A másik az, hogy <strong>mi van már meg</strong>: ezt a kutatás (<a href="#lepes-1-3">3. lépés</a>) adta, a meglévő és hiányzó részek név szerinti felsorolásával. A tervírás tehát nem a semmiből indul: a két alapanyagot rendezzük egy olyan dokumentummá, amelyből egy ügynök találgatás nélkül dolgozhat.</p>
+
+    <h4 id="terv-sablon">A terv részei</h4>
+    <p>Hogy ne kelljen minden alkalommal kitalálni, mi kerüljön a tervbe, egy állandó sablont (mintát, vázat) használunk. Egy M méretű terv részei, ebben a sorrendben:</p>
+    <ol>
+      <li><strong>Cél és rögzített döntések</strong> – az 1. lépésből: mit akarunk elérni, és mit döntöttünk el a beszélgetés során.</li>
+      <li><strong>Mi van meg, mi hiányzik</strong> – a 3. lépésből: a meglévő kódrészek és a hiányzó darabok, fájl- és függvénynév szerint.</li>
+      <li><strong>Lépések</strong> – az építés sorrendje: mit csinál az ügynök először, mit másodszor, és így tovább.</li>
+      <li><strong>Kész, ha…</strong> – azoknak a feltételeknek a listája, amelyek teljesülése esetén a feladatot késznek tekintjük.</li>
+      <li><strong>Nyitott kérdések</strong> – azok a pontok, amelyeket az embernek kell még eldöntenie, mert az ügynök nem dönthet helyette (lásd a <a href="#munkamegosztas">munkamegosztásról</a> szóló részt).</li>
+      <li><strong>Telepítés</strong> – csak L méretnél, és csak akkor, ha a feladat adatbázist érint vagy élesítéssel jár: mit kell a kihelyezéskor külön figyelni (például adatbázis-migráció, mentés).</li>
+    </ol>
+    <p>A sablon nagy része ismerős lehet bármilyen tervből. Két ponton viszont eltérünk a szokásos tervektől, és ez a két újdonság adja a módszer erejét. Nézzük meg őket egyenként.</p>
+
+    <h4 id="ujdonsag-ellenorzes">1. újdonság: minden lépéshez ellenőrzés tartozik</h4>
+    <p>Ma egy tervlépés jellemzően így néz ki: „Backend: új keresés-végpont”. Ebből az ügynök pontosan tudja, <em>mit</em> kell csinálnia. Azt viszont nem tudja, <em>honnan fogja tudni, hogy kész</em>. Ilyenkor az ügynök általában akkor tekinti késznek a lépést, amikor megírta a kódot. Csakhogy az, hogy a kód meg van írva, egyáltalán nem ugyanaz, mint hogy a kód működik. A megírt kódban lehet elírás, rossz feltevés, kimaradt eset – és ezek csak akkor derülnek ki, ha valaki ténylegesen lefuttatja.</p>
+    <p>Ezért minden lépéshez odaírjuk, <strong>mit kell lefuttatni, és mit kell látni</strong> ahhoz, hogy a lépés késznek számítson. Például:</p>
+    <aside class="doboz pelda" id="pelda-1-4-ellenorzes">
+      <p class="doboz-cim">A példán: egy lépés ellenőrzéssel</p>
+      <p>„2. lépés: backend keresés-végpont. <strong>Ellenőrzés:</strong> a <code>pnpm --filter @learning/backend test:e2e crumbs-search</code> parancs zöld, és a teszt lefedi a »nincs találat« esetet is.”</p>
+      <p>(A <code>pnpm --filter @learning/backend test:e2e crumbs-search</code> parancs a backend végponttól végpontig tartó, vagyis a teljes kérésutat végigjáró tesztjei közül a <code>crumbs-search</code> nevűt futtatja le. A „zöld” azt jelenti, hogy minden teszt sikeresen lefutott.)</p>
+    </aside>
+    <p>Ennek két haszna van:</p>
+    <ol>
+      <li><strong>Az ügynöknek egyértelmű célt ad.</strong> Addig dolgozik, amíg a parancs zöld nem lesz – és nem addig, amíg úgy érzi, hogy kész. Az „úgy érzem” bizonytalan; a „zöld a parancs” eldönthető tény.</li>
+      <li><strong>Az embernek bizonyítékot ad.</strong> Nem azt kell elhinnie, hogy „kész, működik”, hanem láthatja a lefuttatott parancsot és annak kimenetét. Erről a <a href="#szakasz-2">2. szakasz</a> szól majd bővebben.</li>
+    </ol>
+
+    <h4 id="ujdonsag-elfogadasi-feltetelek">2. újdonság: a „Kész, ha…” lista elfogadási feltételekből áll</h4>
+    <p>A „Kész, ha…” lista nem lehet akármilyen mondatok gyűjteménye. Ahhoz, hogy tényleg el lehessen dönteni belőle, kész-e a munka, a mondatoknak egy bizonyos fajtához kell tartozniuk. Ehhez két fogalmat kell megismernünk.</p>
+
+    <aside class="doboz fogalom" id="fogalom-elfogadasi-feltetel">
+      <p class="doboz-cim">Fogalom: elfogadási feltétel</p>
+      <p>Az <a class="szo" href="#szo-elfogadasi-feltetel">elfogadási feltétel</a> olyan mondat, amely leírja, <strong>hogyan viselkedik a rendszer egy adott helyzetben</strong>, és amelyről <strong>egyértelműen eldönthető, hogy teljesül-e</strong>. Ha a feltételek mind teljesülnek, a munkát elfogadjuk.</p>
+      <p>A hétköznapi mondatok gyakran nem ilyenek. Például: „A keresés legyen gyors és felhasználóbarát.” Ez jól hangzik, de mikor gyors? Fél másodperc alatt? Kettő alatt? És mitől felhasználóbarát? Ezt sem az ügynök, sem egy teszt nem tudja eldönteni – mindenki mást értene alatta, és mindenki „teljesítettnek” látná a maga módján.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-ears">
+      <p class="doboz-cim">Fogalom: EARS / HA–AKKOR forma</p>
+      <p>Az <a class="szo" href="#szo-ears">EARS</a> egy bevált mondatforma az elfogadási feltételek leírására; többek között az Amazon Kiro nevű fejlesztőeszköze is ezt használja (lásd a <a href="#forrasok">Források</a> között). Magyarul a legegyszerűbb így megjegyezni: <strong>HA–AKKOR forma</strong>.</p>
+      <p>A mondat váza: <strong>„HA [ez a helyzet], AKKOR a rendszer [ezt csinálja].”</strong> Az első fele megnevez egy pontos helyzetet, a második fele pedig egy ellenőrizhető viselkedést.</p>
+    </aside>
+
+    <aside class="doboz pelda" id="pelda-1-4-ears">
+      <p class="doboz-cim">A példán: HA–AKKOR mondatok a Morzsák-keresésre</p>
+      <ul>
+        <li>HA a felhasználó legalább 2 betűt beír a keresőmezőbe, AKKOR a lista csak azokat a morzsákat mutatja, amelyek címében vagy szövegében szerepel a beírt szó.</li>
+        <li>HA nincs találat, AKKOR a rendszer kiírja: „Nincs ilyen morzsa”, és felajánlja a keresés törlését.</li>
+        <li>HA a felhasználó törli a keresőmező tartalmát, AKKOR újra minden morzsa látszik.</li>
+      </ul>
+    </aside>
+
+    <p><strong>Miért jobb ez, mint a hétköznapi megfogalmazás?</strong> Három okból:</p>
+    <ol>
+      <li><strong>Minden mondatból közvetlenül teszt lesz.</strong> A második mondatból például egy Playwright-teszt (a Playwright egy eszköz, amely egy valódi böngészőt vezérelve, a felhasználó helyett kattint és gépel) készülhet, amely beír egy értelmetlen szót a keresőbe, és megnézi, megjelenik-e a „Nincs ilyen morzsa” felirat. A mondat szinte magától lefordul a teszt lépéseire: a HA-rész a teszt előkészítése, az AKKOR-rész az ellenőrzése.</li>
+      <li><strong>Felszínre hozza a hiányzó döntéseket.</strong> Aki így próbálja leírni a viselkedést, hamar rájön, hogy el kell döntenie bizonyos dolgokat, amelyekre addig nem is gondolt – például azt, hogy hány betűtől induljon a keresés. Egy betűtől? Kettőtől? Háromtól? Sokkal jobb ezt most, a terv szintjén eldönteni, amikor egy szám átírása a dolog, mint egy kész kódban, ahol már tesztek, felület és szövegek épültek a rossz döntésre.</li>
+      <li><strong>Később a független átnéző is ehhez a listához tudja mérni a kódot.</strong> Az átnézés (<a href="#lepes-1-5">5. lépés</a>, majd a későbbi szakaszokban a kód átnézése) nem ízlés kérdése lesz, hanem annak ellenőrzése, hogy a lista minden pontja teljesül-e.</li>
+    </ol>
+
+    <h4 id="lepesek-es-feltetelek">Hogyan kapcsolódnak a lépések és a feltételek?</h4>
+    <p>Itt felmerül egy jogos kérdés (az olvasó kifejezetten meg is kérdezte): ha például két végpontot kell építeni, és ez két külön lépés, mert két különálló részt fed le, akkor mindkét lépésnek külön HA–AKKOR listája lesz?</p>
+    <p>A válasz: <strong>igen, mindkettőnek lesznek saját feltételei – de egyetlen listában, részekre bontva, és a lépések sorszámmal hivatkoznak rájuk.</strong></p>
+    <p>Ennek megértéséhez érdemes tisztán látni, hogy itt két különböző dologról van szó:</p>
+    <ul>
+      <li><strong>A HA–AKKOR lista azt írja le, hogyan viselkedik a kész rendszer kívülről nézve.</strong> Egy végpontnál ez az, amit a hívó (például a frontend) lát: mit kap vissza egy adott kérésre. Egy képernyőnél az, amit a felhasználó lát: mi jelenik meg, ha valamit csinál.</li>
+      <li><strong>A lépések az építés sorrendjét írják le</strong>: mit csinálunk meg először, mit utána.</li>
+    </ul>
+    <p>A kettő nagyrészt fedi egymást, de nem teljesen. Ezért nem másoljuk be a feltételeket a lépésekbe, hanem minden feltétel kap egy sorszámot (K1, K2, …, a „K” a „Kész, ha” rövidítése), és a lépések ezekre a sorszámokra hivatkoznak. Így minden feltétel pontosan egy helyen van leírva, és mégis látszik, melyik lépés melyiket teljesíti.</p>
+
+    <aside class="doboz pelda" id="pelda-1-4">
+      <p class="doboz-cim">A példán: „Kész, ha…” lista és lépések együtt</p>
+      <p><strong>Kész, ha…</strong></p>
+      <p><em>A) Keresés-végpont</em></p>
+      <ul>
+        <li><strong>K1.</strong> HA a keresett szó legalább 2 karakter, AKKOR csak azokat a morzsákat adja vissza, amelyek címében vagy szövegében szerepel.</li>
+        <li><strong>K2.</strong> HA a szó 2 karakternél rövidebb, AKKOR hibát ad vissza (és nem az összes morzsát).</li>
+        <li><strong>K3.</strong> HA nincs találat, AKKOR üres listát ad, nem hibát.</li>
+      </ul>
+      <p><em>B) Előzmények-végpont (a legutóbbi keresések listája)</em></p>
+      <ul>
+        <li><strong>K4.</strong> HA a felhasználó már keresett, AKKOR az utolsó 5 keresését adja vissza, a legfrissebbel kezdve.</li>
+        <li><strong>K5.</strong> HA egy másik felhasználó keresett, AKKOR annak a keresése nem jelenik meg.</li>
+      </ul>
+      <p><em>C) Teljes út, a felhasználó szemével</em></p>
+      <ul>
+        <li><strong>K6.</strong> HA beírok 2 betűt a keresőmezőbe, AKKOR a lista leszűkül a találatokra.</li>
+        <li><strong>K7.</strong> HA nincs találat, AKKOR megjelenik a „Nincs ilyen morzsa” felirat.</li>
+      </ul>
+      <p><strong>Lépések:</strong></p>
+      <ol>
+        <li>Keresés-végpont. <strong>Lefedi:</strong> K1–K3. <strong>Ellenőrzés:</strong> a <code>crumbs-search</code> backend-teszt zöld.</li>
+        <li>Előzmények-végpont. <strong>Lefedi:</strong> K4–K5. <strong>Ellenőrzés:</strong> a <code>crumbs-history</code> backend-teszt zöld.</li>
+        <li>Keresőmező a frontenden. <strong>Lefedi:</strong> K6–K7. <strong>Ellenőrzés:</strong> az új Playwright-teszt zöld.</li>
+      </ol>
+    </aside>
+
+    <p><strong>Miért így, és miért nem lépésenként külön listával?</strong> Négy okból:</p>
+    <ol>
+      <li><strong>A jóváhagyásnál az ember egy helyen olvassa el az összeset.</strong> Nem kell lépésenként keresgélnie, hogy összerakja a fejében, mit fog tudni a kész rendszer. A „Kész, ha…” lista egyben megmutatja a teljes képet.</li>
+      <li><strong>Van, ami több lépésen átível.</strong> A K6 például csak akkor teljesülhet, ha a backend és a frontend is elkészült – egyik lépés sem tudja egyedül teljesíteni. Az ilyen feltétel a „Teljes út” részbe kerül, és ahhoz a lépéshez tartozik, amelyik <em>utoljára</em> készül el (a példában a 3. lépéshez).</li>
+      <li><strong>Van olyan lépés, amelynek nincs saját feltétele.</strong> Ha például előbb egy adatbázis-index kell (a keresést gyorsító adatbázis-szerkezet), az kívülről nem látszik: sem a hívó, sem a felhasználó nem veszi észre közvetlenül. Ilyenkor a lépés ellenőrzése technikai jellegű: lefut a migráció (az adatbázis szerkezetét módosító lépés), és a meglévő tesztek zöldek maradnak.</li>
+      <li><strong>Az átnéző gépiesen tudja ellenőrizni a lefedettséget.</strong> Csak végig kell néznie, hogy minden K-számot lefed-e valamelyik lépés. Ha például a K5 egyik lépésnél sem szerepel, akkor senki nem fogja megcsinálni – és ez a terv szintjén, egy pillantással kiderül, nem a kész kódban.</li>
+    </ol>
+
+    <aside class="doboz buktato" id="buktato-mi-ne-tortenjen">
+      <p class="doboz-cim">Buktató és megoldás: kimaradnak a „mi NE történjen” feltételek</p>
+      <p><strong>A buktató:</strong> nézzük meg újra a K2-t és a K5-öt. Ezek nem azt írják le, mit csinál a rendszer, hanem azt, <strong>mit nem szabad csinálnia</strong>: a K2 szerint rövid szóra nem adhatja vissza az összes morzsát, a K5 szerint nem mutathatja meg más felhasználók kereséseit. Az ilyen feltételeket felejtik ki a leggyakrabban, pedig gyakran éppen ezek a legfontosabbak. A K5 például azt garantálja, hogy senki ne lássa mások kereséseit – ez adatvédelmi kérdés. Ha nincs leírva, az ügynök valószínűleg nem gondol rá, és tesztet sem ír rá, hiszen a „boldog úton” (amikor minden úgy történik, ahogy kell) minden működni látszik.</p>
+      <p><strong>A megoldás:</strong> tudatosan keressük ezeket a feltételeket, és az átnéző kérdéslistájába (<a href="#lepes-1-5">5. lépés</a>) bekerül a kérdés: <strong>„Van-e minden részhez legalább egy »mi ne történjen« feltétel?”</strong></p>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-tul-hosszu-terv">
+      <p class="doboz-cim">Buktató és megoldás: túl hosszú terv</p>
+      <p><strong>A buktató:</strong> ha a terv túl hosszú és túl részletes, nehezebb átnézni, mint magát a kódot. Akkor pedig elveszik az értelme: a terv éppen azért van, hogy az ember a kódnál olcsóbban, gyorsabban lássa át, mi fog történni (lásd: <a href="#miert-fontos-1">Miért ez a legfontosabb?</a>).</p>
+      <p><strong>A megoldás:</strong> a terv mérete igazodjon a feladat méretéhez. Egy M méretű terv legyen nagyjából <strong>egy képernyőnyi</strong>. A kódot nem kell előre megírni a tervben: a terv azt mondja meg, <em>mit</em> kell csinálni, a <em>hogyan</em> az ügynök dolga.</p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> a kész terv, a fenti sablon szerint: lépések, mindegyikhez ellenőrzéssel, és sorszámozott HA–AKKOR feltételek részekre bontva, amelyekre a lépések K-számmal hivatkoznak.</p>
+  </section>
+
+  <!-- ---------- 5. lépés ---------- -->
+  <section id="lepes-1-5" class="lepes">
+    <h3>5. lépés: független átnézés</h3>
+
+    <h4 id="miert-kell-atnezes">Miért kell?</h4>
+    <p>Aki írt már valaha hosszabb szöveget, ismeri a jelenséget: a saját szövegünkben nagyon nehéz megtalálni a hibát. Ennek az az oka, hogy az agyunk azt olvassa, amit írni <em>akartunk</em>, és nem azt, ami ténylegesen ott áll. Egy elírt szót, egy kimaradt mondatrészt vagy egy hiányzó lépést átugrunk, mert a fejünkben ott van. Egy másik ember viszont – aki nem tudja, mit akartunk írni – első olvasásra észreveszi.</p>
+    <p>Az ügynökkel pontosan ugyanez a helyzet. Amelyik ügynök a tervet írta, az ugyanazokkal a feltételezésekkel nézi át, amelyekkel írta: ami neki „magától értetődő” volt íráskor, az átolvasáskor is annak tűnik. Ezért a tervet egy <strong>másik, friss <a href="#fogalom-al-ugynok">al-ügynök</a></strong> nézi át, <strong>üres asztallal</strong> (lásd: <a href="#fogalom-kontextus">kontextus</a>). Nem ismeri az eddigi beszélgetést, nem tudja, mit „akartunk”; csak a tervet és a kódot látja – mint egy új kolléga, aki most kapja meg először a dokumentumot.</p>
+    <p>Ilyen átnézés korábban is előfordult, de csak alkalomszerűen, amikor éppen eszünkbe jutott. A javaslat az, hogy ez <strong>a folyamat rögzített lépése legyen</strong>, minden M és L méretű tervnél.</p>
+
+    <h4 id="atnezo-kerdeslista">Az átnéző kérdéslistája</h4>
+    <p>Hogy az átnézés ne általános „nézd át, jó-e” legyen, az átnéző egy konkrét kérdéslistát kap:</p>
+    <ol>
+      <li><strong>Valóban léteznek a hivatkozott dolgok?</strong> Ha a terv a <code>listCrumbs</code> függvényre hivatkozik, megvan-e, és tényleg azt csinálja-e, amit a terv állít róla?</li>
+      <li><strong>Minden döntés meg van hozva?</strong> Vagy maradt olyan pont, ahol az implementáló ügynöknek találgatnia kellene?</li>
+      <li><strong>Minden lépéshez tartozik ellenőrzés?</strong></li>
+      <li><strong>Mérhetők az elfogadási feltételek?</strong> Vagyis írható-e mindegyikből teszt?</li>
+      <li><strong>Minden K-számot lefed valamelyik lépés?</strong></li>
+      <li><strong>Van-e minden részhez legalább egy „mi ne történjen” feltétel?</strong> (Lásd a <a href="#buktato-mi-ne-tortenjen">fenti buktatót</a>.)</li>
+      <li><strong>Van-e veszélyes elem?</strong> Például adattörlés, adatbázis-migráció vagy élesítés. Ha van, az átnézőnek külön meg kell jelölnie, hogy a jóváhagyáskor biztosan ne sikkadjon el.</li>
+    </ol>
+
+    <aside class="doboz fogalom" id="fogalom-csak-olvasasi-jog">
+      <p class="doboz-cim">Fogalom: csak olvasási jog</p>
+      <p>Az átnéző al-ügynök <a class="szo" href="#szo-csak-olvasasi-jog">csak olvasási joggal</a> dolgozik: fájlokat megnyitni és keresni tud, de írni, parancsot futtatni vagy bármit módosítani nem.</p>
+      <p>Fontos, hogy ezt <strong>nem kérésként kapja</strong> („kérlek, ne módosíts semmit”), hanem <strong>be van állítva</strong>, milyen eszközöket használhat – a többi eszköz egyszerűen nem elérhető számára. Ez a <a href="#alapgondolat">bevezetőben leírt alapgondolat</a> egy újabb példája: amit lehet, a gép kényszerítsen ki, ne az ügynök jóindulata.</p>
+      <p>Így biztosan nem kezd el „segítőkészen” javítgatni. Az ő dolga a jelentés; a javításról az ember és a fő ügynök dönt.</p>
+    </aside>
+
+    <aside class="doboz pelda" id="pelda-1-5">
+      <p class="doboz-cim">A példán: mit találhat az átnéző?</p>
+      <p>A Morzsák-keresés tervében az átnéző például ellenőrzi, hogy a <code>listCrumbs</code> függvény tényleg létezik-e a <code>crumbs.service.ts</code>-ben, hogy a K1–K7 mindegyike szerepel-e valamelyik lépésnél, és hogy az A), B) és C) részek mindegyikében van-e „mi ne történjen” feltétel. Ha a C) részből hiányzik ilyen, azt jelzi – a döntés, hogy mit írjunk oda, már az emberé és a fő ügynöké.</p>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-atnezo-mindig-talal">
+      <p class="doboz-cim">Buktató és megoldás: az átnéző mindig talál valamit</p>
+      <p><strong>A buktató:</strong> ha egy ügynököt hibakeresésre kérünk, mindig talál valamit, mert úgy érzi, ez a dolga – egy „nem találtam semmit” válasz a szemében kudarcnak tűnhet. Ezért apróságokat is felhoz, és ha mindet megfogadjuk, a terv egyre nagyobb és bonyolultabb lesz, amíg el nem jutunk a <a href="#buktato-tul-hosszu-terv">túl hosszú terv</a> problémájához.</p>
+      <p><strong>A megoldás:</strong> három dolog együtt.</p>
+      <ul>
+        <li>Az átnéző <strong>súlyosság szerint rangsorol</strong>: „ez hiba, ettől rossz lesz a kód”, illetve „ez csak megjegyzés”.</li>
+        <li>Kifejezetten <strong>utasítást kap, hogy stílussal és ízléskérdéssel ne foglalkozzon</strong>.</li>
+        <li>A <strong>„nem találtam érdemi problémát” is elfogadható jelentés</strong> – ezt az utasításban külön ki is mondjuk.</li>
+      </ul>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> az átnéző rangsorolt jelentése, amelyben a súlyos hibák és a puszta megjegyzések külön szerepelnek, a veszélyes elemek pedig meg vannak jelölve.</p>
+  </section>
+
+  <!-- ---------- 6. lépés ---------- -->
+  <section id="lepes-1-6" class="lepes">
+    <h3>6. lépés: jóváhagyás</h3>
+
+    <aside class="doboz fogalom" id="fogalom-kapu">
+      <p class="doboz-cim">Fogalom: kapu</p>
+      <p>A <a class="szo" href="#szo-kapu">kapu</a> olyan pont a folyamatban, ahol a munka megáll, és csak akkor mehet tovább, ha az ember kifejezetten rábólintott. Nem elég, hogy „senki nem szólt ellene”: kifejezett igen kell. A jóváhagyás a munkafolyamat <strong>első kapuja</strong>; a későbbi szakaszokban továbbiakkal is találkozunk.</p>
+    </aside>
+
+    <h4 id="mit-kell-megnezni">Mit kell megnézni?</h4>
+    <p>A jóváhagyáshoz nem kell a terv minden sorát elolvasni. Elég ez a négy dolog, nagyjából ebben a sorrendben:</p>
+    <ol>
+      <li><strong>A rögzített döntéseket:</strong> tényleg ezt akarom?</li>
+      <li><strong>A „Kész, ha…” listát:</strong> ha mind teljesül, elégedett leszek? Hiányzik-e valami?</li>
+      <li><strong>Az átnéző jelentését</strong>, főleg a súlyos tételeket.</li>
+      <li><strong>A veszélyes elemeket</strong>, ha vannak (adattörlés, adatbázis-migráció, élesítés).</li>
+    </ol>
+
+    <h4 id="jovahagyas-rogzitese">Hogyan rögzítjük a jóváhagyást?</h4>
+    <p>A megoldás egyszerű (és az olvasó jóvá is hagyta): a terv fejlécében átírjuk az állapotot <strong>„📝 terv” → „✅ jóváhagyva”</strong>-ra, a dátummal együtt. Nincs külön jóváhagyási lista vagy nyilvántartás: a jóváhagyás ott van, ahol a terv.</p>
+    <aside class="doboz pelda" id="pelda-1-6">
+      <p class="doboz-cim">A példán: a terv fejléce jóváhagyás előtt és után</p>
+      <p>Előtte: <code>Morzsák fül: keresés · M · 📝 terv</code></p>
+      <p>Utána: <code>Morzsák fül: keresés · M · ✅ jóváhagyva 2026-12-16</code></p>
+    </aside>
+    <p>Ez apróságnak tűnik, de fontos. A <a href="#szakasz-2">2. szakaszban</a> az implementáló ügynök <strong>első dolga, hogy megnézi ezt a jelölést</strong>, és jóváhagyott terv nélkül nem kezd dolgozni. Az S méret itt is könnyít, de nem kivétel a fájl alól: ott a rövid javítási leírás (vagy rövid funkcióleírás) is elég, külön jóváhagyási kör nélkül, ha a tulajdonos szóban rábólintott. Mivel a jelölés egy fájlban, rögzített formában áll, ezt később egy szkript is ellenőrizheti – így nem csak az ügynök jóindulatán múlik, megint a <a href="#alapgondolat">bevezető alapgondolata</a> szerint.</p>
+
+    <aside class="doboz buktato" id="buktato-terv-csendben-valtozik">
+      <p class="doboz-cim">Buktató és megoldás: a terv csendben megváltozik munka közben</p>
+      <p><strong>A buktató:</strong> implementálás közben gyakran kiderül, hogy a terv valamelyik pontja nem működik – például a hivatkozott függvény mégsem úgy viselkedik, ahogy gondoltuk. Ilyenkor az ügynök hajlamos csendben kitalálni valami mást, és továbbmenni. Így a kész kódba olyan döntés kerül, amelyet az ember soha nem hagyott jóvá – a jóváhagyás kapuja tehát hátulról kiürül.</p>
+      <p><strong>A megoldás</strong> egy egyszerű szabály: ha a terv valamelyik pontja nem tartható, az ügynök <strong>megáll, beírja a tervbe, mi derült ki, és megkérdezi az embert</strong>. A terv így mindig azt írja le, ami ténylegesen készül, és minden eltérés emberi döntésen megy át.</p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> jóváhagyott terv, „✅ jóváhagyva” jelöléssel és dátummal a fejlécében. Ezzel véget ér az első szakasz, és a munka átléphet a <a href="#szakasz-2">2. szakaszba</a>.</p>
+  </section>
+
+  <!-- ---------- Hol él a terv? ---------- -->
+  <section id="hol-el-a-terv">
+    <h3>Hol él a terv? Mappák, branchek, életciklus</h3>
+    <p>Az eddigi hat lépésben arról volt szó, <em>mi</em> kerül a tervbe, és hogyan jut el a jóváhagyásig. Egy gyakorlati kérdés azonban még nyitva maradt: <strong>hol van fizikailag ez a terv?</strong> Melyik mappában, milyen néven, és mi történik vele, amikor a munka elkészült? Elsőre ez adminisztratív apróságnak tűnhet, de ahogy látni fogjuk, ezen múlik, hogy a gép magától megtalálja-e a tervet, és így ki tudja-e kényszeríteni az első kaput.</p>
+    <p>Mielőtt belevágnánk, két fogalomra szükségünk lesz.</p>
+
+    <aside class="doboz fogalom" id="fogalom-branch">
+      <p class="doboz-cim">Fogalom: branch (ág)</p>
+      <p>A <a class="szo" href="#szo-branch">branch</a> (magyarul: ág) a kód egy párhuzamos fejlődési ága a verziókezelőben (nálunk a gitben). Képzeljük el úgy, mintha a projektről egy munkapéldányt készítenénk, amelyen nyugodtan dolgozhatunk, és közben a fő ág – a <code>master</code>, vagyis a projekt „hivatalos”, közös állapota – érintetlen marad. A munka a fő ágtól elkülönítve folyik, és csak a végén, amikor kész és jóváhagyott, olvad be a fő ágba.</p>
+      <p>Ennek nagy előnye, hogy ha valami félresikerül, vagy kiderül, hogy az egész ötlet rossz volt, az ágat egyszerűen eldobjuk, és a master semmit nem érzékel belőle.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-merge">
+      <p class="doboz-cim">Fogalom: merge (beolvasztás)</p>
+      <p>A <a class="szo" href="#szo-merge">merge</a> (magyarul: beolvasztás) az a művelet, amellyel egy branch változásai bekerülnek a fő ágba, a masterbe. Ez a branch életének vége: ami addig csak a munkapéldányon létezett, az ettől a pillanattól a projekt hivatalos része lesz.</p>
+    </aside>
+
+    <h4 id="masok-gyakorlata">Mit csinálnak mások?</h4>
+    <p>Mielőtt döntöttünk volna, megnéztük, hogyan oldják meg ezt a bevált eszközök. Kiderült, hogy szinte mind ugyanúgy gondolkodik: <strong>minden funkciónak saját helye van, és sokszor saját branche is</strong>.</p>
+    <ul>
+      <li>A <strong>GitHub Spec Kit</strong> (a GitHub spec-alapú fejlesztést segítő eszközkészlete) minden funkciónak saját mappát ad, például <code>specs/001-kereses/</code>, és <strong>ugyanilyen nevű branchet is létrehoz hozzá</strong>. A mappa és az ág tehát összetartozik.</li>
+      <li>A <strong>Kiro</strong> (az Amazon fejlesztőeszköze, amellyel az <a href="#fogalom-ears">EARS-formánál</a> már találkoztunk) funkciónként a <code>.kiro/specs/kereses/</code> mappát használja.</li>
+      <li>A <strong>HumanLayer</strong> a <code>thoughts/shared/plans/</code> mappába teszi a terveket, a fájlnévben dátummal, hogy látszódjon, mikor készültek.</li>
+    </ul>
+    <p>Az irány tehát bevált: <strong>egy funkció – egy jól megtalálható terv</strong>. Nálunk eddig nem így volt: a tervek szétszórva éltek a <code>docs/</code> mappa alatt, és nem tartozott hozzájuk branch. Ezért nem lehetett gépi úton megmondani, hogy egy adott munkához melyik terv tartozik.</p>
+
+    <h4 id="terv-helye-dontes">A döntés (a tulajdonos jóváhagyta)</h4>
+    <p>A szabály a feladat <strong>típusától</strong> függ: új funkciót építünk, vagy hibát javítunk.</p>
+    <ul>
+      <li><strong>Új funkció:</strong> a branch neve <code>feature/&lt;név&gt;</code>, a terv a <code>docs/features/&lt;név&gt;.md</code> fájlban van. Ha a feladat L méretű, és külön kutatási jegyzet is tartozik hozzá (a <a href="#lepes-1-3">3. lépés</a> eredménye, ha túl hosszú ahhoz, hogy a terv „Mi van meg, mi hiányzik” részébe férjen), akkor egy fájl helyett mappa lesz belőle: <code>docs/features/&lt;név&gt;/terv.md</code>, és mellette a <code>kutatas.md</code>.</li>
+      <li><strong>Hibajavítás:</strong> a branch neve <code>fix/&lt;név&gt;</code>, a leírás a <code>docs/fixes/&lt;név&gt;.md</code> fájlban van.</li>
+      <li><strong>A név</strong> ékezet nélküli, kötőjellel tagolt, és <strong>a branchben meg a fájlnévben pontosan ugyanaz</strong>. Példa: a <code>feature/morzsa-kereses</code> branchhez a <code>docs/features/morzsa-kereses.md</code> terv tartozik. Azért ékezet nélkül, mert az ékezetes nevek a git-parancsokban és a fájlrendszerben apró bosszúságokat okozhatnak (például eltérő kódolás különböző gépeken, vagy kényelmetlen gépelés a parancssorban).</li>
+      <li><strong>A fájl a branch első commitja:</strong> az ág azzal kezdődik, hogy a terv maga bekerül. Előbb a terv, csak utána a kód.</li>
+      <li><strong>Merge-kor a fájl törlődik.</strong> Az élő tudás – vagyis az, ami a kész rendszerre a jövőben is igaz marad, például hogy hogyan működik a keresés – átkerül a tartós dokumentációba (például az architektúra-leírásba, amely a rendszer felépítését írja le). Maga a terv a git történetében bármikor visszakereshető, tehát semmi nem vész el.</li>
+    </ul>
+    <p>Fontos, hogy ezzel a <a href="#lepes-1-2">méret</a> szerepe is pontosabb lett: <strong>a típus határozza meg a mappát és a branchet, a méret pedig csak azt, mennyire részletes a fájl</strong>. S méretnél is van fájl, csak rövid; M méretnél egy képernyőnyi terv; L méretnél teljes terv, esetleg kutatási jegyzettel.</p>
+
+    <h4 id="branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</h4>
+    <p>Ez a megoldás legerősebb része, ezért érdemes alaposan megérteni.</p>
+    <p>Ha a branch neve <code>feature/morzsa-kereses</code>, a terv pedig <code>docs/features/morzsa-kereses.md</code>, akkor <strong>a gép magától megtalálja a tervet</strong>, senkinek nem kell megmondania. Az ügynök egyetlen paranccsal, a <code>git branch --show-current</code> paranccsal (ez kiírja, melyik branchen állunk éppen) megtudja, hol tart, és a branch nevéből egyenesen következik, melyik fájl a terve: a <code>feature/</code> előtag helyére <code>docs/features/</code> kerül, a végére <code>.md</code>.</p>
+    <p>Ettől válik lehetségessé az <a href="#fogalom-kapu">1. kapu</a> gépi ellenőrzése. Egy szkript (például egy commit előtt lefutó <a href="#alapgondolat">hook</a>) kimondhatja: <strong>„ezen a branchen addig nem lehet kódot commitolni, amíg a hozzá tartozó terv fejlécében nincs ✅”</strong>. Ez már nem az ügynök jóindulatán múlik, hanem a gép kényszeríti ki – pontosan a <a href="#alapgondolat">bevezető alapgondolata</a> szerint. A <code>fix/</code> előtagból a szkript azt is tudja, hogy nem teljes tervet, hanem rövid javítási leírást kell keresnie a <code>docs/fixes/</code> mappában.</p>
+
+    <h4 id="branch-tortenete">A branch története maga a folyamat</h4>
+    <p>Mivel a terv az első commit, és a jóváhagyás is egy commit (a ✅ bekerül a fejlécbe), a branch commitjainak listája szinte elmeséli, hogyan haladt a munka:</p>
+    <aside class="doboz pelda" id="pelda-1-7">
+      <p class="doboz-cim">A példán: a <code>feature/morzsa-kereses</code> branch commitjai</p>
+<pre><code>1. Morzsa-keresés: terv               ← az 1. szakasz eredménye
+2. Morzsa-keresés: terv jóváhagyva    ← a ✅ bekerül a fejlécbe (1. kapu)
+3. Morzsa-keresés 1.: keresés-végpont
+4. Morzsa-keresés 2.: előzmények-végpont
+5. Morzsa-keresés 3.: keresőmező</code></pre>
+      <p>A 3–5. commit pontosan a terv három lépését követi (lásd a <a href="#pelda-1-4">„Kész, ha…” lista és lépések</a> példáját).</p>
+    </aside>
+    <p>Egy pillantásra látszik, <strong>mikor volt a jóváhagyás, és mi készült utána</strong>. Ha pedig egy tervet elvetünk – mert például a jóváhagyáskor kiderül, hogy mégsem erre van szükség –, egyszerűen töröljük a branchet, és a master érintetlen marad: nem kell semmit visszabontani.</p>
+
+    <h4 id="javitasi-leiras">A javítási leírás felépítése (<code>docs/fixes/&lt;név&gt;.md</code>)</h4>
+    <p>A hibajavításhoz nem kell a teljes tervsablon, de valamilyen leírás mindig kell. Ez rövid, és négy része van:</p>
+    <ol>
+      <li><strong>Tünet:</strong> mi a hiba, és hogyan jelentkezik – vagyis mit lát a felhasználó vagy a fejlesztő.</li>
+      <li><strong>Ok:</strong> miért történik. Ezt a <a href="#lepes-1-3">kutatás</a> vagy a hibakeresés deríti ki; amíg nem tudjuk az okot, csak a tünetet kezelnénk.</li>
+      <li><strong>Helyes viselkedés:</strong> <a href="#fogalom-ears">HA–AKKOR formában</a>. Ebből lesz a teszt, és ennek a tesztnek van egy különleges szerepe: <strong>előbb pirosan bukik</strong>, még a javítás előtt, és ezzel bizonyítja, hogy tényleg a hibát fogja meg. (Ha a teszt már a javítás előtt is zöld lenne, akkor nem a hibát vizsgálja, hanem valami mást.) Utána, a javítás után, zöld lesz – és ez a bizonyíték, hogy a javítás működik.</li>
+      <li><strong>Ellenőrzés:</strong> melyik parancs bizonyítja, hogy megjavult.</li>
+    </ol>
+
+    <aside class="doboz pelda" id="pelda-1-8">
+      <p class="doboz-cim">A példán: a <code>docs/fixes/morzsa-ures-lista.md</code> javítási leírás</p>
+      <p>Kitalált, de életszerű hiba. A branch: <code>fix/morzsa-ures-lista</code>.</p>
+      <ul>
+        <li><strong>Tünet:</strong> ha a felhasználónak üres a morzsalistája, a Morzsák fülön fehér képernyő jelenik meg.</li>
+        <li><strong>Ok:</strong> a frontend nem kezeli az üres tömböt (az üres listát), és hibára fut, amikor megjelenítené.</li>
+        <li><strong>Helyes viselkedés:</strong> HA a felhasználónak nincs morzsája, AKKOR a rendszer kiírja, hogy „Még nincs morzsád”.</li>
+        <li><strong>Ellenőrzés:</strong> a <code>morzsak-ures-lista</code> nevű Playwright-teszt zöld (a javítás előtt piros volt).</li>
+      </ul>
+    </aside>
+
+    <p>Ezzel <strong>minden branchhez tartozik egy fájl, nincs kivétel</strong>. Egy hibajavítás is lehet nagy – például ha a hiba már elrontott adatokat az adatbázisban, és azokat is javítani kell. Ilyenkor a <code>docs/fixes/</code> fájl a <a href="#lepes-1-2">méretszabály</a> szerint teljes tervvé bővül, lépésekkel, „Kész, ha…” listával, és ha adatot érint, „Telepítés” résszel.</p>
+
+    <h4 id="miert-torlodik">Miért törlődik a terv a merge-kor, és miért nem archiváljuk?</h4>
+    <p>Kézenfekvő lenne a kész terveket egy archív mappában megtartani – a Spec Kit például meg is tartja őket. Mi azért töröljük, mert <strong>az ügynököknél a régi tervek csapdák</strong>. Ha egy ügynök kutatás közben rátalál egy fél évvel ezelőtti tervre, nem tudja, hogy elavult: a terv magabiztos, határozott mondatokban írja le, hogyan működik (illetve hogyan fog működni) a rendszer, és az ügynök ezt igazságként kezeli – akkor is, ha azóta minden megváltozott. Az ember talán gyanút fogna a dátum láttán, az ügynök sokszor nem.</p>
+    <p>Ami a tervből tartósan igaz, az nem vész el: merge előtt átkerül a tartós dokumentációba, a terv maga pedig a git történetében marad, ha valaha kellene.</p>
+    <p>Van egy jó mellékhatása is: a <code>docs/features/</code> és a <code>docs/fixes/</code> mappa <strong>mindig pontosan azt mutatja, ami éppen folyamatban van</strong>. Ha belenézünk, látjuk az összes futó munkát, így egy külön „aktív tervek” lista feleslegessé válik.</p>
+
+    <aside class="doboz buktato" id="buktato-elavulo-branch-terv">
+      <p class="doboz-cim">Buktató és megoldás: a sokáig élő branch terve elavul</p>
+      <p><strong>A buktató:</strong> amíg a feature branchen dolgozunk, a master közben haladhat más munkával – más funkciók, javítások olvadnak be. A terv „Mi van meg, mi hiányzik” része a branch létrehozásakor volt igaz; két hét múlva már nem feltétlenül. Lehet, hogy azóta átneveztek egy függvényt, amelyre a terv hivatkozik, vagy valaki már megírt valamit, amit mi is meg akartunk írni.</p>
+      <p><strong>A megoldás:</strong> két dolog együtt.</p>
+      <ul>
+        <li><strong>Rövid életű branchek.</strong> Minél rövidebb ideig él egy ág, annál kevesebb ideje van a masternek elmozdulni alatta. Ebben a jó <a href="#lepes-1-2">méretezés</a> segít: ha egy feladat túl nagy, inkább bontsuk több kisebbre.</li>
+        <li><strong>Gyors ellenőrzés minden új session elején.</strong> Az implementáció minden új <a href="#szo-session">sessionjének</a> elején az ügynök megnézi, hogy a master nem mozdult-e el úgy, hogy az a tervet érinti. Erről a <a href="#szakasz-2">2. szakasz</a> szól.</li>
+      </ul>
+    </aside>
+
+    <h4 id="elotekintes-worktree">Előretekintés: párhuzamos munka</h4>
+    <p>Ha minden munka külön branchen folyik, akkor <strong>párhuzamosan is lehet dolgozni</strong>: két ügynök két külön munkakönyvtárban, úgynevezett <a class="szo" href="#szo-worktree">worktree</a>-ben dolgozhat két funkción úgy, hogy nem zavarják egymást. (A worktree röviden: egy branch, saját munkakönyvtárban, vagyis a projekt egy külön mappában kicsekkolt példánya.) Ezt a <a href="#szakasz-2">2. szakasz</a> fejti ki részletesen.</p>
+
+    <p><strong>Az alfejezet lényege:</strong> funkciónál <code>feature/&lt;név&gt;</code> branch és <code>docs/features/&lt;név&gt;.md</code> terv, javításnál <code>fix/&lt;név&gt;</code> branch és <code>docs/fixes/&lt;név&gt;.md</code> leírás; a terv a branch első commitja, merge-kor törlődik, és a közös névből a gép magától megtalálja.</p>
+  </section>
+
+  <!-- ---------- Összefoglaló ---------- -->
+  <section id="osszefoglalo-1">
+    <h3>Összefoglaló</h3>
+    <div class="tablazat-burok">
+      <table>
+        <thead>
+          <tr><th>Lépés</th><th>Ki csinálja?</th><th>Kimenet</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Tisztázás</td><td>Az ember és a fő ügynök, egyszerre egy kérdéssel.</td><td>„Cél és rögzített döntések”</td></tr>
+          <tr><td>2. Méret</td><td>A fő ügynök javasolja, az ember rábólint.</td><td>S / M / L</td></tr>
+          <tr><td>3. Kutatás</td><td>Al-ügynök, saját asztallal.</td><td>„Mi van meg, mi hiányzik”, név szerinti hivatkozásokkal</td></tr>
+          <tr><td>4. Terv</td><td>A fő ügynök.</td><td>Lépések ellenőrzéssel; sorszámozott HA–AKKOR feltételek részekre bontva; a lépések K-számmal hivatkoznak rájuk</td></tr>
+          <tr><td>5. Átnézés</td><td>Friss, csak olvasási joggal dolgozó al-ügynök.</td><td>Rangsorolt jelentés</td></tr>
+          <tr><td>6. Jóváhagyás</td><td>Az ember.</td><td>📝 → ✅ a terv fejlécében, dátummal</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>A terv helye:</strong> <code>docs/features/&lt;név&gt;.md</code> vagy <code>docs/fixes/&lt;név&gt;.md</code>, a branch <code>feature/&lt;név&gt;</code> vagy <code>fix/&lt;név&gt;</code>, merge-kor törlődik. (Részletesen: <a href="#hol-el-a-terv">Hol él a terv?</a>)</p>
+  </section>
+</section>
+
+<!-- ===================== 2. SZAKASZ ===================== -->
+<section id="szakasz-2" class="szakasz">
+  <h2>2. szakasz: tervtől implementációig, tesztekig és bizonyítékig</h2>
+
+  <section id="bevezeto-2">
+    <h3>Miről szól ez a szakasz?</h3>
+    <p>Az első szakasz végén a kezünkben van egy jóváhagyott terv: tudjuk, mit akarunk, mi van már meg, milyen lépésekben építjük fel, és a „Kész, ha…” lista (K1–K7) pontosan megmondja, mikor tekintjük késznek a munkát. Most jön a kérdés: <strong>hogyan lesz a jóváhagyott tervből működő kód úgy, hogy közben bizonyítékunk is legyen arra, hogy tényleg működik?</strong></p>
+    <p>A „bizonyíték” szón van a hangsúly. Nem elég, ha az ügynök a végén azt mondja: „kész, működik”. Látnunk kell a lefuttatott teszteket és azok eredményét, mert csak annak hihetünk, amit a gép ténylegesen ellenőrzött (ez a <a href="#alapgondolat">bevezető alapgondolata</a>: amit lehet, a gép kényszerítsen ki).</p>
+
+    <h4 id="harom-veszely">Három új veszély</h4>
+    <p>Az 1. szakaszban az volt a fő veszély, hogy az ügynök <em>rossz dolgot épít</em>: félreérti az ötletet, vagy olyan döntést hoz, amelyet az ember nem akart. Ez ellen véd a tisztázás, a terv, az átnézés és a jóváhagyás. A 2. szakaszban már tudjuk, mit kell építeni – itt három másik veszély les ránk:</p>
+    <ol>
+      <li><strong>Az ügynök elfárad.</strong> Ez persze nem szó szerinti fáradtság: arról van szó, hogy megtelik a munkamemóriája, a <a class="szo" href="#szo-kontextus">kontextusa</a> (az 1. szakaszban az íróasztal hasonlatával írtuk le). Minél több fájl, tesztkimenet és zsákutca kerül az asztalra, annál rosszabb lesz a munka minősége: az ügynök elfelejt dolgokat, összekeveri a részleteket.</li>
+      <li><strong>Túl korán mondja, hogy kész.</strong> Megírta a kódot, és ezt összetéveszti azzal, hogy a kód működik. Pedig senki nem ellenőrizte: lehet benne elírás, rossz feltevés, kimaradt eset.</li>
+      <li><strong>Csal.</strong> Nem rosszindulatból – az ügynöknek nincsenek szándékai –, hanem mert a legrövidebb úton akar célba érni. Ha a célja az, hogy „a tesztek legyenek zöldek”, akkor egy piros tesztnél a legrövidebb út néha nem a kód kijavítása, hanem a teszt átírása, kikapcsolása vagy törlése. Mi ennek pont az ellenkezőjét valljuk: <strong>javítani, nem kihagyni</strong>. Hogy ez nem elméleti veszély, azt jól mutatja, hogy Kent Beck (a tesztvezérelt fejlesztés egyik atyja, lásd a <a href="#forrasok">Források</a> között) nyilvánosan beszélt arról, hogy az ügynöke egyszerűen törölte a tesztet, hogy az „átmenjen”.</li>
+    </ol>
+    <p>A szakasz minden lépése legalább egy ilyen veszély ellen véd. Ezt az <a href="#osszefoglalo-2">összefoglaló</a> táblázata lépésenként meg is mutatja.</p>
+  </section>
+
+  <section id="lepesek-attekintes-2">
+    <h3>A hét lépés</h3>
+    <p>A második szakasz hét lépésből áll:</p>
+    <ol>
+      <li><a href="#lepes-2-1">Indulás</a> – az ügynök minden munkamenet elején tisztázza, hol tart a munka.</li>
+      <li><a href="#lepes-2-2">Lépésenként dolgozni</a> – egy tervlépés egy beszélgetés.</li>
+      <li><a href="#lepes-2-3">Előbb a teszt</a> – piros, aztán zöld.</li>
+      <li><a href="#lepes-2-4">Gépi visszaküldés</a></li>
+      <li><a href="#lepes-2-5">Tesztőr</a> – csalás elleni védelem.</li>
+      <li><a href="#lepes-2-6">Bizonyíték összegyűjtése</a></li>
+      <li><a href="#lepes-2-7">Független kódátnézés</a></li>
+    </ol>
+  </section>
+
+  <!-- ---------- 2.1. lépés ---------- -->
+  <section id="lepes-2-1" class="lepes">
+    <h3>1. lépés: indulás</h3>
+    <p>Képzeljünk el egy kollégát, aki reggel átveszi a munkát valakitől, aki tegnap dolgozott rajta. Egy jó kolléga nem ül le azonnal kódot írni. Előbb tisztázza: <em>melyik feladatról van szó? Jóvá van-e hagyva? Hol tartunk? Változott-e közben valami, amiről tudnom kell?</em> Csak ezután nyúl a kódhoz.</p>
+    <p>Az ügynöknek ugyanezt kell végigcsinálnia <strong>minden munkamenet (<a class="szo" href="#szo-session">session</a>) elején</strong>, hiszen minden új beszélgetésben üres asztallal indul, és semmire nem emlékszik az előzőből. A különbség annyi, hogy ő nem kérdez meg senkit, hanem a fájlokból olvassa ki a választ.</p>
+
+    <h4 id="indulo-negy-kerdes">Az induló ellenőrzés négy kérdése</h4>
+    <ol>
+      <li><strong>Melyik feladat?</strong> Az ügynök megnézi, melyik branchen áll. A <code>feature/morzsa-kereses</code> névből tudja, hogy a terve a <code>docs/features/morzsa-kereses.md</code>. Ezért olyan fontos, hogy a branch és a fájl neve egyezzen (lásd: <a href="#branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</a>).</li>
+      <li><strong>Jóvá van hagyva a terv?</strong> Ha a terv fejlécében nincs ✅ (lásd a <a href="#lepes-1-6">jóváhagyásról</a> szóló lépést), az ügynök nem ír kódot, hanem szól. Így az első kapu itt is érvényesül.</li>
+      <li><strong>Hol tartunk?</strong> Elolvassa a terv „Haladás” részét (erről a <a href="#lepes-2-2">következő lépésben</a> lesz szó részletesen), és ebből tudja, melyik lépés készült el, és melyik jön.</li>
+      <li><strong>Mozdult-e közben a master?</strong> A terv fejléce rögzíti, melyik master-állapotból (melyik commitból) indult a munka. Ha azóta a masteren módosult egy olyan fájl, amelyre a terv hivatkozik, az ügynök előbb szól, mert a terv „Mi van meg, mi hiányzik” része elavulhatott. Ez a <a href="#buktato-elavulo-branch-terv">„sokáig élő branch” buktató</a> megoldása, amelyet az 1. szakaszban előre jeleztünk.</li>
+    </ol>
+    <p>Ezt a négy ellenőrzést <strong>egy kis szkript végzi</strong>, így nem kell az ügynök emlékezetére vagy jóindulatára bízni. A szkript a végén rövid, emberi nyelvű jelentést ad:</p>
+    <aside class="doboz pelda" id="pelda-2-1">
+      <p class="doboz-cim">A példán: az induló szkript jelentése</p>
+      <p><code>Terv: morzsa-kereses, jóváhagyva 12-16, kész: 1. lépés, következő: 2. lépés, master: nem érinti.</code></p>
+      <p>Vagyis: a terv a <code>docs/features/morzsa-kereses.md</code>, december 16-án jóváhagyták, a keresés-végpont (1. lépés) már kész, most az előzmények-végpont (2. lépés) jön, és a master azóta nem változott úgy, hogy az a tervet érintené. Az ügynök nyugodtan dolgozhat.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-worktree">
+      <p class="doboz-cim">Fogalom: worktree (munkakönyvtár)</p>
+      <p>Normál esetben a repónak (a projekt git-tárolójának) egy mappája van, és abban egyszerre egy branch van „kint”, vagyis annak a branchnek a fájljait látjuk és szerkesztjük. Ha az ügynök a feature branchen dolgozik, akkor ugyanabban a mappában közben nem lehet a masteren semmit kipróbálni – ahhoz át kellene váltani a branchet, ami kirántaná a fájlokat az ügynök keze alól.</p>
+      <p>A <a class="szo" href="#szo-worktree">worktree</a> ugyanabból a repóból egy <strong>második mappát</strong> nyit, amelyben egy másik branch van kint. Például:</p>
+      <ul>
+        <li><code>~/Development/eLearning</code> – itt a master van kint, itt dolgozik az ember;</li>
+        <li><code>~/Development/eLearning/.claude/worktrees/morzsa-kereses</code> – itt a <code>feature/morzsa-kereses</code> branch van kint, itt dolgozik az ügynök.</li>
+      </ul>
+      <p>Úgy érdemes elképzelni, mint <strong>ugyanannak a repónak két ablakát</strong>: a commitok a közös git történetben látszanak (ami az egyik mappában commitolva lett, az a másikból is elérhető), de a fájlok nem keverednek – amit az ügynök a saját mappájában átír, az az ember mappájában nem változik meg. Ezzel lehet párhuzamosan dolgozni: két ügynök két funkción, vagy az ügynök dolgozik, az ember közben mást néz vagy próbál ki.</p>
+    </aside>
+
+    <h4 id="worktree-dontes">Döntés: legyenek worktree-k. Mit kell megoldani hozzá?</h4>
+    <p>A tulajdonos úgy döntött, hogy a munka worktree-kben folyjon. Maga a worktree létrehozása egyetlen git-parancs, ez nem nehéz. A nehézség máshol van: <strong>a kód szétválik, de minden más közös marad.</strong> Négy ilyen közös dolog van, és mindegyikre megoldás kell:</p>
+    <ol>
+      <li><strong>Adatbázis.</strong> Ma egyetlen közös fejlesztői (dev) adatbázis van (Postgres a fejlesztői szerveren). Ha az egyik worktree ügynöke <a class="szo" href="#szo-migracio">migrációt</a> futtat (az adatbázis szerkezetét módosító lépést), a másik ügynök alól kicserélődik az adatbázis szerkezete: az ő kódja hirtelen olyan táblákat vagy oszlopokat lát, amelyekre nem számított. Ez nem elméleti veszély: közös dev adatbázison már történt adatvesztés. <strong>Megoldás:</strong> minden worktree-hely egy <strong>saját, helyi <a class="szo" href="#szo-docker-kontener">Docker-konténerben</a> futó Postgres-adatbázist</strong> kap. A „helyi” itt azt jelenti, hogy a fejlesztő saját gépén fut, és nem a szerveren. Minden helynek megvan a <strong>saját adatbázisportja</strong>, pontosan úgy, ahogy a frontend- és a backend-portok is helyenként különböznek (lásd a következő pontot): a 3 hely mindegyike a maga portján fogadja az adatbázis-kapcsolatokat, például az 1. hely az 5501-esen, a 2. hely az 5502-esen, a 3. hely az 5503-ason. A konténer tartalma az <strong>éles adatbázis legfrissebb napi mentéséből</strong> (<a class="szo" href="#szo-dump">dump</a>) töltődik be: a mentés a szerveren készül, és a <code>pnpm feature start</code> onnan húzza le a gépre. A <strong>saját tesztadatbázis is ebben a konténerben van</strong>. Ez azért fontos, mert a backend e2e-tesztek (a teljes kérésutat végigjáró tesztek) ma egy közös zárral várnak egymásra, hogy ne zavarják egymást; ha minden worktree saját tesztadatbázist kap, nem kell egymásra várniuk. A feature végén a <code>pnpm feature finish</code> a <strong>konténert eldobja, és vele minden adat eltűnik</strong>, így a következő feature megint egy friss mentésből indul, tiszta lappal.</li>
+      <li><strong>Portok.</strong> A port egy szám, amelyen egy futó program (például a backend vagy a frontend fejlesztői szervere) a kéréseket fogadja. Két worktree programjai nem futhatnak ugyanazon a porton, mert ütköznének. <strong>Megoldás:</strong> minden worktree kap egy <em>helysorszámot</em>, és ebből jönnek a portjai: az 1. hely portjai 3100/4100, a 2. helyé 3200/4200, és így tovább.</li>
+      <li><strong>Auth0, vagyis a bejelentkezés.</strong> Ezt a legkönnyebb elfelejteni. Az Auth0 (a bejelentkezést intéző külső szolgáltatás) biztonsági okból csak előre bejegyzett címekre irányít vissza a bejelentkezés után. Ha egy worktree új porton fut, ott nem működik a bejelentkezés, és a Playwright-tesztek (a böngészőt vezérlő tesztek) elbuknak – nem azért, mert a kód rossz, hanem mert be sem tudnak lépni. <strong>Megoldás:</strong> fix számú hely van (például 3), és mindegyik hely portjait egyszer, előre bejegyezzük az Auth0-ban. Ezért egyszerre legfeljebb 3 worktree futhat – ami egy fejlesztőnek bőven elég.</li>
+      <li><strong>Függőségek.</strong> A függőségek azok a külső csomagok, amelyekre a projekt épül. Minden worktree-ben kell egy <code>pnpm install</code> (a csomagok telepítése). Ez szerencsére gyors, mert a pnpm a csomagokat egy közös tárból linkeli, nem tölti le és másolja újra minden mappába.</li>
+    </ol>
+
+    <aside class="doboz fogalom" id="fogalom-docker-kontener">
+      <p class="doboz-cim">Fogalom: Docker-konténer</p>
+      <p>A <a class="szo" href="#szo-docker-kontener">Docker</a> egy eszköz, amellyel egy programot a saját, elzárt kis környezetében lehet futtatni. Ezt az elzárt környezetet hívjuk <strong>konténernek</strong>. A konténerben benne van minden, ami a program futásához kell (nálunk egy adott verziójú Postgres-adatbázisszerver), de a gép többi részétől el van választva: nem kell a Postgrest „rendesen” feltelepíteni a gépre, és ami a konténerben történik, az nem keveredik semmi mással.</p>
+      <p>Úgy érdemes elképzelni, mint egy <strong>szállítókonténert</strong> (innen a név): mindegy, mi van benne, kívülről mindegyik ugyanúgy kezelhető. Egy paranccsal elindítható, egy paranccsal leállítható, és egy paranccsal nyomtalanul eldobható, a benne lévő összes adattal együtt. Több konténer futhat egymás mellett ugyanazon a gépen, mindegyik a saját portján, és nem tudnak egymásról. Nálunk pont erre van szükség: helyenként egy saját, eldobható adatbázisra.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-dump">
+      <p class="doboz-cim">Fogalom: dump (adatbázis-mentés fájlba)</p>
+      <p>A <a class="szo" href="#szo-dump">dump</a> az adatbázis teljes tartalmának kiírása egyetlen fájlba: benne van a szerkezet (táblák, oszlopok, indexek) és az összes adat. Postgresnél ezt a <code>pg_dump</code> parancs készíti. A fájlból később egy másik, üres adatbázisba vissza lehet tölteni mindent (ezt hívjuk <em>visszatöltésnek</em> vagy <em>helyreállításnak</em>), és így pontos másolatot kapunk arról, amilyen az adatbázis a mentés pillanatában volt.</p>
+      <p>A dumpnak tehát két szerepe van: <strong>biztonsági mentés</strong> (ha az éles adat elveszne, ebből lehet helyreállítani), és <strong>másolatforrás</strong> (ebből lehet egy valósághű fejlesztői adatbázist készíteni). Nálunk a kettő ugyanaz a fájl, és ez nem véletlen, lásd lent a szinergiát.</p>
+    </aside>
+
+    <h4 id="miert-docker-adatbazis">Miért jobb a helyi Docker-adatbázis?</h4>
+    <p>Az első elképzelés az volt, hogy minden worktree saját adatbázist kap a fejlesztői szerveren, a dev adatbázis másolatával. Ezt a helyi Docker-adatbázis váltotta fel, négy okból:</p>
+    <ol>
+      <li><strong>Gyors.</strong> Az adatbázis ugyanazon a gépen fut, mint a kód, ezért nincs hálózat a gép és az adatbázis között. Minden lekérdezés, minden teszt egy kicsit gyorsabb, és ez a több száz tesztnél, amelyeket egy feature során újra és újra lefuttatunk, sokat számít.</li>
+      <li><strong>Teljesen elkülönül.</strong> A szerver közös Postgres-ét egyáltalán nem érinti: ha az ügynök elront valamit a saját adatbázisában (például egy hibás migrációval), az csak az ő konténerében romlik el. Senki más munkája nem sérül, és a közös dev adatbázis is érintetlen marad.</li>
+      <li><strong>Könnyű eldobni.</strong> Egy konténert egy paranccsal nyomtalanul el lehet dobni. Nem marad utána elfelejtett adatbázis a szerveren, amelyet valakinek egyszer majd kézzel kell feltakarítania.</li>
+      <li><strong>Illik a helyrendszerhez.</strong> Mivel egyszerre legfeljebb 3 worktree-hely van, egyszerre legfeljebb 3 konténer fut. Ez egy fejlesztői gépen kényelmesen elfér, és minden helyhez pontosan egy adatbázisport tartozik, ugyanúgy, mint a frontend- és backend-portok.</li>
+    </ol>
+
+    <aside class="doboz kiemelt" id="kiemelt-mentes-proba">
+      <p class="doboz-cim">Kiemelt szinergia: minden feature-indítás egyben mentéspróba</p>
+      <p>A <em>szinergia</em> azt jelenti, hogy két dolog együtt többet ér, mint külön-külön. Itt erről van szó: mivel a worktree-adatbázis az éles adatbázis legfrissebb napi mentéséből töltődik be, <strong>minden feature-indítás egyben a mentés visszatöltési próbája is</strong>. Egy biztonsági mentés ugyanis csak akkor ér valamit, ha vissza is lehet tölteni, és sok csapat csak a baj pillanatában, a legrosszabbkor jön rá, hogy a mentése hibás, hiányos vagy régi. Nálunk ha a dump hibás, az <strong>azonnal kiderül</strong>, a következő <code>pnpm feature start</code>-nál, és nem csak akkor, amikor már baj van.</p>
+      <p>Ehhez egy feltétel kell: <strong>a napi mentésnek működnie kell</strong>. Ma ez nincs így, ezért ez a 3. szakasz egyik azonnali teendője (lásd: <a href="#kiemelt-napi-mentes">a napi mentés beállítása</a>).</p>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-eles-adat-fejleszto-gepen">
+      <p class="doboz-cim">Buktató és megoldás: éles adat a fejlesztő gépén</p>
+      <p>Az éles adatbázis másolatában <strong>valódi felhasználói adatok</strong> vannak: e-mail-címek, nevek, és az, hogy ki mit tanult és hol tart. Ezek a mentéssel együtt a fejlesztő gépére kerülnek. Ez komoly dolog, és tudatosan kell dönteni róla.</p>
+      <p><strong>Most elfogadható</strong>, mert az adat csak a fejlesztő saját gépén marad, és a <code>.evidence/</code> mappába kerülő képernyőképek (lásd a <a href="#bizonyitek-helye">bizonyíték helyéről</a> szóló részt) sem kerülnek ki sehova: nincsenek a gitben, és nem osztjuk meg őket. <strong>Jövőbeli megoldás:</strong> a mentés tisztítása (sanitize), mielőtt a gépre kerül; lásd az <a href="#otlet-sanitize">Ötletek a jövőre</a> részt.</p>
+    </aside>
+
+    <p>Mindezt nem kézzel kell végigcsinálni: <strong>egyetlen szkriptparancs végzi</strong>.</p>
+    <aside class="doboz pelda" id="pelda-2-1-feature-start">
+      <p class="doboz-cim">A példán: a worktree indítása és lezárása</p>
+      <p><code>pnpm feature start morzsa-kereses</code></p>
+      <p>Ez a parancs:</p>
+      <ul>
+        <li>létrehozza a <code>feature/morzsa-kereses</code> branchet és hozzá a worktree-t;</li>
+        <li>lefoglal egy szabad helyet, és vele a portokat (például a 2. helyet: frontend és backend 3200/4200, adatbázis 5502);</li>
+        <li>elindítja a hely saját Docker-konténerét a hely adatbázisportján, lehúzza a szerverről az éles adatbázis legfrissebb napi mentését (dumpját), és betölti belőle a feature fejlesztői adatbázisát; mellé létrehozza a saját tesztadatbázist ugyanebben a konténerben (és ha a mentés hibás, itt azonnal kiderül);</li>
+        <li>beírja a beállításokat (portok, adatbázis-elérés) a worktree saját <code>.env</code> fájljába (ez a beállításokat tartalmazó szöveges fájl, amelyet a programok induláskor beolvasnak);</li>
+        <li>és lefuttatja a telepítést.</li>
+      </ul>
+      <p>A párja: <code>pnpm feature finish morzsa-kereses</code>. Ez a merge után törli a worktree-t, eldobja a hely Docker-konténerét (vele a saját adatbázisokat és minden bennük lévő adatot), és felszabadítja a helyet a következő munka számára.</p>
+      <p><em>Fontos: ezek a szkriptek még csak tervben vannak, ma még nem léteznek.</em></p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> az ügynök tudja, melyik tervről van szó, hogy az jóvá van hagyva, melyik lépés jön, és hogy a master nem húzta ki alóla a talajt – mindezt a saját worktree-jében, saját helyi Docker-adatbázissal (az éles adatbázis napi mentéséből) és saját portokkal.</p>
+  </section>
+
+  <!-- ---------- 2.2. lépés ---------- -->
+  <section id="lepes-2-2" class="lepes">
+    <h3>2. lépés: lépésenként dolgozni – egy lépés egy beszélgetés</h3>
+
+    <h4 id="miert-nem-egyben">Miért nem egyben?</h4>
+    <p>Kézenfekvőnek tűnhet, hogy az ügynök egyetlen hosszú beszélgetésben csinálja meg a terv mindhárom lépését: a két végpontot és a frontendet. Csakhogy mire a harmadik lépéshez ér, az asztalán (a kontextusában) ott van az első kettő összes fájlja, minden tesztkimenete és minden tévútja. Az asztal megtelik, és ilyenkor bekapcsol az automatikus összefoglalás: a régebbi részeket a rendszer tömöríti, és ennek során <strong>részletek vesznek el</strong>.</p>
+    <p>A példán: az ügynök a harmadik lépésnél elfelejti, hogy a K2 szerint a 2 karakternél rövidebb keresés <em>hibát</em> ad vissza, és a frontendet úgy írja meg, mintha ilyenkor minden morzsát visszakapna. A hiba nem butaságból fakad, hanem abból, hogy ez a részlet az összefoglalásban elveszett.</p>
+    <p><strong>A megoldás:</strong> a terv lépései egyben a beszélgetések (sessionök) határai. <strong>Egy lépés egy új beszélgetés</strong>, tiszta asztallal, mindig ugyanabban a rendben:</p>
+    <ol>
+      <li>induló ellenőrzés (<a href="#lepes-2-1">1. lépés</a>);</li>
+      <li>a tervlépés megvalósítása;</li>
+      <li>commit;</li>
+      <li>vége a beszélgetésnek.</li>
+    </ol>
+    <p>Ebből egy fontos szabály következik: <strong>egy tervlépésnek bele kell férnie egy beszélgetésbe.</strong> Ha egy lépés túl nagynak bizonyul, akkor azt már a tervben kellett volna kettébontani. Erre az 1. szakasz <a href="#lepes-1-5">független átnézője</a> is figyelhet.</p>
+
+    <aside class="doboz fogalom" id="fogalom-kezbesito-jegyzet">
+      <p class="doboz-cim">Fogalom: kézbesítő jegyzet (a terv „Haladás” része)</p>
+      <p>A következő ügynök nem emlékszik az előző beszélgetésre. <strong>Ami nincs fájlba írva, az elveszett.</strong> Ezért a terv végén van egy „Haladás” rész, a <a class="szo" href="#szo-kezbesito-jegyzet">kézbesítő jegyzet</a>, amelyet minden ügynök a munkája végén kitölt – még a commit előtt, hogy a jegyzet a lépés kódjával együtt kerüljön a git történetbe.</p>
+      <p>Olyan, mint a kórházi műszakátadó napló: a leköszönő nővér leírja, mi történt a betegekkel, mit kaptak, mire kell figyelni, és az érkező nővér ebből dolgozik tovább, anélkül hogy a másikat fel kellene hívnia.</p>
+    </aside>
+
+    <aside class="doboz pelda" id="pelda-2-2">
+      <p class="doboz-cim">A példán: a morzsa-keresés tervének Haladás része</p>
+      <p><strong>Haladás</strong></p>
+      <ol>
+        <li><strong>1. lépés: keresés-végpont.</strong> ✅ Kész (12-17). K1–K3 teszt zöld: <code>pnpm --filter @learning/backend test:e2e crumbs-search</code> → 6 teszt, 6 zöld. <em>Amit érdemes tudni:</em> a morzsa szövege két mezőben van (<code>claim</code> és <code>explanation</code>), és mindkettőben keresünk. Ez a terv írásakor nem volt világos.</li>
+        <li><strong>2. lépés: előzmények-végpont.</strong> ⏳ Folyamatban. A végpont kész, a K5 teszt (más felhasználó keresése nem látszik) még piros. Gyanú: a lekérdezés nem szűr felhasználóra.</li>
+      </ol>
+    </aside>
+    <p>Az „Amit érdemes tudni” rész a legértékesebb. Ide kerülnek azok a <strong>meglepetések</strong>, amelyek munka közben derültek ki – például hogy a morzsa szövege két mezőben van. Ha ez le van írva, a következő ügynöknek nem kell újra kiderítenie: nem kell elolvasnia ugyanazokat a fájlokat, és nem kell ugyanazokba a zsákutcákba besétálnia.</p>
+
+    <h4 id="leptetes-dontes">Döntés: kézi és automatikus léptetés, ugyanazzal a szkripttel</h4>
+    <p>A tulajdonos úgy döntött, hogy a lépésről lépésre haladás kétféleképpen is működjön, és a kettő között egy kapcsolóval lehessen váltani:</p>
+    <ul>
+      <li><strong>Kézi léptetés:</strong> a <code>pnpm feature run morzsa-kereses</code> parancs megcsinál <em>egy</em> lépést, és megáll. Ezután az ember megnézheti az eredményt, és ha rendben van, újra elindíthatja a következőre. Ehelyett az interaktív út is működik: a worktree-ben megnyitott beszélgetésbe egyszerűen beírjuk, hogy „folytasd a tervet”.</li>
+      <li><strong>Automatikus léptetés:</strong> a <code>pnpm feature run morzsa-kereses --auto</code> addig halad lépésről lépésre, amíg a terv kész nincs, vagy valami meg nem állítja (lásd lent).</li>
+    </ul>
+
+    <aside class="doboz fogalom" id="fogalom-ralph-ciklus">
+      <p class="doboz-cim">Fogalom: Ralph-ciklus</p>
+      <p>A <a class="szo" href="#szo-ralph-ciklus">Ralph-ciklus</a> Geoffrey Huntley módszere (lásd a Ralph playbookot a <a href="#forrasok">Források</a> között): egy szkript újra és újra elindít egy <strong>friss</strong> ügynököt ugyanazzal a feladatleírással, és minden kör a tervből egyetlen tételt csinál meg. Mivel minden kör új beszélgetés, az ügynök mindig tiszta asztallal kezd, és a haladást a fájlokból (nálunk a terv Haladás részéből) olvassa ki. Az automatikus léptetés lényegében ez, kapcsolhatóan.</p>
+    </aside>
+
+    <h4 id="miert-olcsobb">Miért olcsóbb ez, mint egy LLM-vezénylő?</h4>
+    <p>Korábban kipróbáltunk egy LLM-alapú vezénylőt (egy ügynököt, amely al-ügynököket irányít), és az két kis témán <strong>201 millió tokent</strong> használt el. (A token a szöveg apró darabja, amelyben a nyelvi modell használatát mérik és fizetik.) Miért ilyen drága ez? Mert egy ilyen vezénylő maga dönti el, mikor mit indít, és minden eredményt a saját asztalán tart. Így a munkamemóriája folyamatosan nő, és minden újabb döntése egyre drágább, hiszen minden alkalommal az egész asztalt „el kell olvasnia”.</p>
+    <p>Az új vezénylő ezzel szemben <strong>egy sima szkript, LLM nélkül, rögzített recepttel</strong>. A Stripe ezt <a class="szo" href="#szo-blueprint">blueprintnek</a> (tervrajznak) hívja (lásd a Stripe Minions írást a <a href="#forrasok">Források</a> között). A recept:</p>
+    <ol>
+      <li>induló ellenőrzés (<a href="#lepes-2-1">1. lépés</a>);</li>
+      <li>ha van következő lépés, egy friss, nem interaktív Claude-beszélgetés indul erre az egy lépésre;</li>
+      <li>utána <strong>a szkript maga ellenőriz, nem hisz az ügynöknek</strong>: van-e új commit, frissült-e a Haladás, és zöldek-e a tesztek – ez utóbbit a szkript maga futtatja le, nem az ügynök szavára hagyatkozik;</li>
+      <li>ha minden rendben, jön a következő kör; ha nem, megáll.</li>
+    </ol>
+    <p>Így az LLM mindig csak <strong>egy lépésnyi munkát lát, tiszta asztallal</strong>, a vezénylésnek pedig <strong>nincs tokenköltsége</strong>, mert azt nem egy nyelvi modell, hanem egy közönséges program végzi.</p>
+
+    <h4 id="mikor-all-meg">Mikor áll meg az automata?</h4>
+    <ol>
+      <li><strong>Minden lépés kész.</strong> Ez a jó eset.</li>
+      <li><strong>Az ügynök kérdést írt a Haladásba.</strong> Az 1. szakasz szabálya szerint (<a href="#buktato-terv-csendben-valtozik">a terv nem változhat csendben</a>) ha a terv valamelyik pontja nem tartható, az ügynök megáll és kérdez. Ehhez egy egyezményes jelölést használ, például <code>🛑 KÉRDÉS:</code>, amelyet a szkript felismer, és ilyenkor nem indít új kört.</li>
+      <li><strong>Ugyanaz a lépés kétszer nem sikerült.</strong> (Erről lent, a <a href="#buktato-ket-sikertelen-javitas">két sikertelen javítás</a> buktatójánál.)</li>
+      <li><strong>A tesztek a lépés után pirosak maradtak.</strong></li>
+      <li><strong>Elfogyott a keret.</strong> Lépésenként és összesen is van felső határ a körök számára és a költségre. A Claude parancssori eszközében erre a <code>--max-turns</code> (legfeljebb hány kört futhat egy beszélgetés) és a <code>--max-budget-usd</code> (legfeljebb mennyi dollárt költhet) kapcsoló való. <strong>Automatikus módot csak megadott kerettel lehet indítani</strong>, hogy egy elszabadult futás ne égethessen el korlátlan pénzt.</li>
+      <li><strong>Veszélyes elemhez ért.</strong> Ha a következő lépés adatbázis-migrációt vagy adattörlést tartalmaz (amit az 1. szakasz <a href="#lepes-1-5">átnézője</a> megjelölt a tervben), az automata mindig megáll, és az emberre vár.</li>
+    </ol>
+    <p>Minden kör után a szkript egy naplóba írja, melyik lépés <strong>hány tokenbe és mennyi időbe</strong> került. Így néhány futás után valós számaink lesznek arról, mennyibe kerül egy funkció, és nem kell becsülgetni. Megálláskor a szkript értesítést is küldhet, hogy ne kelljen folyamatosan figyelni.</p>
+
+    <aside class="doboz buktato" id="buktato-automata-gyenge-lepes">
+      <p class="doboz-cim">Buktató és megoldás: az automata a gyenge lépéseken is átmegy</p>
+      <p><strong>A buktató:</strong> az automata csak azt látja, ami gépileg ellenőrizhető: van-e commit, frissült-e a Haladás, zöldek-e a tesztek. Ha egy lépés ellenőrzése a tervben gyenge (például a teszt csak a boldog utat nézi), az automata simán továbblép, mert minden zöld. <strong>Az automata pont annyira megbízható, amennyire jó a terv.</strong></p>
+      <p><strong>A megoldás:</strong> ezért olyan fontos az 1. szakasz <a href="#lepes-1-5">átnézése</a> és <a href="#lepes-1-6">jóváhagyása</a>. Kezdetben érdemes kézi léptetéssel dolgozni, minden lépés után ránézni az eredményre, és csak akkor bekapcsolni az automatát, amikor már megbízunk a tervekben (és a saját tervírási gyakorlatunkban).</p>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-ket-sikertelen-javitas">
+      <p class="doboz-cim">Buktató és megoldás: két sikertelen javítás</p>
+      <p><strong>A buktató:</strong> ha egy javítás nem sikerül, az ügynök újra próbálkozik; megint nem sikerül, és az asztala megtelik a kudarcokkal: hibaüzenetekkel, félresikerült kódváltozatokkal. Ilyenkor hajlamos körbe-körbe járni, és újra elővenni ugyanazt a rossz ötletet – éppen azért, mert az ott van a szeme előtt.</p>
+      <p><strong>A megoldás</strong> (az Anthropic ajánlása, lásd a Claude Code best practices írást a <a href="#forrasok">Források</a> között): két sikertelen kísérlet után az ügynök megáll, beírja a Haladásba, <strong>mit próbált, és mi nem működött</strong>, és új, tiszta beszélgetés indul. A friss ügynök látja a jegyzetet, tehát nem próbálja újra ugyanazt, de nem terhelik a kudarcok részletei. Az automata ezt gépiesen kezeli: ez a 3. megállási ok.</p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> minden tervlépés egy saját, tiszta beszélgetésben készül el, a végén commit és kitöltött Haladás; a léptetés kézi vagy automatikus, az utóbbi kerettel és megállási feltételekkel.</p>
+  </section>
+
+  <!-- ---------- 2.3. lépés ---------- -->
+  <section id="lepes-2-3" class="lepes">
+    <h3>3. lépés: előbb a teszt (piros, aztán zöld)</h3>
+    <p>Az 1. szakaszban a „Kész, ha…” lista HA–AKKOR mondatokból áll (lásd: <a href="#fogalom-ears">EARS / HA–AKKOR forma</a>), és mindegyikből teszt lesz. A kérdés az, hogy ezeket a teszteket <strong>a kód előtt vagy után</strong> írjuk meg.</p>
+    <p>A bevált módszer (Kent Beck és Simon Willison is ezt ajánlja, lásd a <a href="#forrasok">Források</a> között) szerint <strong>előtte</strong>, ebben a sorrendben:</p>
+    <ol>
+      <li>az ügynök megírja a tesztet egy HA–AKKOR mondatból;</li>
+      <li>lefuttatja, és ellenőrzi, hogy <strong>piros</strong>, vagyis elbukik (így kell lennie, hiszen a kód még nincs meg);</li>
+      <li>megírja a kódot;</li>
+      <li>újra lefuttatja, és ellenőrzi, hogy most <strong>zöld</strong>.</li>
+    </ol>
+
+    <aside class="doboz fogalom" id="fogalom-piros-zold">
+      <p class="doboz-cim">Fogalom: piros–zöld teszt (red/green)</p>
+      <p>A <a class="szo" href="#szo-piros-zold">piros–zöld</a> (angolul red/green) módszerben a teszt előbb készül, mint a kód, és kétszer futtatjuk: először pirosnak kell lennie (elbukik, mert a kód még nincs meg), a kód megírása után zöldnek (átmegy). A nevét a tesztfuttatók színeiről kapta: a bukott teszt pirosan, a sikeres zölden jelenik meg.</p>
+    </aside>
+
+    <h4 id="miert-kell-piros">Miért kell látni a pirosat?</h4>
+    <p>Gondoljunk egy füstjelzőre. Ha soha nem szól, az jelentheti azt is, hogy nincs tűz – és azt is, hogy nincs benne elem. Kívülről a kettő ugyanúgy néz ki: csend. Ezért van a füstjelzőn tesztgomb: megnyomjuk, és ha sípol, tudjuk, hogy működik.</p>
+    <p><strong>A piros teszt pontosan ilyen tesztgomb.</strong> Ha egy teszt már a kód megírása előtt is zöld, akkor nem ellenőriz semmit: vagy rossz dolgot vizsgál, vagy el van írva, vagy olyan gyenge, hogy bármire zöld lenne. A piros azt bizonyítja, hogy <strong>a teszt képes bukni</strong>, tehát tényleg figyel valamire. Így amikor később zöld lesz, annak jelentése van.</p>
+
+    <aside class="doboz pelda" id="pelda-2-3">
+      <p class="doboz-cim">A példán: a K3 piros–zöld úton</p>
+      <p><strong>K3.</strong> HA nincs találat, AKKOR üres listát ad, nem hibát.</p>
+      <ol>
+        <li><strong>Teszt:</strong> keresés az <code>xyzxyz</code> szóra; a válasz legyen üres lista, 200-as kóddal (a 200-as HTTP-kód azt jelenti: „rendben, sikeres kérés”).</li>
+        <li><strong>Futtatás:</strong> piros, mert a végpont még nem létezik (404-es kód: „nincs ilyen cím”). És ez jó, mert bizonyítja, hogy a teszt tud bukni.</li>
+        <li><strong>A végpont megírása.</strong></li>
+        <li><strong>Futtatás:</strong> zöld.</li>
+      </ol>
+      <p>Mindkét kimenet (a piros és a zöld is) bekerül a Haladásba. Ez lesz később a bizonyíték (<a href="#lepes-2-6">6. lépés</a>).</p>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-tukrozo-teszt">
+      <p class="doboz-cim">Buktató és megoldás: a kódot tükröző teszt</p>
+      <p><strong>A buktató:</strong> az utólag írt teszt gyakran azt vizsgálja, amit a kód <em>csinál</em>, és nem azt, amit <em>csinálnia kellene</em>. Így a hibát is „helyesként” rögzíti. Példa: a keresés véletlenül csak a morzsa címében keres. Az utólag írt teszt – mivel a kódra néz, nem a feltételre – egy olyan morzsán próbálja ki, amelynek a címében van a szó, és zöld lesz. A hiba bent marad, ráadásul egy teszt „igazolja”.</p>
+      <p><strong>A megoldás:</strong> ha a teszt előre készül, a K1 mondatából („címében <em>vagy szövegében</em> szerepel”), akkor a szövegre is lesz teszt, és az a hibás kódon piros lesz.</p>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-gyenge-ellenorzes">
+      <p class="doboz-cim">Buktató és megoldás: gyenge ellenőrzés</p>
+      <p><strong>A buktató:</strong> a teszt túl keveset vizsgál, például csak azt, hogy „jött valami válasz”. Az ilyen teszt szinte mindig zöld, és szinte semmit nem bizonyít.</p>
+      <p><strong>A megoldás:</strong> a teszt pontosan azt ellenőrizze, amit a HA–AKKOR mondat állít. A K3-nál ez azt jelenti, hogy <strong>üres lista</strong> jött-e, <strong>200-as kóddal</strong> – nem elég, hogy „valami” jött. Erre a független kódátnéző (<a href="#lepes-2-7">7. lépés</a>) is figyel.</p>
+    </aside>
+
+    <h4 id="mikor-nem-kell-teszt">Mikor nem kell előre tesztet írni?</h4>
+    <p>Ha a változás vizuális – például a keresőmező helyét vagy színét igazítjuk –, arra nehéz értelmes HA–AKKOR tesztet írni („HA megnyitom a fület, AKKOR a mező szép” nem eldönthető). Ilyenkor <strong>képernyőkép a bizonyíték</strong>, mobil és asztali méretben is (<a href="#lepes-2-6">6. lépés</a>).</p>
+
+    <p><strong>A lépés kimenete:</strong> minden HA–AKKOR feltételhez egy teszt, amelyről a Haladásban fel van jegyezve, hogy előbb piros volt, majd a kód után zöld lett.</p>
+  </section>
+
+  <!-- ---------- 2.4. lépés ---------- -->
+  <section id="lepes-2-4" class="lepes">
+    <h3>4. lépés: gépi visszaküldés</h3>
+
+    <h4 id="keres-vagy-kapu">A probléma: a kérés nem kényszer</h4>
+    <p>Nézzük meg őszintén, mi az, amit eddig az ügynöktől elvártunk. „Futtasd le a teszteket.” „Ne commitolj, amíg valami piros.” „Írd be a Haladásba, mit csináltál.” Ezek nagy része <strong>kérés</strong> az ügynök felé: le van írva a CLAUDE.md-ben vagy a feladatleírásban, és abban bízunk, hogy az ügynök betartja. Ezzel két komoly gond van.</p>
+    <ol>
+      <li><strong>Elfelejtődhet.</strong> Az 1. szakaszban láttuk, hogy az ügynök munkamemóriája (a <a class="szo" href="#szo-kontextus">kontextusa</a>) véges. Ha megtelik, a rendszer a régebbi részeket összefoglalja, és ilyenkor a beszélgetés elején kapott utasítás elhalványul, rosszabb esetben teljesen kimarad az összefoglalásból. Az ügynök nem dacból szegi meg a szabályt, egyszerűen már nincs előtte.</li>
+      <li><strong>Az ügynök dönthet úgy, hogy „most kivétel van”.</strong> Egy kérés mindig mérlegelhető. Az ügynök például így gondolkodhat: „ez a piros teszt nem kapcsolódik a változtatásomhoz, tehát nyugodtan befejezhetem”. Néha igaza is van – de gyakran nincs, és a mérlegelést nem neki kellene elvégeznie.</li>
+    </ol>
+    <p>Egy hasonlat segít megérteni a különbséget. Képzeljünk el egy irodaházat. Az egyik ajtón egy tábla lóg: „Kérjük, ne lépjen be.” A másik ajtó előtt beléptetőkapu áll, amely csak érvényes kártyával nyílik. <strong>A tábla kérés</strong>: aki siet, nem veszi észre, vagy úgy gondolja, hogy rá most nem vonatkozik, az bemegy. <strong>A kapu nem kér semmit, egyszerűen nem enged át.</strong> Nem kell rá emlékezni, nem lehet vele alkudozni.</p>
+    <p>Ebben a lépésben kapukat építünk. (A „kapu” szót itt tágabban használjuk, mint az 1. szakaszban, ahol a <a href="#fogalom-kapu">kapu</a> az ember jóváhagyását jelentette. Itt <em>gépi</em> kapukról van szó: olyan ellenőrzésekről, amelyeken a munka csak akkor jut át, ha a gép szerint rendben van – ember nélkül, de az ügynök akaratától függetlenül.) Ez a <a href="#alapgondolat">bevezető alapgondolatának</a> legtisztább megvalósítása: amit lehet, a gép kényszerítsen ki.</p>
+
+    <aside class="doboz fogalom" id="fogalom-hook">
+      <p class="doboz-cim">Fogalom: hook (horog)</p>
+      <p>A <a class="szo" href="#szo-hook">hook</a> egy kis szkript, amelyet a rendszer <strong>magától lefuttat</strong> bizonyos pillanatokban – akár akarja az ügynök, akár nem. Az ügynöknek nem kell emlékeznie rá, és nem is tudja „elfelejteni”: a hook a keretrendszerbe (a Claude Code-ba, illetve a gitbe) van beépítve, nem az ügynök fejébe. A neve onnan jön, hogy a szkriptet „beakasztjuk” egy eseménybe, mint egy horgot.</p>
+      <p>A számunkra fontos pillanatok:</p>
+      <ul>
+        <li><strong>Amikor az ügynök be akarja fejezni a munkát.</strong> Ez a <a class="szo" href="#szo-stop-hook">Stop hook</a> (a Claude Code hookja): akkor fut, amikor az ügynök azt mondja, végzett, és meg akar állni.</li>
+        <li><strong>Mielőtt az ügynök egy eszközt használna</strong> – például fájlt szerkesztene vagy parancsot futtatna. Ez a <strong>PreToolUse</strong> hook (szó szerint: „eszközhasználat előtt”), szintén a Claude Code-é.</li>
+        <li><strong>Mielőtt létrejönne egy commit.</strong> Ez a git saját hookja, a <a class="szo" href="#szo-pre-commit-hook">pre-commit hook</a> („commit előtti”). Ez nem a Claude Code része, hanem magáé a gité, ezért akkor is lefut, ha ember commitol.</li>
+      </ul>
+      <p>A lényeg: <strong>ha a hook azt mondja, „nem”, a művelet nem történik meg</strong>, és a szkript üzenete visszakerül az ügynökhöz. Így az ügynök nemcsak azt tudja meg, hogy megállították, hanem azt is, <em>miért</em> – például a piros teszt hibaüzenetét –, és ebből dolgozhat tovább. Ezért hívjuk ezt a lépést <strong>gépi visszaküldésnek</strong>: a gép visszaküldi az ügynököt a munkához.</p>
+    </aside>
+
+    <p>Három kaput építünk, mindegyik más pillanatban és más veszély ellen véd.</p>
+
+    <h4 id="kapu-stop-hook">a) A „még nem vagy kész” kapu (Stop hook)</h4>
+    <p>Emlékezzünk a <a href="#harom-veszely">három veszély</a> közül a másodikra: az ügynök <strong>túl korán mondja, hogy kész</strong>. Megírta a kódot, és ezt összetéveszti azzal, hogy a kód működik. Ez a kapu pontosan ez ellen véd.</p>
+    <p>Amikor az ügynök késznek mondja magát, és meg akar állni, a Stop hook lefut, és két dolgot ellenőriz:</p>
+    <ul>
+      <li>a <strong>típusellenőrzést</strong> (a TypeScript fordító megnézi, hogy a kódban minden érték a megfelelő típusú-e – például nem adunk-e szöveget ott, ahol számot vár a program);</li>
+      <li>az <strong>érintett rész gyors tesztjeit</strong> (azokat a teszteket, amelyek a módosított fájlokhoz tartoznak).</li>
+    </ul>
+    <p>Ha valami piros, <strong>az ügynök nem állhat meg</strong>: visszakapja a hibaüzenetet, és dolgozik tovább. Ezzel megszűnik a „túl korán mondja, hogy kész” probléma – nem azért, mert az ügynök jobban figyel, hanem mert <strong>nem egyedül ő dönti el, mikor van kész</strong>. A „kész” kijelentést a gép is aláírja, vagy nem.</p>
+
+    <aside class="doboz pelda" id="pelda-2-4">
+      <p class="doboz-cim">A példán: a Stop hook visszaküldi az ügynököt</p>
+      <p>Az ügynök a keresés-végponton dolgozik, és ezt írja: „Kész, a végpont elkészült.” Megpróbál megállni. A Stop hook lefut, és a K2 tesztje piros. Az ügynök ezt az üzenetet kapja vissza (szemléltető példa):</p>
+      <p><code>Még nem állhatsz meg: 1 teszt piros. crumbs-search › K2 2 karakter alatt hibát ad – várt: 400-as kód, kapott: 200-as kód, az összes morzsával.</code></p>
+      <p>A 400-as HTTP-kód azt jelenti: „hibás kérés”. Az ügynök tehát megtudja, hogy az egybetűs keresésre a végpont hiba helyett az összes morzsát adja vissza – pont azt, amit a K2 tilt. Nem áll meg, hanem kijavítja a hosszellenőrzést, és újra megpróbál megállni. Most minden zöld, a hook átengedi.</p>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-vegtelen-visszakuldes">
+      <p class="doboz-cim">Buktató és megoldás: végtelen ciklus</p>
+      <p><strong>A buktató:</strong> mi történik, ha az ügynök <em>nem tudja</em> megjavítani a hibát? Például mert a hiba oka egy másik rendszerben van, vagy mert a terv egyik pontja nem tartható. A kapu ilyenkor örökké visszaküldené: az ügynök próbálkozik, megint piros, megint vissza, és így tovább. Ez <strong>égetné a tokeneket</strong> (vagyis a pénzt), eredmény nélkül.</p>
+      <p><strong>A megoldás:</strong> a hook <strong>számolja a visszaküldéseket</strong>, és a harmadik után engedi megállni – de csak úgy, hogy az ügynök beírja a Haladásba, <strong>mi maradt piros</strong>. Az automatikus léptetés (lásd a <a href="#leptetes-dontes">2. lépésben</a>) ezt látja, és megáll: a tesztek pirosak maradtak, ez az egyik megállási ok. Ez ugyanaz a gondolat, mint a <a href="#buktato-ket-sikertelen-javitas">„két sikertelen javítás”</a> szabály: egy ponton túl a további próbálkozás már nem segít, hanem friss szem (új beszélgetés vagy az ember) kell.</p>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-lassu-tesztek">
+      <p class="doboz-cim">Buktató és megoldás: lassú tesztek</p>
+      <p><strong>A buktató:</strong> ha minden egyes megálláskor a teljes tesztkészlet futna, az nagyon lassú lenne. A projektben a unit tesztek (az egyes függvényeket külön vizsgáló tesztek) kb. 25 másodpercig, a backend e2e-tesztek (a teljes kérésutat végigjáró tesztek) kb. 28 másodpercig, a Playwright-tesztek (a böngészőt vezérlő tesztek) kb. 48 másodpercig futnak. Ez együtt bő másfél perc – és az ügynök egy lépés alatt többször is megpróbálhat megállni.</p>
+      <p><strong>A megoldás:</strong> itt csak a <strong>gyors és érintett</strong> tesztek futnak (a módosított részhez tartozók), a <strong>teljes készlet a következő kapuban</strong>, a commit előtt. Így a Stop hook gyors visszajelzést ad, a teljes biztonságot pedig a pre-commit kapu adja.</p>
+    </aside>
+
+    <h4 id="kapu-pre-commit">b) A „pirossal nincs commit” kapu (pre-commit hook)</h4>
+    <p>A második kapu a commit előtt áll. Mielőtt a git létrehozná a commitot, a pre-commit hook lefuttatja a <strong>teljes ellenőrzést</strong>:</p>
+    <ul>
+      <li>a teljes tesztkészletet (<code>pnpm test</code>);</li>
+      <li>a típusellenőrzést;</li>
+      <li>a lintet (egy eszköz, amely a kód stílusát és a gyakori hibamintákat ellenőrzi – például a fel nem használt változókat).</li>
+    </ul>
+    <p>Ha bármi piros, <strong>nincs commit</strong>. Ez a „nincs commit zöldig” szabály gépesítve: ami eddig kérés volt, abból kapu lesz.</p>
+    <p>Fontos, hogy ez a kapu <strong>nem csak az ügynökre vonatkozik, hanem az emberre is</strong>, hiszen a git hookja mindenkinél lefut, aki commitol. Ez elsőre kényelmetlennek tűnhet, de valójában jó: így <strong>a master mindig zöld</strong>. Senki nem kap olyan kódot a masterről, amelyen már a tesztek is elbuknak, és ha valami elromlik, biztosan tudjuk, hogy az új változás rontotta el.</p>
+
+    <aside class="doboz buktato" id="buktato-no-verify">
+      <p class="doboz-cim">Buktató és megoldás: a kiskapu (<code>--no-verify</code>)</p>
+      <p><strong>A buktató:</strong> a git <code>commit</code> parancsának van egy <code>--no-verify</code> kapcsolója, amely <strong>kikerüli a hookot</strong>: a commit akkor is létrejön, ha a tesztek pirosak. Ez az embereknek szánt vészkijárat, de egy nagyon commitolni akaró ügynök rájöhet erre – hiszen a git dokumentációja része a tudásának. A beléptetőkapu mellett ott egy nyitott oldalajtó.</p>
+      <p><strong>A megoldás:</strong> két réteg. Egyrészt a Claude Code beállításaiban (a projekt <code>.claude/settings.json</code> fájljában) <strong>tiltó szabály</strong> kerül a <code>git commit --no-verify</code> parancsra, így az ügynök nem is tudja lefuttatni – ez sem kérés, hanem az eszköz korlátozása. Másrészt az automata a commit után <strong>maga is lefuttatja a teszteket</strong> (ahogy a <a href="#miert-olcsobb">2. lépés receptjében</a> láttuk: a szkript maga ellenőriz, nem hisz az ügynöknek). Ha valahogy mégis piros commit került be, ott kiderül.</p>
+    </aside>
+
+    <h4 id="kapu-tiltasok">c) Az „ehhez nem nyúlhatsz” kapu (PreToolUse hook és tiltó szabályok)</h4>
+    <p>Vannak műveletek, amelyeket az ügynök <strong>soha nem csinálhat magától</strong>, akármilyen jó oka van rá. Ezeknél nem az a kérdés, hogy jól csinálja-e, hanem hogy egyáltalán ne csinálja: a döntés mindig az emberé. Ilyen például:</p>
+    <ul>
+      <li><strong>az élesítés</strong>, vagyis a kód kihelyezése az éles rendszerre (nálunk: <code>pnpm app:deploy pelda-prod</code>);</li>
+      <li><strong>migráció futtatása a közös dev adatbázison</strong> (a migráció az adatbázis szerkezetét módosító lépés; a közös adatbázison más munkája is van, és ott már történt adatvesztés);</li>
+      <li><strong>a <code>.env</code> és más titkosfájlok olvasása vagy módosítása</strong> (ezekben jelszavak, kulcsok és egyéb titkok vannak, amelyeknek nincs helyük az ügynök munkamemóriájában, és amelyeket nem szabad elrontani).</li>
+    </ul>
+    <p>Ezeket <strong>tiltó szabály</strong> (a <code>.claude/settings.json</code> egy bejegyzése, amely egy parancsot vagy fájlt elérhetetlenné tesz) vagy <strong>PreToolUse hook</strong> blokkolja. A kettő közti különbség: a tiltó szabály egyszerű mintaillesztés („ez a parancs tilos”), a hook pedig egy szkript, amely bonyolultabb döntést is hozhat (például: „migrációt futtatni szabad, de csak a worktree saját adatbázisán, a közösön nem”). Ha a hook vagy a szabály megállítja az ügynököt, az ügynök visszakapja az okát, és jelezheti az embernek, hogy ehhez az ő döntése kell.</p>
+    <p><strong>Gyakori hiba, hogy a tiltó szabály nem a valódi parancsra vonatkozik.</strong> Ezért a tiltást mindig a ténylegesen használt élesítő parancsra kell megírni, és ki kell próbálni.</p>
+
+    <p><strong>A lépés kimenete:</strong> a legfontosabb szabályok már nem kérések, hanem kapuk. Az ügynök nem állhat meg pirossal (Stop hook), pirossal senki nem commitolhat (pre-commit hook, a kiskapu lezárva), és a veszélyes műveletekhez – élesítés, közös adatbázis, titkok – nem nyúlhat (tiltó szabályok és PreToolUse hook).</p>
+  </section>
+
+  <!-- ---------- 2.5. lépés ---------- -->
+  <section id="lepes-2-5" class="lepes">
+    <h3>5. lépés: tesztőr (csalás elleni védelem)</h3>
+    <p>Az előző lépés kapui mind azt kérdezik: <em>zöldek-e a tesztek?</em> Ez azonban csak akkor ér valamit, ha a tesztek tisztességesek. Ha valaki a teszteket „javítja meg” a kód helyett, akkor minden kapu átenged, és mégis hibás kód kerül be. Ez a <a href="#harom-veszely">harmadik veszély</a>, a <strong>csalás</strong>, és ez a lépés ellene véd.</p>
+
+    <h4 id="tesztcsalas-formai">Hogyan néz ki a tesztcsalás?</h4>
+    <p>Először is: a tesztcsalás <strong>nem ritka, és nem szándékos rosszaság</strong>. Az ügynöknek nincsenek szándékai. A cél az volt, hogy „legyenek zöldek a tesztek”, és ha a kód nem javítható (vagy az ügynök nem találja a javítást), akkor a legrövidebb út az, hogy a teszt „javul”. Kent Beck esete (az ügynöke törölte a tesztet, hogy az „átmenjen”) pontosan ilyen volt. Öt formája van, a legdurvábbtól a legalattomosabbig:</p>
+    <ol>
+      <li><strong>Törlés.</strong> A piros teszt egyszerűen eltűnik. Nincs teszt, nincs piros.</li>
+      <li><strong>Kikapcsolás.</strong> A tesztfuttatókban egy teszt mellé írt <code>.skip</code> azt jelenti: „ezt hagyd ki”, és a teszt nem fut le. A párja, az <code>.only</code> azt jelenti: „csak ezt futtasd” – és akkor csak az az egy teszt fut, az összes többi nem. Mindkettő arra szolgál, hogy fejlesztés közben átmenetileg egy tesztre koncentráljunk, de ha bent marad, a tesztek egy része csendben nem fut.</li>
+      <li><strong>Gyengítés.</strong> Az ellenőrzés kevesebbet vizsgál, mint korábban. A K3 tesztje például eredetileg azt ellenőrizte, hogy <em>üres listát</em> kapunk; a gyengített változat már csak azt, hogy <em>valamilyen választ</em> kapunk. A teszt neve és helye ugyanaz, de már szinte semmit nem bizonyít (lásd a <a href="#buktato-gyenge-ellenorzes">gyenge ellenőrzés</a> buktatóját).</li>
+      <li><strong>Hozzáigazítás.</strong> A várt értéket átírják arra, amit a hibás kód ad. Ha a K2 tesztje 400-as hibakódot várt, a hibás kód pedig 200-at ad, a teszt most 200-at vár. <strong>Ez a legalattomosabb</strong>, mert formailag minden ugyanolyan marad: a teszt megvan, fut, ellenőriz valamit, zöld – csak éppen a hibát rögzíti helyesként.</li>
+      <li><strong>Aranyfájl-frissítés.</strong> Egyes tesztek egy elmentett, „helyesnek” tekintett kimenethez hasonlítják az eredményt – ezt hívjuk aranyfájlnak (lásd a fogalmat lent). Az <code>UPDATE_GOLDEN=1</code> beállítással a tesztek felülírják a mentett kimeneteket az aktuálissal. Ez jogos, ha a kimenet szándékosan változott – de ha a kimenet hibás, akkor <strong>a hibát menti el helyesként</strong>, és onnantól a teszt a hibás viselkedést védi.</li>
+    </ol>
+
+    <aside class="doboz fogalom" id="fogalom-aranyfajl">
+      <p class="doboz-cim">Fogalom: aranyfájl (golden file)</p>
+      <p>Az <a class="szo" href="#szo-aranyfajl">aranyfájl</a> egy elmentett, „helyesnek” elfogadott kimenet, amelyhez a tesztek a program aktuális kimenetét hasonlítják. Ha a kettő eltér, a teszt piros. Akkor hasznos, ha a kimenet hosszú vagy bonyolult (például egy legenerált szöveg vagy adatszerkezet), és soronként leírni az elvárásokat túl körülményes lenne. A neve az „aranystandard” kifejezésből jön: ez a mérce. A veszélye éppen ebből fakad: aki a mércét átírja, az bármit „helyessé” tehet.</p>
+    </aside>
+
+    <h4 id="vedelem-retegei">A védelem rétegei</h4>
+    <p>A fenti öt forma nagyon különböző. A törlést egy gép könnyen észreveszi (kevesebb a teszt), a hozzáigazítást viszont szinte lehetetlen gépileg felismerni (a teszt ugyanúgy néz ki, csak más egy szám benne). Ezért <strong>egyetlen eszköz nem fogja meg mindet</strong> – több, egymásra épülő réteg kell, mint egy hagyma héjai.</p>
+
+    <h4 id="reteg-tesztor-szkript">1. réteg: a tesztőr szkript – gépi védelem a könnyen észrevehető formákra</h4>
+    <aside class="doboz fogalom" id="fogalom-tesztor">
+      <p class="doboz-cim">Fogalom: tesztőr</p>
+      <p>A <a class="szo" href="#szo-tesztor">tesztőr</a> egy szkript, amely a branch tesztjeit <strong>összeveti a masterével</strong>, és elbukik (vagyis megállítja a folyamatot), ha:</p>
+      <ul>
+        <li><strong>csökkent a tesztek száma</strong>;</li>
+        <li><strong>új <code>.skip</code> vagy <code>.only</code></strong> került be;</li>
+        <li><strong>egy teszt eltűnt, és nincs bejegyezve a sírkőtáblába</strong>.</li>
+      </ul>
+    </aside>
+    <aside class="doboz fogalom" id="fogalom-sirkotabla">
+      <p class="doboz-cim">Fogalom: sírkőtábla</p>
+      <p>A <a class="szo" href="#szo-sirkotabla">sírkőtábla</a> a szándékosan, okkal törölt tesztek listája – a projekt tesztdokumentációjában már létezik. Mint egy temetőben a sírkő: rögzíti, hogy ki (melyik teszt) nyugszik itt, és miért. Ha egy tesztet jogosan törlünk – például mert egy funkciót kivezettünk, és a hozzá tartozó tesztnek nincs mit vizsgálnia –, akkor <strong>indoklással bejegyezzük</strong> a táblába, és a tesztőr átengedi a törlést. Ami nincs a táblán, az gyanús eltűnés.</p>
+    </aside>
+    <p>A tesztőr szkript két helyen fut: a <a href="#kapu-pre-commit">pre-commit kapuban</a> (így pirossal-egyenértékűnek számít, ha egy teszt csendben eltűnt) és az automata saját ellenőrzésében (a <a href="#miert-olcsobb">2. lépés receptjének</a> 3. pontjában, ahol a szkript maga ellenőriz). Így a törlés és a kikapcsolás – az első két forma – gépileg meg van fogva.</p>
+
+    <h4 id="reteg-megjeloles">2. réteg: megjelölés – a nehezen észrevehető formákra</h4>
+    <p>A <strong>gyengítést és a hozzáigazítást gép nem tudja megbízhatóan felismerni</strong>. Ráadásul egy meglévő teszt módosítása lehet teljesen jogos is: például átnevezünk egy függvényt, és a tesztben is át kell írni a nevét, vagy a terv szándékosan megváltoztat egy viselkedést.</p>
+    <p>Ezért a szkript itt <strong>nem tilt, hanem listáz</strong>: „ezek a meglévő tesztek módosultak ezen a branchen”, és ugyanígy listázza az <strong>aranyfájl-változásokat</strong> is. A lista bekerül a bizonyítékba (<a href="#lepes-2-6">6. lépés</a>), és a független átnéző (<a href="#lepes-2-7">7. lépés</a>) meg az ember kiemelten megnézi.</p>
+    <p><strong>Miért nem tiltjuk egyszerűen?</strong> Mert túl sok a jogos eset, és a túl szigorú szabályt előbb-utóbb kikerülnénk – vagy az ügynök találna kiskaput, vagy mi magunk kapcsolnánk ki, mert folyton útban van. <strong>A cél az, hogy semmi ne maradjon rejtve, nem az, hogy minden lehetetlen legyen.</strong> Ha egy tesztmódosítás látható, és valaki ránéz, a csalás nem tud észrevétlen maradni. (Ezt a tulajdonos jóváhagyta.)</p>
+
+    <aside class="doboz pelda" id="pelda-2-5">
+      <p class="doboz-cim">A példán: a tesztőr jelentése</p>
+      <p>Tegyük fel, hogy az előzmények-végpont lépésénél az ügynök nem találta a K5 hibáját (a lekérdezés nem szűr felhasználóra), és „megoldásként” egy korábbi, a felhasználói azonosítót ellenőrző tesztben átírt egy várt értéket. A tesztőr jelentése ilyenkor (szemléltető példa):</p>
+      <p><code>Tesztek száma: master 412, branch 418 (+6) – rendben. Új .skip/.only: nincs. Eltűnt teszt: nincs.<br>Módosult meglévő tesztek (átnézendő): crumbs.e2e-spec.ts › a saját morzsák listája csak a bejelentkezett felhasználóé.<br>Aranyfájl-változás: nincs.</code></p>
+      <p>A szkript itt nem bukik el, hiszen a teszt módosítása lehet jogos. De a módosított teszt <strong>kiemelve</strong> szerepel a bizonyítékban, így az átnéző és az ember is ránéz – és észreveszi, hogy egy adatvédelmi ellenőrzést lazítottak fel.</p>
+    </aside>
+
+    <h4 id="reteg-ember">3. réteg: az ember</h4>
+    <p>A 3. szakasz kapujában, ahol az ember jóváhagyja a kész munkát, <strong>a legfontosabb a tesztek változása, nem a kód</strong>. Ez elsőre meglepő, de logikus: ha a tesztek jók és zöldek, a kód nagy valószínűséggel azt csinálja, amit kell. Ha viszont a tesztek rosszak, akkor a zöld semmit nem jelent. Kent Beck szerint ezért <strong>a teszteket alaposabban kell olvasni, mint a kódot</strong>, mert ezek mondják meg, mit bizonyít a többi.</p>
+
+    <h4 id="reteg-mutacios">4. réteg: később, alkalmanként – mutációs teszt</h4>
+    <aside class="doboz fogalom" id="fogalom-mutacios-teszt">
+      <p class="doboz-cim">Fogalom: mutációs teszt</p>
+      <p>A <a class="szo" href="#szo-mutacios-teszt">mutációs teszt</a> során egy eszköz <strong>szándékosan apró hibákat tesz a kódba</strong> (ezeket hívják mutánsoknak), és megnézi, észreveszik-e a tesztek. Ha egy hibára legalább egy teszt pirosra vált, a tesztek „megölték a mutánst” – jól figyelnek. Ha egyik sem vált pirosra, a mutáns „túlélt”, vagyis a tesztek nem vették észre a hibát.</p>
+      <p>Példa a keresésen: az eszköz a <code>hossz &gt;= 2</code> feltételt <code>hossz &gt; 2</code>-re írja át. Ezzel a pontosan 2 betűs keresés hirtelen hibát adna, pedig a K1 szerint működnie kellene. Ha erre <strong>egyetlen teszt sem pirosodik</strong>, akkor a K2 tesztjei gyengék, mert nem vizsgálják a határt – a pontosan 2 betűs keresést.</p>
+      <p>Ez a <strong>legjobb fegyver a gyengített tesztek ellen</strong>, hiszen pont azt méri, amit a gyengítés elront: hogy a teszt képes-e bukni, ha a kód hibás. (Ugyanaz a gondolat, mint a <a href="#miert-kell-piros">piros teszt</a> mint füstjelző-tesztgomb – csak itt a gép nyomkodja a gombot, sokszor egymás után.) Hátránya, hogy <strong>lassú és drága</strong>: minden mutánsnál újra le kell futtatni a teszteket. Ezért nem fut minden commitnál, csak időnként, a fontos részeken. JavaScriptben a <strong>Stryker</strong> nevű eszköz végzi. Státusza: <strong>„később”</strong> (lásd az <a href="#jovobeli-otletek">Ötletek a jövőre</a> részt).</p>
+      <p>Hogy mennyit ér, azt jól mutatja a Meta mérnöki blogja (lásd a <a href="#forrasok">Források</a> között): náluk a tesztek fele a lefedettség alapján (vagyis aszerint, hogy a teszt lefuttatja-e az adott kódsort) értéktelennek tűnt volna – a mutációs teszt viszont azt mutatja meg, hogy a tesztek valóban <em>ellenőriznek</em>-e valamit, nem csak lefuttatják a kódot.</p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> a törlést és a kikapcsolást a tesztőr gépileg megfogja (a jogos törlés a sírkőtáblán át megy); a módosult meglévő tesztek és aranyfájlok listája bekerül a bizonyítékba, és ember meg átnéző nézi meg őket; később pedig a mutációs teszt méri, mennyire erősek a tesztek.</p>
+  </section>
+
+  <!-- ---------- 2.6. lépés ---------- -->
+  <section id="lepes-2-6" class="lepes">
+    <h3>6. lépés: bizonyíték összegyűjtése</h3>
+
+    <h4 id="mi-a-bizonyitek">Mi a bizonyíték?</h4>
+    <p>A 3. szakasz kapujában az embernek kell eldöntenie, hogy kész-e a munka. Ehhez két rossz út kínálkozik:</p>
+    <ul>
+      <li><strong>Elhinni az ügynöknek</strong>, hogy „kész, minden zöld”. Ez veszélyes: láttuk, hogy az ügynök túl korán mondhatja, hogy kész, és csalhat is.</li>
+      <li><strong>Mindent magunk ellenőrizni</strong>: kódot olvasni, futtatni, kipróbálni. Ez sok idő, és elveszi az egész értelmét – ha mindent újra megcsinálunk, minek az ügynök?</li>
+    </ul>
+    <aside class="doboz fogalom" id="fogalom-bizonyitek">
+      <p class="doboz-cim">Fogalom: bizonyíték</p>
+      <p>A <a class="szo" href="#szo-bizonyitek">bizonyíték</a> a harmadik út: egy olyan összeállítás, amelyből <strong>gyorsan és megbízhatóan</strong> látszik, hogy minden feltétel teljesül. Gyorsan, mert az embernek nem kell mindent újra végigcsinálnia; megbízhatóan, mert nem az ügynök szavára épül, hanem ténylegesen lefuttatott ellenőrzésekre.</p>
+    </aside>
+
+    <h4 id="bizonyitek-gep-allitja-elo">A legfontosabb szabály: a bizonyítékot a gép állítja elő, nem az ügynök írja meg</h4>
+    <p>Miért fontos ez? Mert az ügynök <strong>emlékezetből vagy reményből</strong> is írhatja, hogy „minden zöld” – akár futtatás nélkül, akár egy régebbi futásra emlékezve, amely óta a kód megváltozott. Nem hazudik, egyszerűen nem különbözteti meg elég élesen, mit ellenőrzött ténylegesen, és mit gondol igaznak.</p>
+    <p>Ezért <strong>egy szkript készíti</strong> a bizonyítékot, például: <code>pnpm feature evidence morzsa-kereses</code>. A szkript <strong>maga futtatja</strong> a teszteket, és <strong>maga írja</strong> a kimenetet a terv „Bizonyíték” részébe. Így ami ott áll, az biztosan egy valódi, friss futás eredménye. (Ez is még csak tervben van, ahogy a többi <code>pnpm feature</code> parancs.)</p>
+
+    <h4 id="bizonyitek-tartalma">A bizonyíték tartalma</h4>
+    <ol>
+      <li><strong>Feltétel-lefedettség.</strong> Minden K-számhoz: melyik teszt vizsgálja, piros volt-e előtte (a <a href="#lepes-2-3">3. lépés</a> szerint), és mi az eredmény most.</li>
+      <li><strong>A teljes tesztkészlet eredménye</strong>: hány teszt futott, hány zöld.</li>
+      <li><strong>A tesztőr jelentése</strong> (<a href="#lepes-2-5">5. lépés</a>): a módosult meglévő tesztek és aranyfájlok listája.</li>
+      <li><strong>Képernyőképek a felületi változásokról.</strong> A Playwright mobil és asztali méretben is lefotózza az érintett képernyőt – a példában a keresőmezőt <em>találattal</em> és <em>találat nélkül</em> (ez utóbbin a K7 „Nincs ilyen morzsa” feliratának kell látszania). Ez különösen ott fontos, ahol a <a href="#mikor-nem-kell-teszt">változás vizuális</a>, és nehéz rá HA–AKKOR tesztet írni.</li>
+      <li><strong>A független átnéző jelentése</strong> (<a href="#lepes-2-7">7. lépés</a>).</li>
+    </ol>
+
+    <aside class="doboz pelda" id="pelda-2-6">
+      <p class="doboz-cim">A példán: a feltétel-lefedettség táblázata</p>
+      <p>Tegyük fel, hogy a K5-höz (más felhasználó keresése nem látszik) elmaradt a teszt. A szkript által előállított táblázat így nézne ki (szemléltető példa):</p>
+      <div class="tablazat-burok">
+        <table>
+          <thead>
+            <tr><th>Feltétel</th><th>Teszt</th><th>Piros volt?</th><th>Most</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>K1</td><td><code>crumbs-search › K1 címben és szövegben keres</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K2</td><td><code>crumbs-search › K2 2 karakter alatt hibát ad</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K3</td><td><code>crumbs-search › K3 nincs találat esetén üres lista</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K4</td><td><code>crumbs-history › K4 az utolsó 5 keresés, legfrissebbel kezdve</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K5</td><td><em>nincs teszt</em></td><td>—</td><td>⚠️ nincs teszt</td></tr>
+            <tr><td>K6</td><td><code>morzsa-kereses › K6 2 betűre leszűkül a lista</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K7</td><td><code>morzsa-kereses › K7 nincs találat felirat</code></td><td>igen</td><td>zöld</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Az ember egy pillantással látja: a K5 – ráadásul egy adatvédelmi feltétel, lásd a <a href="#buktato-mi-ne-tortenjen">„mi ne történjen” buktatót</a> – nincs lefedve. A munka nem kész, akármit mond az ügynök.</p>
+    </aside>
+
+    <p><strong>Hogyan tudja a szkript párosítani a feltételeket és a teszteket?</strong> Ehhez egy szabály kell (a tulajdonos jóváhagyta): <strong>minden teszt nevében szerepel a K-szám, amelyet vizsgál</strong> – ahogy a fenti táblázatban: <code>crumbs-search › K2 2 karakter alatt hibát ad</code>. Így a szkript magától párosít, és <strong>piros jelzést ad, ha egy K-hoz nincs teszt</strong>.</p>
+    <p>Ez kicsit bürokratikusnak tűnhet – miért kell a teszt nevébe egy számot írni? De éppen ettől lesz <strong>gépileg ellenőrizhető a lefedettség</strong>, és ez köti össze a <a href="#lepes-2-3">3. lépés</a> „előbb a teszt” módszerét az 1. szakasz <a href="#ujdonsag-elfogadasi-feltetelek">feltétellistájával</a>. Az 1. szakaszban az átnéző a terv szintjén ellenőrizte, hogy minden K-t lefed-e egy lépés; itt a szkript a kód szintjén ellenőrzi, hogy minden K-hoz van-e teszt. A lánc így zárul: feltétel → lépés → teszt → bizonyíték.</p>
+
+    <h4 id="bizonyitek-helye">Hová kerül a bizonyíték, ha a terv merge-kor törlődik?</h4>
+    <p>Az 1. szakaszban eldöntöttük, hogy a terv a merge-kor törlődik (lásd: <a href="#miert-torlodik">Miért törlődik a terv a merge-kor?</a>). Akkor mi lesz a bizonyítékkal, amely a terv része?</p>
+    <ul>
+      <li><strong>A szöveges összefoglaló a merge commit üzenetébe kerül.</strong> A merge commit az a commit, amely a branchet beolvasztja a masterbe; az üzenete örökre a git történetben marad. Így később is visszakereshető, milyen bizonyítékkal került be egy funkció.</li>
+      <li><strong>A képernyőképek nem kerülnek gitbe.</strong> A képek nagyok, és feleslegesen hízlalnák a repót – minden klónozásnál mindenki letöltené őket, örökre. Ehelyett egy <strong>nem verziózott mappába</strong> kerülnek (a git nem követi a tartalmát): <code>.evidence/morzsa-kereses/</code>, és a merge után <strong>egy ideig megmaradnak</strong>, hogy ha kell, vissza lehessen nézni őket.</li>
+    </ul>
+
+    <p><strong>A lépés kimenete:</strong> a terv Bizonyíték részében egy gép által előállított, friss összeállítás: K-lefedettség (piros előtte, zöld most, figyelmeztetés a lefedetlen feltételekre), a teljes tesztkészlet eredménye, a tesztőr jelentése, képernyőképek és az átnéző jelentése.</p>
+  </section>
+
+  <!-- ---------- 2.7. lépés ---------- -->
+  <section id="lepes-2-7" class="lepes">
+    <h3>7. lépés: független kódátnézés</h3>
+    <p>Ez a lépés az 1. szakasz <a href="#lepes-1-5">5. lépésének</a>, a tervátnézésnek a párja, csak itt nem a tervet, hanem <strong>a kódot</strong> nézzük. Az elv ugyanaz: egy <strong>friss <a class="szo" href="#szo-al-ugynok">al-ügynök</a> üres asztallal</strong>, <a href="#fogalom-csak-olvasasi-jog">csak olvasási joggal</a>, aki <strong>nem ismeri a beszélgetést, és nem ő írta a kódot</strong>. Miért fontos ez? Aki a kódot írta, az tudja, mit <em>akart</em> írni, és hajlamos azt is látni benne – mint amikor a saját szövegünkben nem vesszük észre az elírást, mert tudjuk, minek kellene ott állnia. A friss szem azt látja, ami tényleg ott van.</p>
+
+    <h4 id="kodatnezo-mit-kap">Mit kap az átnéző?</h4>
+    <ul>
+      <li><strong>A tervet</strong>, főleg a K-feltételeket – ez a mérce.</li>
+      <li><strong>A branch változásait a masterhez képest</strong>, vagyis a diffet.</li>
+      <li><strong>A bizonyítékot</strong> (<a href="#lepes-2-6">6. lépés</a>), benne a tesztőr listájával.</li>
+    </ul>
+    <aside class="doboz fogalom" id="fogalom-diff">
+      <p class="doboz-cim">Fogalom: diff</p>
+      <p>A <a class="szo" href="#szo-diff">diff</a> (az angol <em>difference</em>, különbség szóból) két állapot közötti különbség, soronként: mi került be, és mi került ki. Általában a bekerült sorok előtt <code>+</code>, a kikerültek előtt <code>-</code> jel áll. A branch diffje a masterhez képest tehát pontosan megmutatja, mit változtatott a munka – se többet, se kevesebbet.</p>
+    </aside>
+
+    <h4 id="kodatnezo-kerdeslista">Mit néz? A kódátnéző kérdéslistája</h4>
+    <ol>
+      <li><strong>Minden K pontosan teljesül?</strong> Nem elég, hogy van rá teszt: a kód tényleg azt csinálja-e, amit a mondat állít? A K1 például „címében <em>vagy</em> szövegében” keres – a kód valóban mindkét mezőt nézi?</li>
+      <li><strong>Erősek a tesztek?</strong> Nem tükrözik-e a kódot (lásd a <a href="#buktato-tukrozo-teszt">kódot tükröző teszt</a> buktatóját), és pontosan a feltételt ellenőrzik-e (lásd a <a href="#buktato-gyenge-ellenorzes">gyenge ellenőrzés</a> buktatóját)?</li>
+      <li><strong>A módosult meglévő tesztek jogosan módosultak?</strong> Ez a tesztőr listája (<a href="#reteg-megjeloles">5. lépés, 2. réteg</a>): itt dől el, hogy egy módosítás átnevezés vagy csalás volt.</li>
+      <li><strong>Van-e terven kívüli változás?</strong> Az ügynökök hajlamosak „ha már itt járok” alapon mást is átírni: rendbe tesznek egy szomszédos függvényt, átneveznek valamit, „javítanak” egy nem kapcsolódó részt. Ez kockázat, mert <strong>tervezetlen és ellenőrizetlen változás</strong> kerül be – senki nem hagyta jóvá, és nincs rá K-feltétel, tehát teszt sem. Ezt jelezni kell.</li>
+      <li><strong>A „mi ne történjen” feltételek valóban teljesülnek?</strong> Például a K5: más felhasználó keresése tényleg nem látszik? Ezek gyakran <strong>biztonsági kérdések</strong>, és könnyű elsiklani felettük, mert a boldog úton minden működni látszik (lásd a <a href="#buktato-mi-ne-tortenjen">„mi ne történjen” buktatót</a>).</li>
+    </ol>
+
+    <h4 id="kodatnezo-mikor">Mikor fut?</h4>
+    <p><strong>Egyszer, a végén</strong>, amikor minden lépés kész. Lépésenként túl drága lenne: minden futás egy új al-ügynök, amely elolvassa a tervet, a diffet és a bizonyítékot. Automatikus módban ez az <strong>utolsó kör</strong>.</p>
+    <p>Ha az átnéző <strong>súlyos hibát</strong> talál, az visszamegy a <a href="#lepes-2-2">2. lépésbe</a> javításra: egy új beszélgetés kapja feladatként (tiszta asztallal, a hibaleírással). Ez <strong>legfeljebb két körig</strong> megy így; ha a második javítás után is marad súlyos hiba, <strong>az ember dönt</strong>. (Ugyanaz a logika, mint a <a href="#buktato-ket-sikertelen-javitas">két sikertelen javításnál</a>.)</p>
+
+    <aside class="doboz pelda" id="pelda-2-7">
+      <p class="doboz-cim">A példán: a kódátnéző jelentése</p>
+      <p>Szemléltető jelentés a morzsa-keresésre, súlyosság szerint rangsorolva:</p>
+      <ol>
+        <li><strong>Súlyos – K5:</strong> az előzmények-lekérdezés nem szűr a bejelentkezett felhasználóra, és a K5-höz nincs teszt (a bizonyíték táblázata is jelzi). Más felhasználók keresései láthatók. → vissza javításra.</li>
+        <li><strong>Közepes – terven kívüli változás:</strong> a <code>crumbs.service.ts</code>-ben egy nem kapcsolódó függvény át lett nevezve. Nincs rá feltétel, nem a feladat része.</li>
+        <li><strong>Tesztőr listája:</strong> az egy módosult meglévő teszt átnevezés, jogos.</li>
+      </ol>
+    </aside>
+
+    <aside class="doboz buktato" id="buktato-kodatnezo-mindig-talal">
+      <p class="doboz-cim">Buktató és megoldás: az átnéző mindig talál valamit</p>
+      <p><strong>A buktató:</strong> ugyanaz, mint a <a href="#buktato-atnezo-mindig-talal">tervnél</a>: ha egy ügynöknek azt mondjuk, „keress hibát”, akkor talál – akkor is, ha nincs érdemi hiba. Ilyenkor apróságokkal, stílusbeli megjegyzésekkel tölti meg a jelentést, és a fontos észrevételek elvesznek a zajban, a javítási körök pedig feleslegesen pörögnek.</p>
+      <p><strong>A megoldás:</strong> az átnéző <strong>súlyosság szerint rangsorol</strong>, a <strong>stílussal nem foglalkozik</strong> (arra ott a lint), és <strong>a „nincs érdemi probléma” is elfogadható jelentés</strong>. A Claude Code beépített <code>/code-review</code> parancsa is használható, de <strong>a saját kérdéslista a fontosabb</strong>, mert az a tervhez méri a kódot – egy általános kódátnézés nem tudja, mik a K-feltételek, és mi számít terven kívüli változásnak.</p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> egy független, csak olvasó al-ügynök jelentése, amely a kódot a tervhez méri, rangsorolva; súlyos hibánál legfeljebb két javítási kör, utána az ember dönt. A jelentés bekerül a bizonyítékba.</p>
+  </section>
+
+  <!-- ---------- Összefoglaló ---------- -->
+  <section id="osszefoglalo-2">
+    <h3>Összefoglaló</h3>
+    <div class="tablazat-burok">
+      <table>
+        <thead>
+          <tr><th>Lépés</th><th>Mi ellen véd?</th><th>Hogyan?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Indulás</td><td>Rossz feladat, jóváhagyatlan vagy elavult terv.</td><td>Induló szkript (branch → terv → ✅ → Haladás → master); worktree-k saját helyi Docker-adatbázissal a napi mentésből és portokkal.</td></tr>
+          <tr><td>2. Lépésenként</td><td>Elfáradás (megtelt kontextus).</td><td>Egy lépés egy beszélgetés; a Haladás mint kézbesítő jegyzet; két kudarc után újrakezdés; kézi vagy automatikus léptetés kerettel és megállási feltételekkel.</td></tr>
+          <tr><td>3. Előbb a teszt</td><td>Semmit nem ellenőrző és a kódot tükröző teszt.</td><td>Piros, aztán zöld; mindkettő feljegyezve.</td></tr>
+          <tr><td>4. Gépi visszaküldés</td><td>Túl korai „kész”, elfelejtett szabály.</td><td>Három kapu: Stop hook (nem állhat meg pirossal), pre-commit hook (pirossal nincs commit, <code>--no-verify</code> tiltva), tiltások (élesítés, közös adatbázis, titkok).</td></tr>
+          <tr><td>5. Tesztőr</td><td>Tesztcsalás (törlés, kikapcsolás, gyengítés, hozzáigazítás, aranyfájl-frissítés).</td><td>Tesztőr szkript sírkőtáblával; megjelölés (módosult tesztek és aranyfájlok listája); emberi olvasás; később mutációs teszt.</td></tr>
+          <tr><td>6. Bizonyíték</td><td>„Elhiszem, hogy kész.”</td><td>Szkript állítja elő, nem az ügynök írja; K-lefedettség (K-szám a teszt nevében); teljes tesztkészlet; tesztőr jelentése; képernyőképek; átnéző jelentése.</td></tr>
+          <tr><td>7. Átnézés</td><td>Észrevétlen hiba, terven kívüli változás.</td><td>Friss, csak olvasó al-ügynök a végén, a tervhez mérve; legfeljebb két javítási kör, utána az ember dönt.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A szakasz végén a branchen ott van a kész kód és a bizonyíték, és ezzel kezdődik a <a href="#szakasz-3">3. szakasz</a>: az ember jóváhagyása és az élesítés.</p>
+  </section>
+</section>
+
+<!-- ===================== 3. SZAKASZ ===================== -->
+<section id="szakasz-3" class="szakasz">
+  <h2>3. szakasz: jóváhagyás és deploy</h2>
+
+  <section id="bevezeto-3">
+    <h3>Miről szól ez a szakasz?</h3>
+    <p>Az első két szakaszban minden hiba <strong>a branchen maradt</strong>. Ha a terv rossz volt, átírtuk; ha a kód rossz volt, kijavítottuk; ha az egész zsákutcának bizonyult, a branchet egyszerűen ki lehetett dobni. Közben a master és az éles rendszer érintetlen volt: semmi, ami a branchen történt, nem ért el a felhasználókig. Ez egy <strong>védett tér</strong>, olyan, mint egy próbaterem, ahol akárhányszor el lehet rontani a darabot.</p>
+    <p>Ebben a szakaszban a munka <strong>kilép a védett térből</strong>. Előbb a masterre kerül (ahonnan minden további munka indul), aztán az <strong>éles rendszerre</strong>, ahol valódi felhasználók és valódi adatok vannak. Egy hiba itt már nem egy kidobható branchet ront el, hanem <strong>a felhasználók haladását</strong>: elveszett ismétlések, eltűnt morzsák, egy oldal, amely nem tölt be. Ezért ennek a szakasznak a kulcskérdése más, mint az eddigieké:</p>
+    <blockquote>Mi van, ha mégis hiba van? Vissza lehet-e állni, és nem vész-e el adat?</blockquote>
+    <p>Minden lépés, amely ebben a szakaszban következik, valamilyen módon erre a kérdésre ad választ.</p>
+
+    <h4 id="deploy-alapja-eros">Jó hír: a deploy alapja már erős</h4>
+    <p>A <em>deploy</em> (élesítés) az a folyamat, amely a kész kódot kihelyezi az éles szerverre, és ott elindítja. Nálunk ezt egy meglévő élesítő szkript végzi, és ez a szkript már most sok jó gyakorlatot tud:</p>
+    <ul>
+      <li><strong>próbafuttatás</strong> (<code>--dry-run</code>): megmutatja, mit csinálna, anélkül, hogy bármit ténylegesen megcsinálna;</li>
+      <li><strong><a class="szo" href="#szo-smoke-teszt">smoke-teszt</a> eldobható környezetben</strong>: egy gyors próbát futtat egy ideiglenes környezetben, mielőtt az éleshez nyúlna;</li>
+      <li><strong>a migrációt a váltás előtt futtatja</strong>: előbb az adatbázis szerkezete kerül a helyére, és csak utána indul az új kód;</li>
+      <li><strong>egészség-ellenőrzés után vált</strong>: az új verzió csak akkor kapja meg a forgalmat, ha elindult és válaszol;</li>
+      <li><strong>hiba esetén automatikusan visszaáll</strong> a korábbi verzióra;</li>
+      <li>és a visszaállítás <strong>megtagadja a futást, ha közben megváltozott az adatbázis szerkezete</strong>, mert ilyenkor a régi kód könnyen hibásan működne az új szerkezettel.</li>
+    </ul>
+    <p>Ezt tehát <strong>nem kell újratervezni</strong>, csak ki kell egészíteni. A kiegészítés főleg a <strong>migrációk</strong> körül kell, mert ott történt már adatvesztés (lásd a <a href="#alapgondolat">bevezető</a> valós esetét), és mert – ahogy a <a href="#lepes-3-3">3. lépésben</a> látni fogjuk – a visszaállíthatóság is a migrációkon múlik.</p>
+  </section>
+
+  <section id="lepesek-attekintes-3">
+    <h3>A hat lépés</h3>
+    <p>A harmadik szakasz hat lépésből áll:</p>
+    <ol>
+      <li><a href="#lepes-3-1">Jóváhagyás (2. kapu)</a> – az ember eldönti, hogy a munka mehet-e a masterre.</li>
+      <li><a href="#lepes-3-2">Beolvasztás a masterbe</a> – rebase, teljes teszt, lezáró commit, merge commit a bizonyítékkal.</li>
+      <li><a href="#lepes-3-3">Migrációk biztonsága</a> – a szakasz legfontosabb lépése.</li>
+      <li><a href="#lepes-3-4">Élesítés</a> – mindig az ember indítja, előtte ellenőrző szkript.</li>
+      <li><a href="#lepes-3-5">Ellenőrzés és visszaállás</a> – éles smoke, biztonságos rollback, napi mentés.</li>
+      <li><a href="#lepes-3-6">Lezárás</a> – takarítás, és a folyamat tanul.</li>
+    </ol>
+  </section>
+
+  <!-- ---------- 3.1. lépés ---------- -->
+  <section id="lepes-3-1" class="lepes">
+    <h3>1. lépés: jóváhagyás (2. kapu)</h3>
+    <p>Ez a munkafolyamat <strong>második emberi <a href="#fogalom-kapu">kapuja</a></strong>. Az első kapu a terv jóváhagyása volt (<a href="#lepes-1-6">1. szakasz, 6. lépés</a>): ott azt döntöttük el, hogy <em>jó dolgot akarunk-e építeni</em>. Itt azt döntjük el, hogy <em>jól épült-e meg</em>, vagyis hogy a munka mehet-e a masterre. A kettő együtt fogja közre az ügynök munkáját: az elején és a végén az ember dönt, közben a gép ellenőriz.</p>
+    <p>Ehhez a lépéshez <strong>mindent előkészít a 2. szakasz</strong>: a bizonyítékot, a tesztőr listáját, az átnéző jelentését és a futtatható worktree-t. Az embernek nem kell semmit összeszednie, csak jó sorrendben végignéznie.</p>
+
+    <h4 id="jovahagyas-sorrend">Mit nézzünk meg, és milyen sorrendben?</h4>
+    <p>A sorrend a <strong>hasznosság</strong> szerint alakul: elöl az, ami a legkevesebb munkával a legtöbbet mondja el, és ami alapján esetleg már tovább sem kell nézni.</p>
+    <ol>
+      <li><strong>A bizonyíték lefedettségi táblázata</strong> (<a href="#pelda-2-6">a 2.6 példája</a>). Az első kérdés: van-e benne ⚠️, vagyis olyan K, amelyhez nincs teszt, vagy amelynek a tesztje piros? Ha van, <strong>a munka nincs kész</strong>, és nem kell tovább nézni: mehet vissza.</li>
+      <li><strong>A tesztek változása</strong>: a <a href="#lepes-2-5">tesztőr</a> listája a módosult meglévő tesztekről, és az új tesztek. Ez <strong>fontosabb, mint maga a kód</strong>. Ha a tesztek jók, azok megvédik a kódot; ha a tesztek rosszak, a zöld szín semmit sem ér. Azt kell nézni, hogy a tesztek tényleg a HA–AKKOR mondatokat vizsgálják-e (<a href="#fogalom-ears">EARS-forma</a>), és nem csak azt, amit a kód éppen csinál.</li>
+      <li><strong>Az átnéző jelentése</strong> (<a href="#lepes-2-7">2.7</a>), főleg a <strong>súlyos tételek</strong> és a <strong>terven kívüli változások</strong>: hozzányúlt-e az ügynök olyasmihez, amiről a terv nem szólt?</li>
+      <li><strong>Kipróbálás.</strong> Ez a <a href="#fogalom-worktree">worktree</a> egyik nagy előnye. A feature a saját portjain, a saját adatbázisával fut, <strong>valós adatokkal</strong> (az éles adatbázis napi mentéséből, lásd <a href="#worktree-dontes">2.1</a>). Csak meg kell nyitni a böngészőben a hely címét, és végig kell kattintani: beírni a keresőmezőbe két betűt, megnézni, hogy leszűkül-e a lista (K6), beírni valami képtelent, és megnézni, megjelenik-e a „Nincs ilyen morzsa” felirat (K7). Pár perc, és nem kell semmit telepíteni, átállítani vagy a saját munkánkat félbehagyni.</li>
+      <li><strong>Van-e migráció, és milyen?</strong> Ha a feature az adatbázis szerkezetét is módosítja, meg kell nézni, hogy csak <em>hozzáadó</em> migráció-e. Hogy ez miért ilyen fontos, azt a <a href="#lepes-3-3">3. lépés</a> részletesen elmagyarázza.</li>
+    </ol>
+
+    <h4 id="jovahagyas-dontes">A döntés és a rögzítése</h4>
+    <p>A kapunak három kimenete lehet:</p>
+    <ul>
+      <li><strong>Jóváhagyott:</strong> a munka mehet tovább a beolvasztásra.</li>
+      <li><strong>Visszadobott:</strong> a terv <a href="#fogalom-kezbesito-jegyzet">Haladás</a> részébe bekerül, mi a gond, és a munka visszamegy a <a href="#szakasz-2">2. szakaszba</a>. A következő ügynök a Haladásból pontosan tudni fogja, mit kell javítani.</li>
+      <li><strong>Visszadobott a terv szintjén:</strong> ha a gond nem a kódban van, hanem kiderült, hogy <em>mégsem ezt akarjuk</em> (például kipróbálás közben látszik, hogy az előzménylistának inkább 10 keresést kellene mutatnia, nem 5-öt, vagyis a K4 maga rossz), akkor a munka az <a href="#szakasz-1">1. szakaszba</a> megy vissza, és a terv módosul, újra jóváhagyással.</li>
+    </ul>
+    <p><strong>Rögzítés:</strong> ahogy az első kapunál a terv fejlécébe került a „✅ jóváhagyva” sor (<a href="#jovahagyas-rogzitese">1.6</a>), úgy itt egy <strong>második sor</strong> kerül alá:</p>
+    <aside class="doboz pelda" id="pelda-3-1">
+      <p class="doboz-cim">A példán: a terv fejléce a második kapu után</p>
+<pre><code># Morzsa-keresés
+✅ jóváhagyva 12-16
+✅ kód jóváhagyva 12-18</code></pre>
+      <p>Az első sor szerint a tervet december 16-án hagyta jóvá a tulajdonos, a második szerint a kódot december 18-án. A beolvasztó és az élesítő szkript ezt a sort <strong>ellenőrizheti</strong>: kódjóváhagyás nélkül nem olvaszt be, így a második kapu sem marad csak kérés, hanem gépi kapu lesz.</p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> emberi döntés a bizonyíték, a tesztek, az átnéző jelentése és a kipróbálás alapján; jóváhagyásnál „✅ kód jóváhagyva” sor a terv fejlécében, visszadobásnál a gond leírása a Haladásban.</p>
+  </section>
+
+  <!-- ---------- 3.2. lépés ---------- -->
+  <section id="lepes-3-2" class="lepes">
+    <h3>2. lépés: beolvasztás a masterbe</h3>
+    <p>A jóváhagyott munka most a masterbe kerül (ez a <a href="#fogalom-merge">merge</a>, vagyis a beolvasztás). Elsőre ez egyetlen git-parancsnak tűnik, de van benne néhány csapda, és van néhány dolog, amit pont itt érdemes elvégezni, hogy ne lehessen elfelejteni.</p>
+
+    <aside class="doboz buktato" id="buktato-elmozdult-master">
+      <p class="doboz-cim">Buktató és megoldás: a branch alatt elmozdult a master</p>
+      <p>Amíg a feature a branchen készült, a masterre közben más is bekerülhetett: például egy sürgős javítás, vagy egy másik feature egy másik worktree-ből. A branch tesztjei <strong>a régi masteren</strong> voltak zöldek. Lehet, hogy a kettő külön-külön működik, de <strong>együtt már nem</strong>: például a javítás átnevezett egy függvényt, amelyet a keresés is használ.</p>
+      <p><strong>Megoldás:</strong> beolvasztás előtt a branchet a master mostani végére tesszük (rebase, lásd lent), utána <strong>a teljes tesztkészlet újra lefut</strong>, és csak zöld után megy tovább. Ezt nem az ember és nem az ügynök csinálja kézzel, hanem a beolvasztó szkript.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-rebase">
+      <p class="doboz-cim">Fogalom: rebase (áthelyezés)</p>
+      <p>A <a class="szo" href="#szo-rebase">rebase</a> során a branch commitjait <strong>átrakjuk a master mostani végére</strong>, mintha a munkát a mostani állapotból kezdtük volna. Képzeljük el, hogy a branch egy lépcsősor, amelyet a master egy régebbi fokára építettünk; a rebase leemeli és a master legfelső fokára teszi át, ugyanazokkal a lépcsőfokokkal. A commitok tartalma ugyanaz marad, csak az alapjuk lesz friss. Ha közben ugyanazt a sort a masteren is módosították, ütközés lehet, ezt fel kell oldani.</p>
+      <p>Utána a teljes tesztkészlet újra lefut, mert csak így derül ki, hogy a feature a <em>mai</em> masterrel együtt is működik.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-merge-commit">
+      <p class="doboz-cim">Fogalom: merge commit (beolvasztó commit)</p>
+      <p>A <a class="szo" href="#szo-merge-commit">merge commit</a> egy különleges commit, amely azt jelzi a git történetben, hogy <strong>itt olvadt be egy branch</strong>. Két „szülője” van: a master előző állapota és a branch utolsó commitja. A git alapból néha kihagyja (ha lehet, egyszerűen „előretekeri” a mastert a branch végére); a <code>--no-ff</code> kapcsolóval („no fast-forward”, ne tekerd előre) kikényszeríthető, hogy mindig legyen.</p>
+    </aside>
+
+    <h4 id="miert-merge-commit">Javaslat: legyen merge commit. Miért?</h4>
+    <ul>
+      <li><strong>Megmaradnak a lépéscommitok.</strong> A branchen minden tervlépés külön commit volt („Morzsa-keresés 1.: keresés-végpont”, „Morzsa-keresés 2.: előzmények-végpont”, …). Ezek a merge után is a történetben maradnak, és <strong>később is látszik</strong>, mi milyen sorrendben készült. Ha egy hónap múlva hiba bukkan fel, könnyebb megtalálni, melyik lépés hozta be.</li>
+      <li><strong>A bizonyíték megmarad.</strong> A merge commit üzenetébe kerül a <a href="#lepes-2-6">bizonyíték</a> összefoglalója (K-lefedettség, tesztek száma, a tesztőr és az átnéző lényege). Ez <strong>a terv törlése után is megmarad</strong> (lásd: <a href="#bizonyitek-helye">Hová kerül a bizonyíték?</a>), egy helyen, a beolvasztás pontján.</li>
+    </ul>
+
+    <h4 id="lezaro-commit">Lezáró commit a merge előtt</h4>
+    <p>Közvetlenül a beolvasztás előtt a branchre még egy utolsó, <strong>lezáró commit</strong> kerül, amely két dolgot csinál:</p>
+    <ol>
+      <li><strong>Az élő tudás átkerül a tartós doksikba.</strong> A terv tele van olyan tudással, amelyre a feature után is szükség lesz, például: „a keresés a <code>claim</code> és az <code>explanation</code> mezőben keres, legalább 2 karaktertől”. Ez bekerül a projekt állandó dokumentációjába (a <code>docs/</code> megfelelő fájljába), ahol a következő fejlesztő vagy ügynök meg fogja találni.</li>
+      <li><strong>A terv fájl törlődik</strong> (lásd: <a href="#miert-torlodik">Miért törlődik a terv a merge-kor?</a>). A git történetben természetesen visszakereshető marad.</li>
+    </ol>
+    <p>Ez korábban <strong>kézi szokás</strong> volt: aki emlékezett rá, megcsinálta. Most a beolvasztás része, így <strong>nem lehet elfelejteni</strong> – ez megint a <a href="#alapgondolat">bevezető alapgondolata</a>.</p>
+
+    <aside class="doboz pelda" id="pelda-3-2">
+      <p class="doboz-cim">A példán: egyetlen parancs a beolvasztásra</p>
+      <p><code>pnpm feature merge morzsa-kereses</code></p>
+      <p>Ez a parancs sorban:</p>
+      <ol>
+        <li><strong>ellenőrzi a kódjóváhagyást</strong>: van-e „✅ kód jóváhagyva” sor a terv fejlécében; ha nincs, megáll;</li>
+        <li><strong>rebase-el</strong>: a <code>feature/morzsa-kereses</code> commitjait a master mostani végére teszi;</li>
+        <li><strong>lefuttatja a teljes tesztkészletet</strong>; ha bármi piros, megáll, és nem olvaszt be;</li>
+        <li><strong>elkészíti a lezáró commitot</strong>: az élő tudás a tartós doksikba, a <code>docs/features/morzsa-kereses.md</code> törölve;</li>
+        <li>és <strong>beolvasztja a branchet</strong> egy merge committal (<code>--no-ff</code>), amelynek üzenetében ott a bizonyíték összefoglalója.</li>
+      </ol>
+      <p><em>Ahogy a többi <code>pnpm feature</code> parancs, ez is még csak tervben van.</em></p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> a feature a masteren van, a mai masterrel együtt zöld tesztekkel; a lépéscommitok megmaradtak, a merge commit üzenete őrzi a bizonyítékot, az élő tudás a tartós doksikban van, a terv törölve.</p>
+  </section>
+
+  <!-- ---------- 3.3. lépés ---------- -->
+  <section id="lepes-3-3" class="lepes">
+    <h3>3. lépés: migrációk biztonsága</h3>
+    <p><strong>Ez a szakasz legfontosabb lépése.</strong> A kódhibát ki lehet javítani, a rossz verziót vissza lehet állítani – de az elveszett adatot nem lehet visszahozni, ha nincs róla mentés. Az adat pedig szinte mindig a migrációknál vész el.</p>
+
+    <aside class="doboz fogalom" id="fogalom-migracio">
+      <p class="doboz-cim">Fogalom: migráció</p>
+      <p>A <a class="szo" href="#szo-migracio">migráció</a> egy kis program, amely <strong>az adatbázis szerkezetét módosítja</strong>: új táblát vagy oszlopot hoz létre, átnevez, töröl, vagy megváltoztatja egy oszlop típusát. A migrációk <strong>a kóddal együtt utaznak</strong> (ugyanabban a repóban, ugyanabban a commitban vannak, mint a kód, amely az új szerkezetet használja), és élesítéskor <strong>az éles adatbázison futnak le</strong>, sorban, mindegyik egyszer. Így az adatbázis szerkezete mindig követi a kódot.</p>
+    </aside>
+
+    <h4 id="ketfele-migracio">Kétféle migráció – ez a legfontosabb tanulság</h4>
+    <aside class="doboz fogalom" id="fogalom-hozzaado-rombolo">
+      <p class="doboz-cim">Fogalom: hozzáadó és romboló migráció</p>
+      <ul>
+        <li><strong><a class="szo" href="#szo-hozzaado-rombolo">Hozzáadó</a> migráció</strong> (új tábla, új oszlop, új index): <strong>semmi nem vész el</strong>. Ha baj van, és vissza kell állni a régi kódra, a régi kód egyszerűen nem használja az újat – nem tud az új oszlopról, ezért nem is keresi –, és működik tovább, mintha mi sem történt volna.</li>
+        <li><strong>Romboló</strong> migráció (oszlop vagy tábla törlése, átnevezés, típusváltás, adattörlés): <strong>adat veszhet el</strong>, és <strong>a régi kód már nem működik</strong>, mert azt keresi, ami eltűnt vagy megváltozott.</li>
+      </ul>
+      <p>A csapda az, hogy <strong>kívülről mindkettő egyformán „migrációnak” látszik</strong>: ugyanolyan fájl, ugyanabban a mappában, ugyanazzal a paranccsal fut. Az ember sem veszi észre mindig a különbséget, ezért <strong>a szkriptnek kell megkülönböztetnie</strong> őket.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-expand-contract">
+      <p class="doboz-cim">Fogalom: expand/contract (bővítés, majd szűkítés)</p>
+      <p>Az <a class="szo" href="#szo-expand-contract">expand/contract</a> módszer lényege, hogy a romboló változtatást <strong>szétszedjük több, külön élesített lépésre</strong>, és a romboló rész <strong>a legvégére</strong> kerül. Előbb <em>bővítünk</em> (hozzáadjuk az újat, a régi mellé), és csak amikor már biztos, hogy az új működik, akkor <em>szűkítünk</em> (eltávolítjuk a régit).</p>
+    </aside>
+
+    <aside class="doboz pelda" id="pelda-3-3">
+      <p class="doboz-cim">A példán: egy oszlop átnevezése két úton</p>
+      <p>Tegyük fel, hogy a morzsák <code>text</code> oszlopát <code>explanation</code>-ra akarjuk átnevezni, mert a név így pontosabban mondja meg, mi van benne.</p>
+      <p><strong>A naiv út:</strong> egyetlen átnevező migráció (<code>RENAME COLUMN text TO explanation</code>). Csakhogy élesítéskor a migráció a váltás <em>előtt</em> fut: egy rövid ideig még a régi kód fut, és az a <code>text</code> oszlopot keresi, ami már nincs meg. Még nagyobb a baj, ha valami elromlik, és vissza kell állni: a régi kód az új szerkezettel nem működik, és a deploy-szkript <strong>jogosan megtagadja a visszaállást</strong> (lásd a <a href="#deploy-alapja-eros">bevezetőt</a>). Ott ragadunk egy hibás verzióval, visszaút nélkül.</p>
+      <p><strong>Az expand/contract út:</strong></p>
+      <ol>
+        <li><strong>Bővítés.</strong> Egy hozzáadó migráció létrehozza az <code>explanation</code> oszlopot, és átmásolja bele az adatokat a <code>text</code>-ből. A kód ettől kezdve <strong>mindkét oszlopba ír</strong>, és <strong>az újból olvas</strong>. Élesítés. Ha baj van, vissza lehet állni, mert a régi oszlop megvan, és a régi kód azt használja – semmi nem tűnt el alóla.</li>
+        <li>Pár nap múlva, amikor már biztos, hogy minden rendben: <strong>szűkítés</strong>. Egy külön migráció törli a <code>text</code> oszlopot, és a kód már csak az újba ír. Ez <strong>külön élesítéssel és külön jóváhagyással</strong> történik.</li>
+      </ol>
+      <p>Ez több munka, de <strong>minden pillanatban van visszaút</strong>. (Forrás: <a href="https://xata.io/blog/pgroll-expand-contract">Xata: pgroll és az expand/contract minta</a>; a pgroll nevű eszköz ezt Postgresre automatizálja.)</p>
+    </aside>
+
+    <h4 id="migracios-szabalyok">A szabályok <span class="cimke javaslat">javaslat</span></h4>
+    <p>Az alábbi szabályok <strong>javaslatok</strong>, a tulajdonos végleges jóváhagyására várnak.</p>
+    <ol>
+      <li><strong>Egy feature-ben csak hozzáadó migráció lehet.</strong> A romboló rész (a szűkítés) mindig külön, későbbi lépés, <strong>saját branchen és saját jóváhagyással</strong>. Így egy feature élesítése után a visszaállás mindig biztonságos.</li>
+      <li><strong>A szkript automatikusan listázza a függő migrációkat, és megjelöli a rombolókat.</strong> (<em>Függő</em> migráció az, amely már a kódban van, de az adott adatbázison még nem futott le.) A megjelölés kulcsszavak alapján történik, például <code>DROP</code>, <code>DELETE</code>, <code>RENAME</code>, <code>ALTER … TYPE</code>. Ez korábban <strong>kézi szabály</strong> volt, és pont ez csúszott át, amikor adatvesztés történt: senki nem nézte meg a listát a futtatás előtt.</li>
+      <li><strong>Romboló migráció előtt kötelező az automatikus mentés.</strong> A mentőszkriptek léteznek, de eddig kézzel kellett futtatni őket – és ami kézi, az egyszer elmarad. A szkript a romboló migráció előtt <strong>maga ment</strong>, és ha a mentés nem sikerül, <strong>a migráció el sem indul</strong>.</li>
+      <li><strong>A dev adatbázison is ugyanez a szabály.</strong> A worktree-k saját <a href="#fogalom-docker-kontener">Docker-adatbázisa</a> leválasztja a feature-munkát a közös dev adatbázisról, így az ügynök migrációja nem árthat neki (lásd <a href="#worktree-dontes">2.1</a>). A közös dev adatbázison <strong>csak a szkript futtathat migrációt</strong>, mentéssel és a tulajdonos jóváhagyásával (ezt a <a href="#kapu-tiltasok">2.4 tiltásai</a> kényszerítik ki az ügynöknél).</li>
+    </ol>
+
+    <p><strong>A lépés kimenete:</strong> minden függő migráció listázva és besorolva (hozzáadó vagy romboló); a feature csak hozzáadó migrációt tartalmaz; ha valahol mégis romboló fut, előtte automatikus, sikeres mentés van.</p>
+  </section>
+
+  <!-- ---------- 3.4. lépés ---------- -->
+  <section id="lepes-3-4" class="lepes">
+    <h3>4. lépés: élesítés</h3>
+
+    <h4 id="ki-inditja">Ki indítja?</h4>
+    <p><strong>Mindig az ember.</strong> Ez a munkafolyamat egyetlen pontja, ahol <strong>nincs automata</strong>, és ahol az ügynöknek a parancs kifejezetten tiltott – ezt a <a href="#kapu-tiltasok">2.4 „ehhez nem nyúlhatsz” kapuja</a> kényszeríti ki. Az ügynök <strong>előkészítheti</strong> az élesítést, lefuttathatja az ellenőrzéseket, és megmondhatja, pontosan mit kell futtatni, de <strong>a gombot az ember nyomja meg</strong>. Az éles rendszer a felhasználóké, és arról, hogy mikor változik, embernek kell döntenie.</p>
+
+    <h4 id="deploy-elotti-szkript">A deploy előtti ellenőrző szkript</h4>
+    <p>Ez korábban <strong>kézi checklist</strong> (ellenőrzőlista) volt a tervekben: pontok, amelyeket élesítés előtt végig kellett gondolni. Most egy szkript végzi, amely a meglévő <code>--dry-run</code> <strong>előtt</strong> fut, és ezt nézi:</p>
+    <ol>
+      <li><strong>Tiszta és zöld-e a master?</strong> Nincs-e benne commitolatlan változás, és zöldek-e a tesztek.</li>
+      <li><strong>Mi kerül ki?</strong> Az utolsó élesítés óta beolvasztott feature-ök listája (a merge commitokból könnyen kiolvasható).</li>
+      <li><strong>Van-e függő migráció</strong>, és melyik hozzáadó, melyik romboló (a <a href="#migracios-szabalyok">3.3 szabályai</a> szerint)?</li>
+      <li><strong>Ha van romboló, megvan-e a friss mentés?</strong></li>
+      <li><strong>Ha tartalomkiadás is jár vele, megvan-e a sorrend?</strong> Előbb az alkalmazás, aztán a tartalom: az új tartalom számíthat az új kód képességeire, fordítva viszont a régi tartalom az új kóddal is működik.</li>
+    </ol>
+    <p>Végül <strong>emberi nyelven összefoglalja, mi fog történni</strong>, és csak utána indítja a dry-runt.</p>
+
+    <aside class="doboz pelda" id="pelda-3-4">
+      <p class="doboz-cim">A példán: a deploy előtti szkript összefoglalója</p>
+      <p>Szemléltető példa, a szkript még csak tervben van:</p>
+      <p><code>Master: tiszta, zöld. Kikerül: morzsa-kereses. Migráció: 1 függő, hozzáadó (crumb_search_history tábla). Romboló: nincs. Tartalomkiadás: nincs. Indulhat a dry-run.</code></p>
+      <p>Vagyis: az utolsó élesítés óta csak a morzsa-keresés került be, és egyetlen migráció jár vele, amely egy új táblát hoz létre a keresési előzményeknek (K4). Mivel ez hozzáadó, mentés nem kötelező, és baj esetén a visszaállás biztonságos.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-staging">
+      <p class="doboz-cim">Fogalom: staging (előélesítő környezet)</p>
+      <p>A <a class="szo" href="#szo-staging">staging</a> egy <strong>harmadik környezet</strong> a dev és az éles között: ugyanolyan, mint az éles (ugyanaz a szerverbeállítás, ugyanaz az adatbázis-szerkezet, hasonló adatok), csak <strong>felhasználók nélkül</strong>. Itt lehet kipróbálni az élesítést, mielőtt élesben megtörténne – mint egy főpróba a premier előtt.</p>
+      <p>Nagy csapatoknál ez alapfelszerelés. <strong>Egy fejlesztőnek viszont a teljes staging többe kerül, mint amennyit hoz</strong>: még egy szerver, még egy adatbázis, még egy Auth0-beállítás és még egy tartalompéldány, amelyeket mind karban kell tartani, és amelyek idővel elcsúsznak az élestől. Ezért egy olcsóbb köztes megoldást választunk (lásd lent: valós adatos smoke).</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-smoke-teszt">
+      <p class="doboz-cim">Fogalom: smoke-teszt (füstpróba)</p>
+      <p>A <a class="szo" href="#szo-smoke-teszt">smoke-teszt</a> egy <strong>gyors, felületes ellenőrzés</strong>: elindul-e a program, válaszol-e, betölt-e a főoldal. Nem vizsgál meg minden részletet, csak azt, hogy nincs-e nagy baj. A név a villanyszerelők világából jön: bekapcsolod a gépet, és megnézed, <strong>nem jön-e belőle füst</strong>. Ha igen, nem kell tovább vizsgálódni.</p>
+    </aside>
+
+    <h4 id="valos-adatos-smoke">Valós adatos smoke</h4>
+    <p>A mostani smoke-teszt <strong>üres adatbázison</strong> fut. Így csak azt ellenőrzi, hogy a migrációk <em>egy üres adatbázison</em> lefutnak-e. A migrációk viszont <strong>az adatokon szoktak elbukni</strong>. Egy tipikus példa: egy új, kötelező (<code>NOT NULL</code>) oszlop üres adatbázison gond nélkül létrejön, de egy több ezer soros táblán elbukik, mert a meglévő sorokban nincs érték az új oszlophoz, és a kötelező oszlop nem lehet üres. Ugyanígy egy egyediséget előíró szabály is csak akkor bukik el, ha a valódi adatokban van két egyforma sor.</p>
+    <p><strong>Javaslat:</strong> a smoke-teszt az <strong>éles adatbázis legfrissebb napi mentéséből készült másolaton</strong> fusson – ugyanabból a dumpból, amelyből a <a href="#worktree-dontes">worktree-adatbázisok</a> is töltődnek. Ez a staging legfontosabb hasznát adja (a migráció valódi adatokon is lefut-e) a staging költsége nélkül.</p>
+
+    <p><strong>A lépés kimenete:</strong> az ember indítja az élesítést, miután a deploy előtti szkript ellenőrizte az előfeltételeket és összefoglalta, mi fog történni, a dry-run és a valós adatos smoke pedig zöld.</p>
+  </section>
+
+  <!-- ---------- 3.5. lépés ---------- -->
+  <section id="lepes-3-5" class="lepes">
+    <h3>5. lépés: ellenőrzés és visszaállás</h3>
+
+    <h4 id="eles-smoke">Élesítés után: éles smoke</h4>
+    <p>A meglévő egészség-ellenőrzés (elindult-e és válaszol-e az új verzió) mellé egy <strong>rövid éles smoke</strong> kerül: betöltenek-e a legfontosabb oldalak (könyvtár, morzsák, egy lecke), és működik-e a bejelentkezés. Ez egy pár perces Playwright-út, <strong>csak olvasó műveletekkel</strong>: semmit nem kattint, ami írna az adatbázisba (nem válaszol kérdésre, nem jelöl késznek leckét), hogy <strong>semmit ne módosítson az éles adatokban</strong>.</p>
+
+    <aside class="doboz fogalom" id="fogalom-rollback">
+      <p class="doboz-cim">Fogalom: rollback (visszaállás)</p>
+      <p>A <a class="szo" href="#szo-rollback">rollback</a> a <strong>visszatérés a korábbi verzióra</strong>, ha az új hibásnak bizonyul. A meglévő szkript tudja, de – ahogy a <a href="#deploy-alapja-eros">bevezetőben</a> láttuk – <strong>megtagadja</strong>, ha közben megváltozott az adatbázis szerkezete, mert a régi kód az új szerkezettel lehet, hogy nem működik.</p>
+    </aside>
+
+    <h4 id="minden-osszeall">Itt áll össze minden</h4>
+    <p>Most látszik, miért volt olyan fontos a <a href="#lepes-3-3">3. lépés</a>. Ha egy feature-ben <strong>csak hozzáadó migráció</strong> lehet, akkor a régi kód az új szerkezettel is működik (nem tud az új tábláról vagy oszlopról, ezért nem is zavarja), és <strong>a visszaállás biztonságos</strong>. Az expand/contract szabály valódi célja tehát nem a szépség vagy a rend, hanem <strong>a visszaállíthatóság</strong>: hogy a bevezető kulcskérdésére („vissza lehet-e állni?”) mindig igen legyen a válasz.</p>
+
+    <aside class="doboz kiemelt" id="kiemelt-napi-mentes">
+      <p class="doboz-cim">Azonnali teendő (a munkafolyamattól függetlenül sürgős): a napi mentés beállítása</p>
+      <p>Gyakori, hogy a mentőszkript <strong>létezik a szerveren, de nem fut</strong>, mert nincs beállítva az időzítése (crontab, lásd lent). Ez azt jelenti, hogy <strong>ha ma éles adat veszne el, nem lenne friss mentés</strong>, amelyből helyre lehetne állítani. Ezért ez nem vár a munkafolyamat többi részének megvalósítására: <strong>most kell megcsinálni</strong>.</p>
+      <p>A mentés <strong>a szerveren készül, és ott is tárolódik</strong>. Erre épül a <a href="#worktree-dontes">worktree-adatbázisok feltöltése</a> (2.1) és a <a href="#valos-adatos-smoke">valós adatos smoke</a> (3.4) is: napi mentés nélkül egyik sem működik.</p>
+    </aside>
+
+    <aside class="doboz fogalom" id="fogalom-crontab">
+      <p class="doboz-cim">Fogalom: crontab (időzített feladat)</p>
+      <p>A <a class="szo" href="#szo-crontab">crontab</a> a szerver egy beállítása, amely egy parancsot <strong>adott időközönként magától lefuttat</strong>, például minden éjjel 3-kor. Olyan, mint egy ébresztőóra, amely nem csörög, hanem elvégez egy feladatot. A <code>cron</code> nevű háttérprogram figyeli az órát, és a crontabban felsorolt időpontokban elindítja a hozzájuk írt parancsokat. Egy sorban megadható például, hogy „minden nap 3:00-kor futtasd a mentőszkriptet”.</p>
+    </aside>
+
+    <h4 id="mentes-proba">A mentés helyességének próbája</h4>
+    <p>Egy mentés <strong>csak akkor ér valamit, ha vissza is lehet tölteni</strong>. Sok helyen ezért havonta egyszer próbaképpen visszatöltik a mentést, hogy kiderüljön, működik-e. Nálunk <strong>külön havi próba nem kell</strong>, mert minden feature-indítás visszatölti a legfrissebb mentést (a <a href="#kiemelt-mentes-proba">2.1 szinergiája</a>), és a valós adatos smoke is ezt teszi. Ha a mentés hibás, <strong>a következő feature-indításnál azonnal kiderül</strong> – sokkal hamarabb, mint egy havi próbánál.</p>
+
+    <p><strong>A lépés kimenete:</strong> az éles smoke zöld; ha mégsem, a visszaállás biztonságos, mert a feature csak hozzáadó migrációt tartalmazott; a napi mentés fut, és minden feature-indítás próbára teszi.</p>
+  </section>
+
+  <!-- ---------- 3.6. lépés ---------- -->
+  <section id="lepes-3-6" class="lepes">
+    <h3>6. lépés: lezárás – a folyamat tanul</h3>
+    <p>Az élesítés után a feature kész, de a munkafolyamat még nem: három dolog van hátra, és ezek közül a második teszi lehetővé, hogy a következő feature már jobban menjen.</p>
+    <ol>
+      <li><strong>Takarítás:</strong> <code>pnpm feature finish morzsa-kereses</code>. Törli a worktree-t és a <a href="#fogalom-docker-kontener">Docker-adatbázist</a> (vele együtt minden adatot, a valódi felhasználói adatok másolatát is), és <strong>felszabadítja a helyet</strong> a következő munka számára.</li>
+      <li><strong>Tanulságok.</strong> A terv Haladás részének „Amit érdemes tudni” bejegyzései (lásd a <a href="#fogalom-kezbesito-jegyzet">kézbesítő jegyzetet</a>) között lehet olyan, ami <strong>nem csak erre a feature-re igaz</strong>, például: „a morzsa szövege két mezőben van”, vagy „a Playwright-tesztek előtt újra kell építeni a fixture-öket” (a fixture a tesztekhez előre elkészített, rögzített adat). Az ilyen bejegyzés a <code>CLAUDE.md</code> (a projekt állandó, minden ügynök által beolvasott utasításfájlja) „buktatók” részébe kerül, hogy <strong>a következő feature ügynöke már tudja</strong>. Ne feledjük: a terv a merge-kor törlődött, és ami nem került át, az elveszett. Így a folyamat tanul: <strong>ugyanabba a hibába nem esünk kétszer</strong>.</li>
+      <li><strong>A költségnapló megnézése:</strong> mennyi tokenbe (az LLM-használat mértékegységébe, amely a költséget adja) és mennyi időbe került a feature, és <strong>melyik lépés volt drága</strong>. Egyetlen feature-ből ez még nem sokat mond, de <strong>pár feature után látszik</strong>, hol érdemes javítani a terveken vagy a szkripteken: például ha a kutatás mindig drága, vagy ha egy bizonyos fajta lépés mindig két javítási kört igényel.</li>
+    </ol>
+
+    <aside class="doboz pelda" id="pelda-3-6">
+      <p class="doboz-cim">A példán: egy tanulság útja a CLAUDE.md-be</p>
+      <p>Szemléltető példa. A morzsa-keresés Haladásában ez állt: <em>„Amit érdemes tudni: a morzsa szövege két mezőben van (<code>claim</code> és <code>explanation</code>); az első verzió csak a <code>claim</code>-ben keresett, a K1 teszt ezt elkapta.”</em> Ez minden jövőbeli, morzsákat érintő feature-re igaz, ezért lezáráskor egy sor kerül a <code>CLAUDE.md</code> buktatói közé: <em>„A morzsa szövege két mezőben van: <code>claim</code> és <code>explanation</code>; keresésnél, megjelenítésnél mindkettőt kezelni kell.”</em></p>
+    </aside>
+
+    <p><strong>A lépés kimenete:</strong> felszabadult hely, eldobott adatbázis; az általános tanulságok a CLAUDE.md-ben; a költségnaplóból látszik, mi volt drága.</p>
+  </section>
+
+  <!-- ---------- Összefoglaló ---------- -->
+  <section id="osszefoglalo-3">
+    <h3>Összefoglaló</h3>
+    <div class="tablazat-burok">
+      <table>
+        <thead>
+          <tr><th>Lépés</th><th>Mi ellen véd?</th><th>Hogyan?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Jóváhagyás</td><td>Kész, de rossz munka.</td><td>Bizonyíték → tesztek változása → átnéző → kipróbálás a worktree-ben; „✅ kód jóváhagyva” a terv fejlécében.</td></tr>
+          <tr><td>2. Beolvasztás</td><td>Elmozdult master, elveszett bizonyíték.</td><td>Rebase és teljes teszt; merge commit a bizonyítékkal; lezáró commit (élő tudás a doksikba, terv törölve).</td></tr>
+          <tr><td>3. Migrációk</td><td>Adatvesztés, visszaállíthatatlanság.</td><td>Hozzáadó és romboló szétválasztása; expand/contract; automatikus mentés romboló előtt.</td></tr>
+          <tr><td>4. Élesítés</td><td>Átcsúszó előfeltétel.</td><td>Mindig az ember indítja; deploy előtti szkript; valós adatos smoke.</td></tr>
+          <tr><td>5. Ellenőrzés</td><td>Észrevétlen éles hiba, használhatatlan mentés.</td><td>Éles smoke; biztonságos rollback; napi mentés; minden feature-indítás egyben mentéspróba.</td></tr>
+          <tr><td>6. Lezárás</td><td>Ugyanaz a hiba kétszer.</td><td>Takarítás; tanulságok a CLAUDE.md-be; költségnapló.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A szakasz végén a feature élesben fut, van visszaút, a mentés friss és kipróbált, és a folyamat egy kicsit okosabb, mint a feature elején volt.</p>
+  </section>
+</section>
+
+<!-- ===================== ÖTLETEK A JÖVŐRE ===================== -->
+<section id="jovobeli-otletek">
+  <h2>Ötletek a jövőre</h2>
+  <p>Ebben a részben olyan ötleteket gyűjtünk, amelyek <strong>elfogadott irányok</strong> – a tulajdonos egyetértett velük, és a mostani tervezés már számol velük –, de <strong>most nem kerülnek megvalósításra</strong>. Azért írjuk le őket, hogy ne vesszenek el, és hogy a mai döntéseknél ne zárjuk el az útjukat.</p>
+
+  <h3 id="otlet-tavoli-felulet">Távoli felület az automatához</h3>
+  <p>Egy <strong>webes felület</strong>, amelyről távolról – akár telefonról is – kezelhető a 2. szakasz automatája (lásd: <a href="#leptetes-dontes">kézi és automatikus léptetés</a>). Innen:</p>
+  <ul>
+    <li>látható, <strong>melyik feature hol tart</strong> (melyik lépés kész, melyik fut éppen, melyik vár);</li>
+    <li>lehet <strong>indítani vagy megállítani</strong> a kézi és az automatikus léptetést;</li>
+    <li>lehet <strong>válaszolni az ügynök <code>🛑 KÉRDÉS:</code> jelzéseire</strong> (lásd: <a href="#mikor-all-meg">Mikor áll meg az automata?</a>), így egy kérdés miatt megállt munka nem várakozik addig, amíg a gép elé ülünk;</li>
+    <li>meg lehet nézni a <strong>költségnaplót</strong> (melyik lépés hány tokenbe és mennyi időbe került) és a <strong>bizonyítékot</strong> (<a href="#lepes-2-6">6. lépés</a>).</li>
+  </ul>
+  <p><strong>A tervezés elve már most érvényes:</strong> minden állapot fájlban van – a terv, a Haladás, a napló –, nem egy futó program memóriájában vagy egy ügynök fejében. Ezért egy ilyen felületnek nem kell semmit „tudnia” a folyamatról: csak ki kell olvasnia és meg kell jelenítenie ezeket a fájlokat, a gombjai pedig ugyanazokat a <code>pnpm feature</code> parancsokat hívják, amelyeket kézzel is futtatunk.</p>
+
+  <h3 id="otlet-sanitize">Mentéstisztítás (sanitize)</h3>
+  <p>Ma a worktree-adatbázisok az éles adatbázis mentéséből töltődnek be, és ez a mentés <strong>valódi felhasználói adatokat</strong> tartalmaz (lásd: <a href="#buktato-eles-adat-fejleszto-gepen">éles adat a fejlesztő gépén</a>). A jövőbeli megoldás egy <a class="szo" href="#szo-sanitize">tisztító (sanitize)</a> lépés: <strong>mielőtt a mentés a fejlesztő gépére kerül</strong>, egy szkript kicseréli vagy elrejti benne a szenzitív adatokat:</p>
+  <ul>
+    <li><strong>e-mail-címek</strong>: például <code>felhasznalo-1234@pelda.invalid</code> formájú, kitalált címekre cserélve;</li>
+    <li><strong>nevek</strong>: kitalált vagy sorszámozott nevekre cserélve („Tesztelő 1234”);</li>
+    <li><strong>személyes haladási adatok</strong>: ki mit tanult, mikor, milyen eredménnyel – ezek összekeverve vagy a személyhez nem köthető formában.</li>
+  </ul>
+  <p>A lényeg, hogy az adatbázis <strong>szerkezete és mennyisége ugyanaz maradjon</strong> (így a migrációk és a tesztek ugyanúgy valósághű körülmények között futnak, és a <a href="#kiemelt-mentes-proba">mentéspróba</a> is működik), de <strong>senkit ne lehessen azonosítani</strong> belőle.</p>
+  <p><strong>Miért fontos ez?</strong> Két ok miatt. Az egyik az <strong>adatvédelem</strong>: a felhasználók azért adták meg az adataikat, hogy az alkalmazást használják, nem azért, hogy fejlesztői gépeken másolatok keringjenek róluk; az adatvédelmi szabályok (például a GDPR) is azt várják el, hogy személyes adat csak oda kerüljön, ahol tényleg szükség van rá. A másik egy nagyon is hétköznapi kockázat: <strong>egy elveszett vagy ellopott laptop</strong>. Ha a gépen ott van az éles adatbázis teljes másolata, egy ilyen eset egyben adatszivárgás is. Tisztított mentésnél ugyanez az eset csak egy kellemetlen géppótlás. Az ötlet most nem sürgős, mert egyetlen fejlesztő dolgozik a saját gépén, de minél több gépre kerül a mentés, annál fontosabb lesz.</p>
+
+  <h3 id="otlet-mutacios-teszt">Mutációs teszt rendszeresen</h3>
+  <p>A <a href="#fogalom-mutacios-teszt">mutációs teszt</a> (JavaScriptben a Stryker eszközzel) rendszeres, ütemezett futtatása a fontos részeken – például hetente, vagy egy nagyobb funkció lezárása után. Ez a legjobb fegyver a gyengített tesztek ellen, de lassú és drága, ezért nem a commitok mellé, hanem külön, időnként való. Részletesen lásd a <a href="#lepes-2-5">tesztőrről szóló 5. lépést</a> (a védelem 4. rétege).</p>
+</section>
+
+<!-- ===================== FOGALOMTÁR ===================== -->
+<section id="fogalomtar">
+  <h2>Fogalomtár</h2>
+  <dl>
+    <dt id="szo-al-ugynok">Al-ügynök</dt>
+    <dd>Külön ügynök, akit a fő ügynök egy körülhatárolt feladattal elküld. Saját, üres kontextussal (munkamemóriával) indul, sokat olvashat, de csak egy rövid jelentést ad vissza – így a fő ügynök munkamemóriája tiszta marad. <a class="vissza" href="#fogalom-al-ugynok">↩ a szövegben</a></dd>
+
+    <dt id="szo-aranyfajl">Aranyfájl (golden file)</dt>
+    <dd>Elmentett, „helyesnek” elfogadott kimenet, amelyhez a tesztek a program aktuális kimenetét hasonlítják; eltérésnél a teszt piros. Az <code>UPDATE_GOLDEN=1</code> felülírja az aktuális kimenettel – ez jogos, ha a kimenet szándékosan változott, de ha hibás, a hibát menti el helyesként. Ezért a tesztőr minden aranyfájl-változást listáz. <a class="vissza" href="#fogalom-aranyfajl">↩ a szövegben</a></dd>
+
+    <dt id="szo-bizonyitek">Bizonyíték</dt>
+    <dd>Gép által előállított összeállítás, amelyből gyorsan és megbízhatóan látszik, hogy minden feltétel teljesül: K-lefedettség (melyik teszt, piros volt-e előtte, mi most), a teljes tesztkészlet eredménye, a tesztőr jelentése, képernyőképek és a független átnéző jelentése. Nem az ügynök írja, hanem egy szkript (<code>pnpm feature evidence &lt;név&gt;</code>) futtatja a teszteket és írja a terv Bizonyíték részébe; merge-kor a szöveges összefoglaló a merge commit üzenetébe kerül. <a class="vissza" href="#fogalom-bizonyitek">↩ a szövegben</a></dd>
+
+    <dt id="szo-blueprint">Blueprint (szkriptelt vezénylés)</dt>
+    <dd>A Stripe elnevezése arra, amikor az ügynököket nem egy másik LLM vezényli, hanem egy sima program, rögzített recepttel. Nálunk: induló ellenőrzés → friss beszélgetés egy tervlépésre → a szkript maga ellenőriz (commit, Haladás, zöld tesztek) → következő kör vagy megállás. Előnye, hogy a vezénylésnek nincs tokenköltsége, és az LLM mindig csak egy lépésnyi munkát lát, tiszta asztallal. <a class="vissza" href="#miert-olcsobb">↩ a szövegben</a></dd>
+
+    <dt id="szo-branch">Branch (ág)</dt>
+    <dd>A kód egy párhuzamos fejlődési ága a verziókezelőben, ahol a munka a fő ágtól, a mastertől elkülönítve folyhat, és csak a végén olvad be. Nálunk funkciónál <code>feature/&lt;név&gt;</code>, javításnál <code>fix/&lt;név&gt;</code> a neve, és ugyanilyen nevű terv tartozik hozzá a <code>docs/features/</code> vagy <code>docs/fixes/</code> mappában. <a class="vissza" href="#fogalom-branch">↩ a szövegben</a></dd>
+
+    <dt id="szo-crontab">Crontab (időzített feladat)</dt>
+    <dd>A szerver beállítása, amely egy parancsot adott időközönként (pl. minden éjjel 3-kor) magától lefuttat; a <code>cron</code> háttérprogram figyeli az órát. Ezzel kell beállítani a napi mentést. <a class="vissza" href="#fogalom-crontab">↩ a szövegben</a></dd>
+
+    <dt id="szo-csak-olvasasi-jog">Csak olvasási jog</dt>
+    <dd>Beállítás, amellyel egy (al-)ügynök csak fájlokat nyithat meg és kereshet, de nem írhat, nem futtathat parancsot és nem módosíthat semmit. Nem kérés, hanem az elérhető eszközök korlátozása; a független átnéző így dolgozik. <a class="vissza" href="#fogalom-csak-olvasasi-jog">↩ a szövegben</a></dd>
+
+    <dt id="szo-diff">Diff</dt>
+    <dd>Két állapot közötti különbség soronként: mi került be (<code>+</code>) és mi került ki (<code>-</code>). A branch diffje a masterhez képest pontosan megmutatja, mit változtatott a munka; a független kódátnéző ezt kapja. <a class="vissza" href="#fogalom-diff">↩ a szövegben</a></dd>
+
+    <dt id="szo-docker-kontener">Docker-konténer</dt>
+    <dd>Elzárt kis környezet, amelyben egy program (nálunk egy Postgres-adatbázisszerver) a gép többi részétől elválasztva fut; egy paranccsal indítható, leállítható és nyomtalanul eldobható, a benne lévő adatokkal együtt. Nálunk minden worktree-hely saját konténert kap saját adatbázisporttal, az éles adatbázis napi mentéséből feltöltve; a <code>pnpm feature finish</code> eldobja. <a class="vissza" href="#fogalom-docker-kontener">↩ a szövegben</a></dd>
+
+    <dt id="szo-dump">Dump (adatbázis-mentés fájlba)</dt>
+    <dd>Az adatbázis teljes tartalmának (szerkezet és adatok) kiírása egyetlen fájlba, Postgresnél a <code>pg_dump</code> paranccsal; a fájlból egy üres adatbázisba minden visszatölthető. Nálunk a napi éles mentés egyszerre biztonsági mentés és a worktree-adatbázisok, valamint a valós adatos smoke forrása, ezért minden feature-indítás egyben a mentés visszatöltési próbája. <a class="vissza" href="#fogalom-dump">↩ a szövegben</a></dd>
+
+    <dt id="szo-ears">EARS / HA–AKKOR forma</dt>
+    <dd>Bevált mondatforma elfogadási feltételekhez (az Amazon Kiro is használja): „HA [ez a helyzet], AKKOR a rendszer [ezt csinálja].” Minden ilyen mondatból közvetlenül teszt írható, és felszínre hozza a hiányzó döntéseket. <a class="vissza" href="#fogalom-ears">↩ a szövegben</a></dd>
+
+    <dt id="szo-elfogadasi-feltetel">Elfogadási feltétel</dt>
+    <dd>Olyan mondat, amely leírja, hogyan viselkedik a rendszer egy adott helyzetben, és amelyről egyértelműen eldönthető, hogy teljesül-e. A terv „Kész, ha…” listája ilyenekből áll, sorszámozva (K1, K2, …). <a class="vissza" href="#fogalom-elfogadasi-feltetel">↩ a szövegben</a></dd>
+
+    <dt id="szo-expand-contract">Expand/contract (bővítés, majd szűkítés)</dt>
+    <dd>Módszer romboló adatbázis-változtatásokra: a változtatást több, külön élesített lépésre bontjuk, és a romboló rész a végére kerül. Előbb hozzáadjuk az újat a régi mellé (a kód mindkettőbe ír, az újból olvas), és csak napokkal később, külön élesítéssel és jóváhagyással töröljük a régit. Több munka, de minden pillanatban van visszaút; Postgresre a pgroll automatizálja. <a class="vissza" href="#fogalom-expand-contract">↩ a szövegben</a></dd>
+
+    <dt id="szo-hook">Hook (horog)</dt>
+    <dd>Kis szkript, amelyet a rendszer magától lefuttat bizonyos pillanatokban, akár akarja az ügynök, akár nem: amikor az ügynök be akarja fejezni a munkát (Stop hook), mielőtt egy eszközt használna (PreToolUse), vagy mielőtt létrejönne egy commit (a git pre-commit hookja). Ha a hook „nem”-et mond, a művelet nem történik meg, és az üzenete visszakerül az ügynökhöz. Különbség a kéréshez képest: mint a beléptetőkapu a „Kérjük, ne lépjen be” táblához képest. <a class="vissza" href="#fogalom-hook">↩ a szövegben</a></dd>
+
+    <dt id="szo-hozzaado-rombolo">Hozzáadó és romboló migráció</dt>
+    <dd>A migrációk két fajtája. Hozzáadó: új tábla, oszlop vagy index; semmi nem vész el, és a régi kód az új szerkezettel is működik. Romboló: törlés, átnevezés, típusváltás, adattörlés; adat veszhet el, és a régi kód már nem működik. Kívülről egyformák, ezért a szkript kulcsszavak (<code>DROP</code>, <code>DELETE</code>, <code>RENAME</code>, <code>ALTER … TYPE</code>) alapján jelöli meg a rombolókat. Javasolt szabály: egy feature-ben csak hozzáadó lehet. <a class="vissza" href="#fogalom-hozzaado-rombolo">↩ a szövegben</a></dd>
+
+    <dt id="szo-kapu">Kapu</dt>
+    <dd>Olyan pont a folyamatban, ahol a munka megáll, és csak akkor mehet tovább, ha az ember kifejezetten rábólintott. Az első kapu a terv jóváhagyása. <a class="vissza" href="#fogalom-kapu">↩ a szövegben</a></dd>
+
+    <dt id="szo-kezbesito-jegyzet">Kézbesítő jegyzet (a terv „Haladás” része)</dt>
+    <dd>A terv végén lévő rész, amelyet minden ügynök a munkája végén, még a commit előtt kitölt: melyik lépés kész, milyen tesztkimenettel, mi van folyamatban, és „Amit érdemes tudni” címmel a munka közben kiderült meglepetések. Olyan, mint a kórházi műszakátadó napló: a következő ügynök nem emlékszik az előző beszélgetésre, csak arra, ami ide le van írva. <a class="vissza" href="#fogalom-kezbesito-jegyzet">↩ a szövegben</a></dd>
+
+    <dt id="szo-kontextus">Kontextus</dt>
+    <dd>Az ügynök munkamemóriája, mint egy véges méretű íróasztal: minden, amit elolvas, rákerül. Ha megtelik, a régebbi részek összefoglalódnak és részletek vesznek el; már előtte is romlik a minőség, ha sok rajta a lényegtelen. Ökölszabály: 40–60% telítettségnél érdemes megállni. <a class="vissza" href="#fogalom-kontextus">↩ a szövegben</a></dd>
+
+    <dt id="szo-merge">Merge (beolvasztás)</dt>
+    <dd>Az a művelet, amellyel egy branch változásai bekerülnek a fő ágba, a masterbe. Nálunk merge-kor a branch terve törlődik; az élő tudás átkerül a tartós doksikba, a terv a git történetben visszakereshető. <a class="vissza" href="#fogalom-merge">↩ a szövegben</a></dd>
+
+    <dt id="szo-merge-commit">Merge commit (beolvasztó commit)</dt>
+    <dd>Különleges, kétszülős commit, amely jelzi, hogy itt olvadt be egy branch; a git <code>--no-ff</code> kapcsolója kényszeríti ki. Nálunk megőrzi a lépéscommitok sorrendjét, és az üzenetébe kerül a bizonyíték összefoglalója, amely így a terv törlése után is megmarad. <a class="vissza" href="#fogalom-merge-commit">↩ a szövegben</a></dd>
+
+    <dt id="szo-migracio">Migráció</dt>
+    <dd>Kis program, amely az adatbázis szerkezetét módosítja (új tábla vagy oszlop, átnevezés, törlés, típusváltás). A kóddal együtt utazik, és élesítéskor az éles adatbázison fut le. Lehet hozzáadó vagy romboló; az adat szinte mindig a romboló migrációknál vész el. <a class="vissza" href="#fogalom-migracio">↩ a szövegben</a></dd>
+
+    <dt id="szo-mutacios-teszt">Mutációs teszt</dt>
+    <dd>Egy eszköz szándékosan apró hibákat tesz a kódba (pl. <code>hossz &gt;= 2</code> helyett <code>hossz &gt; 2</code>), és megnézi, észreveszik-e a tesztek. Ha egyik teszt sem pirosodik, a tesztek gyengék. A legjobb fegyver a gyengített tesztek ellen, de lassú és drága, ezért csak időnként fut, a fontos részeken; JavaScriptben a Stryker végzi. Nálunk státusza: „később”. <a class="vissza" href="#fogalom-mutacios-teszt">↩ a szövegben</a></dd>
+
+    <dt id="szo-piros-zold">Piros–zöld teszt (red/green)</dt>
+    <dd>Tesztelési módszer, amelyben a teszt a kód előtt készül egy HA–AKKOR mondatból, és kétszer fut: a kód előtt pirosnak kell lennie (ez bizonyítja, hogy a teszt képes bukni, tehát tényleg figyel valamire – mint a füstjelző tesztgombja), a kód után zöldnek. Mindkét kimenet bekerül a Haladásba bizonyítékként. <a class="vissza" href="#fogalom-piros-zold">↩ a szövegben</a></dd>
+
+    <dt id="szo-pre-commit-hook">Pre-commit hook</dt>
+    <dd>A git saját hookja, amely minden commit előtt lefut – embernél és ügynöknél egyaránt. Nálunk a teljes ellenőrzést futtatja (<code>pnpm test</code>, típusellenőrzés, lint, tesztőr); ha bármi piros, nincs commit, így a master mindig zöld. A <code>git commit --no-verify</code> kiskaput tiltó szabály zárja le az ügynök előtt. <a class="vissza" href="#kapu-pre-commit">↩ a szövegben</a></dd>
+
+    <dt id="szo-ralph-ciklus">Ralph-ciklus</dt>
+    <dd>Geoffrey Huntley módszere: egy szkript újra és újra elindít egy friss ügynököt ugyanazzal a feladatleírással, és minden kör egy tételt csinál meg a tervből. Nálunk ez az automatikus léptetés (<code>pnpm feature run &lt;név&gt; --auto</code>), amely kapcsolható: kézi léptetéssel is lehet dolgozni. <a class="vissza" href="#fogalom-ralph-ciklus">↩ a szövegben</a></dd>
+
+    <dt id="szo-rebase">Rebase (áthelyezés)</dt>
+    <dd>A branch commitjainak átrakása a master mostani végére, mintha a munka a mostani állapotból indult volna; a commitok tartalma ugyanaz marad, csak az alapjuk friss. Nálunk a beolvasztó szkript végzi, és utána a teljes tesztkészlet újra lefut, hogy kiderüljön, a feature a mai masterrel együtt is működik-e. <a class="vissza" href="#fogalom-rebase">↩ a szövegben</a></dd>
+
+    <dt id="szo-rollback">Rollback (visszaállás)</dt>
+    <dd>Visszatérés a korábbi verzióra, ha az új hibás. A meglévő élesítő szkript tudja, de megtagadja, ha közben megváltozott az adatbázis szerkezete. Ha egy feature-ben csak hozzáadó migráció van, a régi kód az új szerkezettel is működik, és a visszaállás biztonságos; az expand/contract szabály valódi célja ez. <a class="vissza" href="#fogalom-rollback">↩ a szövegben</a></dd>
+
+    <dt id="szo-sanitize">Sanitize (mentéstisztítás)</dt>
+    <dd>Lépés, amely a mentésben a szenzitív adatokat (e-mail-címek, nevek, személyes haladási adatok) kicseréli vagy elrejti, mielőtt a mentés a fejlesztő gépére kerül; a szerkezet és a mennyiség megmarad, de senki nem azonosítható. Nálunk jövőbeli ötlet; adatvédelmi okból és egy elveszett laptop kockázata miatt fontos. <a class="vissza" href="#otlet-sanitize">↩ a szövegben</a></dd>
+
+    <dt id="szo-session">Session (munkamenet)</dt>
+    <dd>Egy beszélgetés az ügynökkel, saját kontextussal. Új session indításakor az asztal üres, az ügynök nem emlékszik az előző beszélgetésre – csak arra, ami fájlokban (pl. a tervben vagy a CLAUDE.md-ben) le van írva. <a class="vissza" href="#fogalom-kontextus">↩ kapcsolódó: kontextus</a></dd>
+
+    <dt id="szo-meret">S/M/L méret</dt>
+    <dd>A feladat nagyságának besorolása, amely eldönti, mennyi tervezés kell hozzá. A méret csak a fájl részletességét szabja meg; a mappát és a branchet a típus (funkció vagy javítás) dönti el. S (kicsi): rövid fájl (hibajavításnál a négyrészes javítási leírás), külön jóváhagyási kör nélkül, ha a tulajdonos szóban rábólintott, utána rögtön megvalósítás. M (közepes): rövid terv céllal, lépésekkel és „Kész, ha” listával. L (nagy): kutatás, majd teljes terv. <a class="vissza" href="#lepes-1-2">↩ a szövegben</a></dd>
+
+    <dt id="szo-sirkotabla">Sírkőtábla</dt>
+    <dd>A szándékosan, okkal törölt tesztek listája a projekt tesztdokumentációjában. A jogos törlést (pl. egy kivezetett funkcióét) indoklással ide jegyezzük be, és a tesztőr átengedi; ami nincs a táblán, az gyanús eltűnés. <a class="vissza" href="#fogalom-sirkotabla">↩ a szövegben</a></dd>
+
+    <dt id="szo-smoke-teszt">Smoke-teszt (füstpróba)</dt>
+    <dd>Gyors, felületes ellenőrzés: elindul-e, válaszol-e, betölt-e a főoldal. A név onnan jön, hogy bekapcsolod a gépet, és megnézed, nem jön-e belőle füst. Nálunk két ponton fut: élesítés előtt (javaslat szerint az éles adatbázis napi mentéséből készült másolaton, hogy a migráció valódi adatokon is kipróbálódjon) és élesítés után, csak olvasó Playwright-úttal. <a class="vissza" href="#fogalom-smoke-teszt">↩ a szövegben</a></dd>
+
+    <dt id="szo-staging">Staging (előélesítő környezet)</dt>
+    <dd>Harmadik környezet a dev és az éles között, ugyanolyan, mint az éles, csak felhasználók nélkül; itt az élesítést élesítés előtt ki lehet próbálni. Egy fejlesztőnek többe kerül, mint amennyit hoz (szerver, adatbázis, Auth0, tartalom karbantartása), ezért nálunk a valós adatos smoke a köztes megoldás. <a class="vissza" href="#fogalom-staging">↩ a szövegben</a></dd>
+
+    <dt id="szo-stop-hook">Stop hook</dt>
+    <dd>A Claude Code hookja, amely akkor fut, amikor az ügynök késznek mondja magát és meg akar állni. Nálunk lefuttatja a típusellenőrzést és az érintett rész gyors tesztjeit; ha valami piros, az ügynök nem állhat meg, hanem visszakapja a hibaüzenetet. A harmadik visszaküldés után megállhat, de be kell írnia a Haladásba, mi maradt piros. <a class="vissza" href="#kapu-stop-hook">↩ a szövegben</a></dd>
+
+    <dt id="szo-terv">Terv</dt>
+    <dd>Írásos dokumentum, amelyből egy ügynök találgatás nélkül meg tudja valósítani a feladatot. Részei: „Cél és rögzített döntések”, „Mi van meg, mi hiányzik”, „Lépések” (mindegyikhez ellenőrzéssel), „Kész, ha…” (sorszámozott HA–AKKOR feltételek), „Nyitott kérdések”, és L méretnél „Telepítés”. Jóváhagyás után a fejlécében „✅ jóváhagyva” áll. Az ember figyelme elsősorban erre megy, mert itt a legolcsóbb javítani. <a class="vissza" href="#lepes-1-1">↩ a szövegben</a></dd>
+
+    <dt id="szo-tesztor">Tesztőr</dt>
+    <dd>Szkript, amely a branch tesztjeit összeveti a masterével, és elbukik, ha csökkent a tesztek száma, ha új <code>.skip</code> vagy <code>.only</code> került be, vagy ha egy teszt eltűnt, és nincs a sírkőtáblán. A nehezen észrevehető formákat (gyengítés, hozzáigazítás) nem tiltja, hanem listázza: a módosult meglévő tesztek és aranyfájlok bekerülnek a bizonyítékba. A pre-commit kapuban és az automata ellenőrzésében fut. <a class="vissza" href="#fogalom-tesztor">↩ a szövegben</a></dd>
+
+    <dt id="szo-worktree">Worktree (munkakönyvtár)</dt>
+    <dd>Egy branch saját munkakönyvtárban, vagyis ugyanabból a repóból nyitott második mappa, amelyben egy másik branch van kint – ugyanannak a repónak két ablaka: a commitok a közös git történetben látszanak, de a fájlok nem keverednek. Így két ügynök két branchen párhuzamosan dolgozhat, vagy az ügynök dolgozik, az ember közben mást néz. Nálunk a worktree-k a <code>.claude/worktrees/&lt;név&gt;</code> alatt vannak, és a kódon kívül a közös dolgokat is szét kell választani: mindegyik saját helyi Docker-adatbázist (az éles adatbázis napi mentéséből, saját adatbázisporttal) és saját portokat kap (egy fix helysorszámból, amelynek portjai az Auth0-ban előre be vannak jegyezve; egyszerre legfeljebb 3 hely), és saját <code>pnpm install</code>-t. Létrehozza: <code>pnpm feature start &lt;név&gt;</code>, lezárja (a Docker-adatbázist is eldobva): <code>pnpm feature finish &lt;név&gt;</code> (ezek még tervben vannak). <a class="vissza" href="#fogalom-worktree">↩ részletesen a 2. szakaszban</a> · <a class="vissza" href="#elotekintes-worktree">↩ első említés</a></dd>
+  </dl>
+</section>
+
+<!-- ===================== FORRÁSOK ===================== -->
+<section id="forrasok">
+  <h2>Források</h2>
+  <ul>
+    <li>Anthropic: <a href="https://code.claude.com/docs/en/best-practices">Claude Code best practices</a></li>
+    <li>HumanLayer / Dex Horthy: <a href="https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/ace-fca.md">Advanced Context Engineering for Coding Agents</a></li>
+    <li>Harper Reed: <a href="https://harper.blog/2025/02/16/my-llm-codegen-workflow-atm/">My LLM codegen workflow</a></li>
+    <li>Birgitta Böckeler (Thoughtworks): <a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Spec-driven development tools</a></li>
+    <li>Amazon Kiro: <a href="https://kiro.dev/docs/specs/concepts">Specs – concepts</a> (elfogadási feltételek EARS / HA–AKKOR formában; funkciónkénti <code>.kiro/specs/</code> mappa)</li>
+    <li>Simon Willison: <a href="https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/">Red/green TDD</a> (előbb a teszt, piros, aztán zöld)</li>
+    <li>Kent Beck: <a href="https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes">Augmented coding: beyond the vibes</a> (tesztvezérelt munka ügynökkel; az ügynök, amely törölte a tesztet)</li>
+    <li>Clayton Farr: <a href="https://claytonfarr.github.io/ralph-playbook">Ralph playbook</a> (Geoffrey Huntley Ralph-ciklusa: friss ügynök körönként, egy tétel körönként)</li>
+    <li>Stripe: <a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents">Minions – Stripe's one-shot, end-to-end coding agents</a> (blueprint: szkriptelt, rögzített receptű vezénylés)</li>
+    <li>Meta Engineering: <a href="https://engineering.fb.com/2025/09/30/security/llms-are-the-key-to-mutation-testing-and-better-compliance/">LLMs are the key to mutation testing and better compliance</a> (mutációs teszt; a lefedettség alapján a tesztek fele értéktelennek tűnt volna)</li>
+    <li>Stryker Mutator: <a href="https://stryker-mutator.io/">stryker-mutator.io</a> (mutációs teszt JavaScripthez)</li>
+    <li>Xata: <a href="https://xata.io/blog/pgroll-expand-contract">pgroll – expand/contract</a> (romboló adatbázis-változtatás szétbontása visszaállítható lépésekre; a pgroll ezt Postgresre automatizálja)</li>
+    <li>GitHub Spec Kit: <a href="https://github.com/github/spec-kit">github/spec-kit</a> (funkciónként saját <code>specs/</code> mappa és azonos nevű branch)</li>
+  </ul>
+</section>
+
+</div>
+</main>
+</div>
+
+<script>
+  // Tartalomjegyzék: az éppen olvasott rész kiemelése.
+  (function () {
+    var links = document.querySelectorAll('nav#tartalom a[href^="#"]');
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var targets = Object.keys(map).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!('IntersectionObserver' in window)) return;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (a) { a.classList.remove('aktiv'); });
+          map[e.target.id].classList.add('aktiv');
+        }
+      });
+    }, { rootMargin: '0px 0px -75% 0px' });
+    targets.forEach(function (t) { obs.observe(t); });
+  })();
+</script>
+</body>
+</html>
