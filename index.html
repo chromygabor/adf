@@ -941,7 +941,7 @@
       <p class="doboz-cim">A példán: a jegyzetkeresés tervének Haladás része</p>
       <p><strong>Haladás</strong></p>
       <ol>
-        <li><strong>1. lépés: keresés-végpont.</strong> ✅ Kész (12-17). K1–K3 teszt zöld: backend e2e, <code>notes-search</code> → 6 teszt, 6 zöld. <em>Amit érdemes tudni:</em> a jegyzet címe és szövege két külön mezőben van (<code>title</code> és <code>body</code>), és a régi kód csak a <code>title</code>-t indexelte; most mindkettőben keresünk. Ez a terv írásakor nem volt világos.</li>
+        <li><strong>1. lépés: keresés-végpont.</strong> ✅ Kész (12-17). A <code>jegyzet-kereses/K1</code>–<code>K3</code> jelölésű tesztek zöldek: backend e2e, <code>notes-search</code> fájl → 6 teszt, 6 zöld. <em>Amit érdemes tudni:</em> a jegyzet címe és szövege két külön mezőben van (<code>title</code> és <code>body</code>), és a régi kód csak a <code>title</code>-t indexelte; most mindkettőben keresünk. Ez a terv írásakor nem volt világos.</li>
         <li><strong>2. lépés: előzmények-végpont.</strong> ⏳ Folyamatban. A végpont kész, a K5 teszt (más felhasználó keresése nem látszik) még piros. Gyanú: a lekérdezés nem szűr felhasználóra.</li>
       </ol>
     </aside>
@@ -976,10 +976,22 @@
       <li><strong>Az ügynök kérdést írt a Haladásba.</strong> Az 1. szakasz szabálya szerint (<a href="#buktato-terv-csendben-valtozik">a terv nem változhat csendben</a>) ha a terv valamelyik pontja nem tartható, az ügynök megáll és kérdez. Ehhez egy egyezményes jelölést használ, például <code>🛑 KÉRDÉS:</code>, amelyet a szkript felismer, és ilyenkor nem indít új kört.</li>
       <li><strong>Ugyanaz a lépés kétszer nem sikerült.</strong> (Erről lent, a <a href="#buktato-ket-sikertelen-javitas">két sikertelen javítás</a> buktatójánál.)</li>
       <li><strong>A tesztek a lépés után pirosak maradtak.</strong></li>
-      <li><strong>Elfogyott a keret.</strong> Lépésenként és összesen is van felső határ a körök számára és a költségre. A Claude parancssori eszközében erre a <code>--max-turns</code> (legfeljebb hány kört futhat egy beszélgetés) és a <code>--max-budget-usd</code> (legfeljebb mennyi dollárt költhet) kapcsoló való. <strong>Automatikus módot csak megadott kerettel lehet indítani</strong>, hogy egy elszabadult futás ne égethessen el korlátlan pénzt. <a class="cimke projektprofil" href="#profil-keret">⚙ projektprofil: költségkeret</a></li>
+      <li><strong>Elfogyott a keret.</strong> Lépésenként és összesen is van felső határ a körök számára és a költségre. A Claude parancssori eszközében erre a <code>--max-turns</code> (legfeljebb hány kört futhat egy beszélgetés) és a <code>--max-budget-usd</code> (legfeljebb mennyi dollárt költhet) kapcsoló való. <strong>Automatikus módot csak megadott kerettel lehet indítani</strong>, hogy egy elszabadult futás ne égethessen el korlátlan pénzt. A keret projektbeállítás; amíg a projektben még nincs beállítva, az automata csak akkor indul, ha az indításkor kifejezetten megadjuk (lásd lent: <a href="#keret-kezi-futasokbol">Honnan jön a keret?</a>). <a class="cimke projektprofil" href="#profil-keret">⚙ projektprofil: költségkeret</a></li>
       <li><strong>Veszélyes elemhez ért.</strong> Ha a következő lépés adatbázis-migrációt vagy adattörlést tartalmaz (amit az 1. szakasz <a href="#lepes-1-5">átnézője</a> megjelölt a tervben), az automata mindig megáll, és az emberre vár.</li>
     </ol>
     <p>Minden kör után a szkript egy naplóba írja, melyik lépés <strong>hány tokenbe és mennyi időbe</strong> került. Így néhány futás után valós számaink lesznek arról, mennyibe kerül egy funkció, és nem kell becsülgetni. Megálláskor a szkript értesítést is küldhet, hogy ne kelljen folyamatosan figyelni.</p>
+
+    <h4 id="keret-kezi-futasokbol">Honnan jön a keret? Előbb kézi futások, aztán szám</h4>
+    <p>Kézenfekvő volna a keretet (lépésenként legfeljebb hány kör és mennyi pénz, egy egész feature-re összesen mennyi) már az első napon beírni. Csakhogy egy új projektben <strong>senki nem tudja</strong>, mennyibe kerül egy lépés: függ a kódbázis méretétől, a tesztek futásidejétől, a tervek részletességétől és a választott modelltől. Egy kitalált szám vagy túl szűk (és az automata a jó futásokat is idő előtt leállítja), vagy túl bő (és akkor nem véd semmit).</p>
+    <p>Ezért a szabály ez:</p>
+    <ol>
+      <li><strong>A keret projektbeállítás, és kezdetben üres.</strong> A projektprofilban van a helye, nem a szkriptben és nem az egyes tervekben.</li>
+      <li><strong>Az első számok a kézi léptetésekből jönnek.</strong> Kézi léptetésnél is ugyanaz a szkript fut, és ugyanúgy naplózza minden lépés token- és időköltségét. Néhány feature után a naplóból látszik, mennyibe kerül egy tipikus lépés és egy tipikus feature.</li>
+      <li><strong>Csak ezután kerül sor a keret beállítására</strong>, a naplóban látott valós számok alapján (érdemes némi tartalékot hagyni, például a tipikus érték másfélszeresét). Később, ahogy gyűlnek az adatok, a keretet újra lehet hangolni.</li>
+      <li><strong>Amíg a keret üres, az automatikus mód nem indítható</strong> – vagy csak úgy, hogy az indításkor kifejezetten megadjuk a keretet (például <code>feature run jegyzet-kereses --auto --max-budget-usd 5</code>). Ez összhangban van a fenti szabállyal: automata soha nem fut keret nélkül; legfeljebb a keret nem a profilból, hanem az indító parancsból jön.</li>
+    </ol>
+    <p>Ugyanez a gondolat a modellre is érvényes. A projekt rögzít egy <a class="szo" href="#szo-alapmodell">alapmodellt</a>: azt a nyelvi modellt, amellyel alapértelmezésben minden beszélgetés és al-ügynök fut, hacsak egy lépés kifejezetten mást nem kér. Ez is projektenként választható, és a költségnapló itt is segít: ha kiderül, hogy egy-egy feladatfajta (például a kutatás) olcsóbb modellel is jól megy, azt a számok ismeretében érdemes átállítani. <a class="cimke projektprofil" href="#profil-modellvalasztas">⚙ projektprofil: alapmodell</a></p>
+    <p>Ez egyben jó ok arra is, hogy <a href="#buktato-automata-gyenge-lepes">kezdetben kézi léptetéssel</a> dolgozzunk: a kézi futások nemcsak a tervekbe vetett bizalmat építik, hanem a keret alapjául szolgáló számokat is ezek adják.</p>
 
     <aside class="doboz buktato" id="buktato-automata-gyenge-lepes">
       <p class="doboz-cim">Buktató és megoldás: az automata a gyenge lépéseken is átmegy</p>
@@ -1021,7 +1033,7 @@
       <p class="doboz-cim">A példán: a K3 piros–zöld úton</p>
       <p><strong>K3.</strong> HA nincs találat, AKKOR üres listát ad, nem hibát.</p>
       <ol>
-        <li><strong>Teszt:</strong> keresés az <code>xyzxyz</code> szóra; a válasz legyen üres lista, 200-as kóddal (a 200-as HTTP-kód azt jelenti: „rendben, sikeres kérés”).</li>
+        <li><strong>Teszt:</strong> <code>jegyzet-kereses/K3: nincs találat esetén üres listát ad</code> – a név elején a <a href="#fogalom-k-jeloles">K-jelölés</a> (a feature neve és a feltétel sorszáma), ebből párosítja majd a bizonyítékszkript a feltétellel. A teszt keres az <code>xyzxyz</code> szóra; a válasz legyen üres lista, 200-as kóddal (a 200-as HTTP-kód azt jelenti: „rendben, sikeres kérés”).</li>
         <li><strong>Futtatás:</strong> piros, mert a végpont még nem létezik (404-es kód: „nincs ilyen cím”). És ez jó, mert bizonyítja, hogy a teszt tud bukni.</li>
         <li><strong>A végpont megírása.</strong></li>
         <li><strong>Futtatás:</strong> zöld.</li>
@@ -1087,7 +1099,7 @@
     <aside class="doboz pelda" id="pelda-2-4">
       <p class="doboz-cim">A példán: a Stop hook visszaküldi az ügynököt</p>
       <p>Az ügynök a keresés-végponton dolgozik, és ezt írja: „Kész, a végpont elkészült.” Megpróbál megállni. A Stop hook lefut, és a K2 tesztje piros. Az ügynök ezt az üzenetet kapja vissza (szemléltető példa):</p>
-      <p><code>Még nem állhatsz meg: 1 teszt piros. notes-search › K2 2 karakter alatt hibát ad – várt: 400-as kód, kapott: 200-as kód, az összes jegyzettel.</code></p>
+      <p><code>Még nem állhatsz meg: 1 teszt piros. jegyzet-kereses/K2: 2 karakter alatt hibát ad – várt: 400-as kód, kapott: 200-as kód, az összes jegyzettel.</code></p>
       <p>A 400-as HTTP-kód azt jelenti: „hibás kérés”. Az ügynök tehát megtudja, hogy az egybetűs keresésre a végpont hiba helyett az összes jegyzetet adja vissza – pont azt, amit a K2 tilt. Nem áll meg, hanem kijavítja a hosszellenőrzést, és újra megpróbál megállni. Most minden zöld, a hook átengedi.</p>
     </aside>
 
@@ -1176,6 +1188,7 @@
     <h4 id="reteg-megjeloles">2. réteg: megjelölés – a nehezen észrevehető formákra</h4>
     <p>A <strong>gyengítést és a hozzáigazítást gép nem tudja megbízhatóan felismerni</strong>. Ráadásul egy meglévő teszt módosítása lehet teljesen jogos is: például átnevezünk egy függvényt, és a tesztben is át kell írni a nevét, vagy a terv szándékosan megváltoztat egy viselkedést.</p>
     <p>Ezért a szkript itt <strong>nem tilt, hanem listáz</strong>: „ezek a meglévő tesztek módosultak ezen a branchen”, és ugyanígy listázza az <strong>aranyfájl-változásokat</strong> is. A lista bekerül a bizonyítékba (<a href="#lepes-2-6">6. lépés</a>), és a független átnéző (<a href="#lepes-2-7">7. lépés</a>) meg az ember kiemelten megnézi.</p>
+    <p>A megítélésben sokat segít a tesztek nevében álló <a href="#fogalom-k-jeloles">K-jelölés</a> (például <code>jegyzet-kereses/K3: …</code>). Ha egy módosult teszt korábbi feature-ből származik, a jelöléséből vissza lehet keresni a git történetben annak a feature-nek a merge commitját, benne az eredeti feltétel pontos mondatával. Így eldönthető, hogy a módosítás az eredeti szándékot követi (jogos), vagy éppen ellene megy (gyanús). Ugyanezt teheti meg az ügynök is, <strong>mielőtt</strong> egy meglévő teszthez nyúl.</p>
     <p><strong>Miért nem tiltjuk egyszerűen?</strong> Mert túl sok a jogos eset, és a túl szigorú szabályt előbb-utóbb kikerülnénk – vagy az ügynök találna kiskaput, vagy mi magunk kapcsolnánk ki, mert folyton útban van. <strong>A cél az, hogy semmi ne maradjon rejtve, nem az, hogy minden lehetetlen legyen.</strong> Ha egy tesztmódosítás látható, és valaki ránéz, a csalás nem tud észrevétlen maradni.</p>
 
     <aside class="doboz pelda" id="pelda-2-5">
@@ -1221,7 +1234,7 @@
 
     <h4 id="bizonyitek-tartalma">A bizonyíték tartalma</h4>
     <ol>
-      <li><strong>Feltétel-lefedettség.</strong> Minden K-számhoz: melyik teszt vizsgálja, piros volt-e előtte (a <a href="#lepes-2-3">3. lépés</a> szerint), és mi az eredmény most.</li>
+      <li><strong>Feltétel-lefedettség.</strong> Minden K-számhoz: melyik teszt vizsgálja (a teszt nevében álló <a href="#tesztnev-szabaly">K-jelölés</a> alapján), piros volt-e előtte (a <a href="#lepes-2-3">3. lépés</a> szerint), és mi az eredmény most.</li>
       <li><strong>A teljes tesztkészlet eredménye</strong>: hány teszt futott, hány zöld.</li>
       <li><strong>A tesztőr jelentése</strong> (<a href="#lepes-2-5">5. lépés</a>): a módosult meglévő tesztek és aranyfájlok listája.</li>
       <li><strong>Képernyőképek a felületi változásokról.</strong> A Playwright mobil és asztali méretben is lefotózza az érintett képernyőt – a példában a keresőmezőt <em>találattal</em> és <em>találat nélkül</em> (ez utóbbin a K7 „Nincs ilyen jegyzet” feliratának kell látszania). Ez különösen ott fontos, ahol a <a href="#mikor-nem-kell-teszt">változás vizuális</a>, és nehéz rá HA–AKKOR tesztet írni.</li>
@@ -1237,21 +1250,48 @@
             <tr><th>Feltétel</th><th>Teszt</th><th>Piros volt?</th><th>Most</th></tr>
           </thead>
           <tbody>
-            <tr><td>K1</td><td><code>notes-search › K1 címben és szövegben keres</code></td><td>igen</td><td>zöld</td></tr>
-            <tr><td>K2</td><td><code>notes-search › K2 2 karakter alatt hibát ad</code></td><td>igen</td><td>zöld</td></tr>
-            <tr><td>K3</td><td><code>notes-search › K3 nincs találat esetén üres lista</code></td><td>igen</td><td>zöld</td></tr>
-            <tr><td>K4</td><td><code>notes-history › K4 az utolsó 5 keresés, legfrissebbel kezdve</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K1</td><td><code>jegyzet-kereses/K1: címben és szövegben keres</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K2</td><td><code>jegyzet-kereses/K2: 2 karakter alatt hibát ad</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K3</td><td><code>jegyzet-kereses/K3: nincs találat esetén üres listát ad</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K4</td><td><code>jegyzet-kereses/K4: az utolsó 5 keresést adja, legfrissebbel kezdve</code></td><td>igen</td><td>zöld</td></tr>
             <tr><td>K5</td><td><em>nincs teszt</em></td><td>—</td><td>⚠️ nincs teszt</td></tr>
-            <tr><td>K6</td><td><code>jegyzet-kereses › K6 2 betűre leszűkül a lista</code></td><td>igen</td><td>zöld</td></tr>
-            <tr><td>K7</td><td><code>jegyzet-kereses › K7 nincs találat felirat</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K6</td><td><code>jegyzet-kereses/K6: 2 betűre leszűkül a lista</code></td><td>igen</td><td>zöld</td></tr>
+            <tr><td>K7</td><td><code>jegyzet-kereses/K7: nincs találat esetén felirat jelenik meg</code></td><td>igen</td><td>zöld</td></tr>
           </tbody>
         </table>
       </div>
       <p>Az ember egy pillantással látja: a K5 – ráadásul egy adatvédelmi feltétel, lásd a <a href="#buktato-mi-ne-tortenjen">„mi ne történjen” buktatót</a> – nincs lefedve. A munka nem kész, akármit mond az ügynök.</p>
     </aside>
 
-    <p><strong>Hogyan tudja a szkript párosítani a feltételeket és a teszteket?</strong> Ehhez egy szabály kell: <strong>minden teszt nevében szerepel a K-szám, amelyet vizsgál</strong> – ahogy a fenti táblázatban: <code>notes-search › K2 2 karakter alatt hibát ad</code>. Így a szkript magától párosít, és <strong>piros jelzést ad, ha egy K-hoz nincs teszt</strong>. Hogy a K-szám pontosan hol áll a névben (a <code>describe</code> vagy az <code>it</code> szövegében, elején vagy végén), azt projektenként egyszer kell rögzíteni, hogy a szkript megtalálja. <a class="cimke projektprofil" href="#profil-tesztnevek">⚙ projektprofil: tesztnevek</a></p>
-    <p>Ez kicsit bürokratikusnak tűnhet – miért kell a teszt nevébe egy számot írni? De éppen ettől lesz <strong>gépileg ellenőrizhető a lefedettség</strong>, és ez köti össze a <a href="#lepes-2-3">3. lépés</a> „előbb a teszt” módszerét az 1. szakasz <a href="#ujdonsag-elfogadasi-feltetelek">feltétellistájával</a>. Az 1. szakaszban az átnéző a terv szintjén ellenőrizte, hogy minden K-t lefed-e egy lépés; itt a szkript a kód szintjén ellenőrzi, hogy minden K-hoz van-e teszt. A lánc így zárul: feltétel → lépés → teszt → bizonyíték.</p>
+    <p id="tesztnev-szabaly"><strong>Hogyan tudja a szkript párosítani a feltételeket és a teszteket?</strong> Ehhez egy szabály kell: <strong>minden teszt nevében szerepel a feature neve és a K-szám, amelyet vizsgál</strong>, ebben a formában: <code>&lt;feature-név&gt;/K&lt;szám&gt;: &lt;rövid leírás&gt;</code> – ahogy a fenti táblázatban: <code>jegyzet-kereses/K2: 2 karakter alatt hibát ad</code>. Ezt a jelölést hívjuk röviden <a class="szo" href="#szo-k-jeloles">K-jelölésnek</a>. Így a szkript magától párosít, és <strong>piros jelzést ad, ha egy K-hoz nincs teszt</strong>. Hogy miért kell a feature neve is, és miért nem elég a puszta K-szám, azt az alábbi buktató magyarázza el.</p>
+
+    <aside class="doboz fogalom" id="fogalom-k-jeloles">
+      <p class="doboz-cim">Fogalom: K-jelölés</p>
+      <p>A <a class="szo" href="#szo-k-jeloles">K-jelölés</a> a teszt nevének az az eleje, amely megmondja, <strong>melyik feature melyik elfogadási feltételét</strong> vizsgálja a teszt. Három része van: a feature neve (ugyanaz, mint a branch és a terv fájljának neve, például <code>jegyzet-kereses</code>), egy elválasztó (itt perjel), és a feltétel sorszáma a terv „Kész, ha…” listájából (például <code>K3</code>). Utána kettőspont és egy rövid, emberi leírás jön: <code>jegyzet-kereses/K3: nincs találat esetén üres listát ad</code>.</p>
+      <p>Úgy érdemes elképzelni, mint egy könyvtári jelzetet a könyv gerincén: a „K3” önmagában csak annyit mond, hogy „harmadik polc”, de hogy melyik teremben, azt a feature neve teszi hozzá. A kettő együtt már egyértelműen egy helyre mutat.</p>
+    </aside>
+
+    <p>A jelölés <strong>pontos formája</strong> projektenként változhat, mert a tesztkeretrendszertől függ. Van, ahol a perjel helyett szögletes zárójel a megszokott (<code>[jegyzet-kereses K3]</code>), van, ahol a tesztkeretrendszer külön címkét (angolul <em>tag</em>-et, vagyis a teszthez csatolt, szűrhető cédulát) kínál erre, és van, ahol a jelölés a <code>describe</code> (a tesztcsoport) szövegébe kerül, nem az <code>it</code> (az egyes teszt) szövegébe. A lényeg mindenhol ugyanaz: <strong>feature-név + K-szám, gépileg felismerhető formában</strong>. Hogy egy adott projektben pontosan hogyan néz ki, azt egyszer kell rögzíteni, hogy a szkript megtalálja. <a class="cimke projektprofil" href="#profil-tesztnevek">⚙ projektprofil: tesztnevek</a></p>
+
+    <aside class="doboz buktato" id="buktato-k-szam-utkozes">
+      <p class="doboz-cim">Buktató és megoldás: a K-számok ütközése a merge után</p>
+      <p><strong>A buktató:</strong> a K-számok csak <strong>egyetlen terven belül</strong> érvényesek. A jegyzetkeresés tervében a K3 azt jelenti, hogy „HA nincs találat, AKKOR üres listát ad”. Csakhogy a terv a merge-kor törlődik (lásd: <a href="#miert-torlodik">Miért törlődik a terv a merge-kor?</a>), a tesztek viszont maradnak. A következő feature tervében megint lesz K1, K2, K3 – és megint lesz hozzájuk teszt. Ha a tesztek nevében csak a K-szám állna, fél év múlva öt különböző „K3” lenne a tesztkészletben, öt különböző feature-ből, és <strong>senki nem tudná, melyik melyik tervhez tartozott</strong>. Sőt, a bizonyítékszkript is összekeverhetné őket: egy régi „K3” teszt lefedettnek mutathatná egy új terv K3-át, holott egészen mást vizsgál.</p>
+      <p><strong>A megoldás (döntés): a feature neve is bekerül a jelölésbe.</strong> Nem <code>K3: …</code>, hanem <code>jegyzet-kereses/K3: nincs találat esetén üres listát ad</code>. Ennek több haszna is van:</p>
+      <ul>
+        <li><strong>A név egyedi marad.</strong> Két feature neve nem lehet azonos (a branch neve is az), így a <code>jegyzet-kereses/K3</code> és egy későbbi <code>cimke-szures/K3</code> soha nem keveredik össze. A bizonyítékszkript is csak a saját feature-je jelöléseit keresi.</li>
+        <li><strong>Fél év múlva is látszik, melyik feature hozta a tesztet.</strong> Aki a tesztkészletet olvassa, a névből tudja, honnan jött.</li>
+        <li><strong>Visszakereshető az eredeti mondat.</strong> A merge commit üzenetében lévő <a href="#bizonyitek-helye">bizonyíték</a> ugyanezeket a jelöléseket használja. Ha valaki tudni akarja, mi volt pontosan a <code>jegyzet-kereses/K3</code> mondata, rákeres a git történetben (például <code>git log --grep "jegyzet-kereses/K3"</code>), és megtalálja a merge commitot, benne a feltétellel.</li>
+        <li><strong>A jövőbeli ügynöknek is segít.</strong> Mielőtt egy ügynök módosít egy meglévő tesztet, a jelölésből visszakeresheti, <strong>mi volt az eredeti szándék</strong>. Így kisebb az esélye, hogy jóhiszeműen „hozzáigazítja” a tesztet a kódhoz (lásd a <a href="#lepes-2-5">tesztőr</a> lépését), mert látja, milyen feltételt véd.</li>
+      </ul>
+      <p><strong>Ára:</strong> a tesztnevek kicsit hosszabbak lesznek. Ez elfogadható ár azért, hogy a kapcsolat feltétel és teszt között a terv törlése után se vesszen el.</p>
+      <p><strong>Az elvetett lehetőségek, és miért vetettük el őket:</strong></p>
+      <ul>
+        <li><strong>Merge-kor lekerül a jelölés a tesztnevekről.</strong> Így tiszták maradnának a nevek, de a beolvasztáskor minden érintett tesztfájlt módosítani kellene (ami újabb hibalehetőség, és a tesztőr is minden ilyen tesztet „módosultként” jelezne), és ami fontosabb: <strong>a kapcsolat elvész</strong>, többé nem lehet visszakeresni, melyik feltételhez készült a teszt.</li>
+        <li><strong>Csak a K-szám marad, feature-név nélkül.</strong> Ez a legrövidebb, de pontosan a fenti buktatóba fut bele: <strong>idővel összekeverednek</strong> a különböző tervek azonos sorszámú feltételei.</li>
+      </ul>
+    </aside>
+
+    <p>Ez kicsit bürokratikusnak tűnhet – miért kell a teszt nevébe egy feature-nevet és egy számot írni? De éppen ettől lesz <strong>gépileg ellenőrizhető a lefedettség</strong>, és ez köti össze a <a href="#lepes-2-3">3. lépés</a> „előbb a teszt” módszerét az 1. szakasz <a href="#ujdonsag-elfogadasi-feltetelek">feltétellistájával</a>. Az 1. szakaszban az átnéző a terv szintjén ellenőrizte, hogy minden K-t lefed-e egy lépés; itt a szkript a kód szintjén ellenőrzi, hogy minden K-hoz van-e teszt. A lánc így zárul: feltétel → lépés → teszt → bizonyíték.</p>
 
     <h4 id="bizonyitek-helye">Hová kerül a bizonyíték, ha a terv merge-kor törlődik?</h4>
     <p>Az 1. szakaszban eldöntöttük, hogy a terv a merge-kor törlődik (lásd: <a href="#miert-torlodik">Miért törlődik a terv a merge-kor?</a>). Akkor mi lesz a bizonyítékkal, amely a terv része?</p>
@@ -1283,13 +1323,13 @@
     <ol>
       <li><strong>Minden K pontosan teljesül?</strong> Nem elég, hogy van rá teszt: a kód tényleg azt csinálja-e, amit a mondat állít? A K1 például „címében <em>vagy</em> szövegében” keres – a kód valóban mindkét mezőt nézi?</li>
       <li><strong>Erősek a tesztek?</strong> Nem tükrözik-e a kódot (lásd a <a href="#buktato-tukrozo-teszt">kódot tükröző teszt</a> buktatóját), és pontosan a feltételt ellenőrzik-e (lásd a <a href="#buktato-gyenge-ellenorzes">gyenge ellenőrzés</a> buktatóját)?</li>
-      <li><strong>A módosult meglévő tesztek jogosan módosultak?</strong> Ez a tesztőr listája (<a href="#reteg-megjeloles">5. lépés, 2. réteg</a>): itt dől el, hogy egy módosítás átnevezés vagy csalás volt.</li>
+      <li><strong>A módosult meglévő tesztek jogosan módosultak?</strong> Ez a tesztőr listája (<a href="#reteg-megjeloles">5. lépés, 2. réteg</a>): itt dől el, hogy egy módosítás átnevezés vagy csalás volt. Ha a módosult teszt egy korábbi feature-ből jön, a <a href="#fogalom-k-jeloles">K-jelöléséből</a> (például <code>cimke-szures/K2</code>) a merge commitok között visszakereshető, milyen feltételt védett eredetileg.</li>
       <li><strong>Van-e terven kívüli változás?</strong> Az ügynökök hajlamosak „ha már itt járok” alapon mást is átírni: rendbe tesznek egy szomszédos függvényt, átneveznek valamit, „javítanak” egy nem kapcsolódó részt. Ez kockázat, mert <strong>tervezetlen és ellenőrizetlen változás</strong> kerül be – senki nem hagyta jóvá, és nincs rá K-feltétel, tehát teszt sem. Ezt jelezni kell.</li>
       <li><strong>A „mi ne történjen” feltételek valóban teljesülnek?</strong> Például a K5: más felhasználó keresése tényleg nem látszik? Ezek gyakran <strong>biztonsági kérdések</strong>, és könnyű elsiklani felettük, mert a boldog úton minden működni látszik (lásd a <a href="#buktato-mi-ne-tortenjen">„mi ne történjen” buktatót</a>).</li>
     </ol>
 
     <h4 id="kodatnezo-mikor">Mikor fut?</h4>
-    <p><strong>Egyszer, a végén</strong>, amikor minden lépés kész. Lépésenként túl drága lenne: minden futás egy új al-ügynök, amely elolvassa a tervet, a diffet és a bizonyítékot. Automatikus módban ez az <strong>utolsó kör</strong>. Hogy az átnéző (és a többi al-ügynök) melyik modellel fusson – az erősebb, drágább vagy a gyorsabb, olcsóbb modellel –, az projektenként a költségkeret része. <a class="cimke projektprofil" href="#profil-modellvalasztas">⚙ projektprofil: modellválasztás</a></p>
+    <p><strong>Egyszer, a végén</strong>, amikor minden lépés kész. Lépésenként túl drága lenne: minden futás egy új al-ügynök, amely elolvassa a tervet, a diffet és a bizonyítékot. Automatikus módban ez az <strong>utolsó kör</strong>. Hogy az átnéző (és a többi al-ügynök) melyik modellel fusson – az erősebb, drágább vagy a gyorsabb, olcsóbb modellel –, az <strong>projektbeállítás</strong>: a projekt rögzít egy <a href="#szo-alapmodell">alapmodellt</a>, amellyel minden fut, hacsak egy lépés kifejezetten mást nem kér. Hogy az átnéző mennyibe kerül, az a kézi futások <a href="#keret-kezi-futasokbol">költségnaplójából</a> derül ki, és ennek alapján dönthető el, megéri-e más modellt választani hozzá. <a class="cimke projektprofil" href="#profil-modellvalasztas">⚙ projektprofil: modellválasztás</a></p>
     <p>Ha az átnéző <strong>súlyos hibát</strong> talál, az visszamegy a <a href="#lepes-2-2">2. lépésbe</a> javításra: egy új beszélgetés kapja feladatként (tiszta asztallal, a hibaleírással). Ez <strong>legfeljebb két körig</strong> megy így; ha a második javítás után is marad súlyos hiba, <strong>az ember dönt</strong>. (Ugyanaz a logika, mint a <a href="#buktato-ket-sikertelen-javitas">két sikertelen javításnál</a>.)</p>
 
     <aside class="doboz pelda" id="pelda-2-7">
@@ -1325,7 +1365,7 @@
           <tr><td>3. Előbb a teszt</td><td>Semmit nem ellenőrző és a kódot tükröző teszt.</td><td>Piros, aztán zöld; mindkettő feljegyezve.</td></tr>
           <tr><td>4. Gépi visszaküldés</td><td>Túl korai „kész”, elfelejtett szabály.</td><td>Három kapu: Stop hook (nem állhat meg pirossal), pre-commit hook (pirossal nincs commit, <code>--no-verify</code> tiltva), tiltások (élesítés, közös adatbázis, titkok).</td></tr>
           <tr><td>5. Tesztőr</td><td>Tesztcsalás (törlés, kikapcsolás, gyengítés, hozzáigazítás, aranyfájl-frissítés).</td><td>Tesztőr szkript sírkőtáblával; megjelölés (módosult tesztek és aranyfájlok listája); emberi olvasás; később mutációs teszt.</td></tr>
-          <tr><td>6. Bizonyíték</td><td>„Elhiszem, hogy kész.”</td><td>Szkript állítja elő, nem az ügynök írja; K-lefedettség (K-szám a teszt nevében); teljes tesztkészlet; tesztőr jelentése; képernyőképek; átnéző jelentése.</td></tr>
+          <tr><td>6. Bizonyíték</td><td>„Elhiszem, hogy kész.”</td><td>Szkript állítja elő, nem az ügynök írja; K-lefedettség (feature-név és K-szám a teszt nevében); teljes tesztkészlet; tesztőr jelentése; képernyőképek; átnéző jelentése.</td></tr>
           <tr><td>7. Átnézés</td><td>Észrevétlen hiba, terven kívüli változás.</td><td>Friss, csak olvasó al-ügynök a végén, a tervhez mérve; legfeljebb két javítási kör, utána az ember dönt.</td></tr>
         </tbody>
       </table>
@@ -1431,7 +1471,7 @@
     <h4 id="miert-merge-commit">Javaslat: legyen merge commit. Miért?</h4>
     <ul>
       <li><strong>Megmaradnak a lépéscommitok.</strong> A branchen minden tervlépés külön commit volt („Jegyzetkeresés 1.: keresés-végpont”, „Jegyzetkeresés 2.: előzmények-végpont”, …). Ezek a merge után is a történetben maradnak, és <strong>később is látszik</strong>, mi milyen sorrendben készült. Ha egy hónap múlva hiba bukkan fel, könnyebb megtalálni, melyik lépés hozta be.</li>
-      <li><strong>A bizonyíték megmarad.</strong> A merge commit üzenetébe kerül a <a href="#lepes-2-6">bizonyíték</a> összefoglalója (K-lefedettség, tesztek száma, a tesztőr és az átnéző lényege). Ez <strong>a terv törlése után is megmarad</strong> (lásd: <a href="#bizonyitek-helye">Hová kerül a bizonyíték?</a>), egy helyen, a beolvasztás pontján.</li>
+      <li><strong>A bizonyíték megmarad.</strong> A merge commit üzenetébe kerül a <a href="#lepes-2-6">bizonyíték</a> összefoglalója (K-lefedettség, tesztek száma, a tesztőr és az átnéző lényege). A K-lefedettség ugyanazokat a <a href="#fogalom-k-jeloles">K-jelöléseket</a> használja, mint a tesztek nevei (például <code>jegyzet-kereses/K3</code>), a feltételek teljes mondatával együtt. Így később egy teszt nevéből a merge commit visszakereshető (<code>git log --grep</code>), és kiderül, mi volt a feltétel pontos szövege. Ez <strong>a terv törlése után is megmarad</strong> (lásd: <a href="#bizonyitek-helye">Hová kerül a bizonyíték?</a>), egy helyen, a beolvasztás pontján.</li>
     </ul>
 
     <h4 id="lezaro-commit">Lezáró commit a merge előtt</h4>
@@ -1647,7 +1687,7 @@
     <li id="profil-tipus-lint"><strong>Típusellenőrzés és lint:</strong> melyik parancs végzi, és mennyi ideig fut. A Stop hook a típusellenőrzést, a pre-commit mindkettőt futtatja (<a href="#kapu-stop-hook">2.4 a)</a>, <a href="#kapu-pre-commit">2.4 b)</a>).</li>
     <li id="profil-aranyfajl"><strong>Aranyfájlok:</strong> vannak-e, hol vannak, és melyik kapcsoló frissíti őket. A tesztőrnek tudnia kell, mely fájlok változását listázza (<a href="#fogalom-aranyfajl">2.5, aranyfájl</a>).</li>
     <li id="profil-sirkotabla"><strong>Sírkőtábla:</strong> van-e már, és melyik fájlban vezetjük. Ha még nincs, itt döntjük el a helyét. A tesztőr ebből tudja, mely törlések jogosak (<a href="#fogalom-sirkotabla">2.5, sírkőtábla</a>).</li>
-    <li id="profil-tesztnevek"><strong>A K-szám a teszt nevében:</strong> pontosan hol áll (a <code>describe</code> vagy az <code>it</code> szövegében, elején vagy végén, milyen formában). A bizonyítékszkript ebből párosítja a feltételeket a tesztekkel (<a href="#pelda-2-6">2.6</a>).</li>
+    <li id="profil-tesztnevek"><strong>A K-jelölés a teszt nevében:</strong> a jelölésben mindig benne van a feature neve és a K-szám (<a href="#buktato-k-szam-utkozes">2.6, a K-számok ütközése</a>); a profil azt rögzíti, <em>milyen formában</em> és <em>hol</em>. Forma: perjellel (<code>jegyzet-kereses/K3: …</code>), szögletes zárójellel (<code>[jegyzet-kereses K3] …</code>), vagy a tesztkeretrendszer címkéjével (tag). Hely: a <code>describe</code> vagy az <code>it</code> szövegében, az elején vagy a végén. A választás a tesztkeretrendszertől függ: attól, mi jelenik meg olvashatóan a kimenetben, és mire lehet szűrni. A bizonyítékszkript ebből párosítja a feltételeket a tesztekkel (<a href="#pelda-2-6">2.6</a>).</li>
   </ul>
 
   <h4 id="profil-branchek-tervek">Branchek és tervek</h4>
@@ -1684,8 +1724,8 @@
 
   <h4 id="profil-koltseg">Költség</h4>
   <ul>
-    <li id="profil-keret"><strong>Lépésenkénti és összesített keret az automatának:</strong> legfeljebb hány kör és mennyi pénz egy lépésre, és mennyi egy egész feature-re. Automatikus mód csak kerettel indulhat (<a href="#mikor-all-meg">2.2, Mikor áll meg az automata?</a>). Az első néhány feature költségnaplója után érdemes újra beállítani.</li>
-    <li id="profil-modellvalasztas"><strong>Modellválasztás az al-ügynököknek:</strong> melyik modell végzi a kutatást, az átnézést és a lépések megvalósítását. Egy olcsóbb modell elég lehet a kutatáshoz, az átnézésnél viszont többnyire megéri az erősebb (<a href="#lepes-1-3">1.3</a>, <a href="#lepes-1-5">1.5</a>, <a href="#lepes-2-7">2.7</a>).</li>
+    <li id="profil-keret"><strong>Lépésenkénti és összesített keret az automatának:</strong> legfeljebb hány kör és mennyi pénz egy lépésre, és mennyi egy egész feature-re. Ez projektbeállítás, és <strong>kezdetben üres</strong>: az első valós számok a kézi léptetések költségnaplójából jönnek, és <strong>csak utána kerül sor a keret beállítására</strong> (<a href="#keret-kezi-futasokbol">2.2, Honnan jön a keret?</a>). Addig automatikus mód nem indítható, vagy csak az indításkor kifejezetten megadott kerettel, mert automata soha nem fut keret nélkül (<a href="#mikor-all-meg">2.2, Mikor áll meg az automata?</a>). Ide érdemes azt is felírni, hány feature naplója alapján állt be a keret, és mikor érdemes újra hangolni.</li>
+    <li id="profil-modellvalasztas"><strong>Alapmodell és modellválasztás:</strong> melyik az <a href="#szo-alapmodell">alapmodell</a>, amellyel alapértelmezésben minden beszélgetés és al-ügynök fut, és van-e lépésfajta, amely ettől eltér (például a kutatás, az átnézés vagy a lépések megvalósítása). Ez is projektbeállítás, projektenként választható. Egy olcsóbb modell elég lehet a kutatáshoz, az átnézésnél viszont többnyire megéri az erősebb – de hogy mennyit takarít meg az eltérés, azt itt is a kézi futások költségnaplója mutatja meg (<a href="#keret-kezi-futasokbol">2.2</a>, <a href="#lepes-1-3">1.3</a>, <a href="#lepes-1-5">1.5</a>, <a href="#lepes-2-7">2.7</a>).</li>
   </ul>
 
   <h3 id="profil-pelda">Példa: egy kitöltött profil</h3>
@@ -1699,7 +1739,7 @@
   típus, lint: npm run typecheck, npm run lint
   aranyfájl:   nincs
   sírkőtábla:  docs/testing.md, „Törölt tesztek” rész
-  K-szám:      az it() szövegének elején, pl. "K3 üres lista"
+  K-jelölés:   az it() szövegének elején, pl. "jegyzet-kereses/K3: üres listát ad"
 Branchek és tervek
   tervek:      docs/features/, docs/fixes/ (alapértelmezés), fő ág: main
   tartós:      docs/architektura.md, CLAUDE.md „Buktatók”
@@ -1718,8 +1758,10 @@ Adatbázis
   tartalomkiadás: nincs
   éles smoke: főoldal, Jegyzetek lista, egy jegyzet (csak olvasás)
 Költség
-  lépésenként 40 kör / 3 USD, feature-önként 25 USD
-  kutatás: gyors modell, átnézés és megvalósítás: erős modell</code></pre>
+  keret:       lépésenként 40 kör / 3 USD, feature-önként 25 USD
+               (az első öt kézi léptetésű feature naplója alapján;
+               előtte üres volt, automata csak megadott kerettel)
+  alapmodell:  erős modell; kivétel: kutatás gyors modellel</code></pre>
   </aside>
   <p>Egy valódi projekt profiljának első vázlata megtalálható az útmutató mellett, a <code>projektek/</code> mappában; jó kiindulópont, ha egy új projekt profilját kell megírni.</p>
 </section>
@@ -1759,6 +1801,9 @@ Költség
   <dl>
     <dt id="szo-al-ugynok">Al-ügynök</dt>
     <dd>Külön ügynök, akit a fő ügynök egy körülhatárolt feladattal elküld. Saját, üres kontextussal (munkamemóriával) indul, sokat olvashat, de csak egy rövid jelentést ad vissza – így a fő ügynök munkamemóriája tiszta marad. <a class="vissza" href="#fogalom-al-ugynok">↩ a szövegben</a></dd>
+
+    <dt id="szo-alapmodell">Alapmodell</dt>
+    <dd>Az a nyelvi modell, amellyel egy projektben alapértelmezésben minden beszélgetés és al-ügynök fut, hacsak egy lépés kifejezetten mást nem kér. Projektbeállítás, a projektprofilban rögzítjük; hogy megéri-e egyes lépésfajtáknál eltérni tőle, azt a kézi futások költségnaplója mutatja meg. <a class="vissza" href="#keret-kezi-futasokbol">↩ a szövegben</a></dd>
 
     <dt id="szo-aranyfajl">Aranyfájl (golden file)</dt>
     <dd>Elmentett, „helyesnek” elfogadott kimenet, amelyhez a tesztek a program aktuális kimenetét hasonlítják; eltérésnél a teszt piros. Egy frissítő kapcsoló (sok projektben környezeti változó) felülírja az aktuális kimenettel – ez jogos, ha a kimenet szándékosan változott, de ha hibás, a hibát menti el helyesként. Ezért a tesztőr minden aranyfájl-változást listáz. <a class="vissza" href="#fogalom-aranyfajl">↩ a szövegben</a></dd>
@@ -1801,6 +1846,9 @@ Költség
 
     <dt id="szo-hozzaado-rombolo">Hozzáadó és romboló migráció</dt>
     <dd>A migrációk két fajtája. Hozzáadó: új tábla, oszlop vagy index; semmi nem vész el, és a régi kód az új szerkezettel is működik. Romboló: törlés, átnevezés, típusváltás, adattörlés; adat veszhet el, és a régi kód már nem működik. Kívülről egyformák, ezért a szkript kulcsszavak (<code>DROP</code>, <code>DELETE</code>, <code>RENAME</code>, <code>ALTER … TYPE</code>) alapján jelöli meg a rombolókat. Javasolt szabály: egy feature-ben csak hozzáadó lehet. <a class="vissza" href="#fogalom-hozzaado-rombolo">↩ a szövegben</a></dd>
+
+    <dt id="szo-k-jeloles">K-jelölés</dt>
+    <dd>A teszt nevének az az eleje, amely megmondja, melyik feature melyik elfogadási feltételét vizsgálja: feature-név és K-szám, például <code>jegyzet-kereses/K3: nincs találat esetén üres listát ad</code>. A bizonyítékszkript ebből párosítja a feltételeket a tesztekkel. A feature neve azért kell bele, mert a K-számok csak egy terven belül egyediek, a terv pedig merge-kor törlődik; így a merge commit bizonyítékából később is visszakereshető a feltétel pontos mondata. A pontos formát a projektprofil adja meg. <a class="vissza" href="#fogalom-k-jeloles">↩ a szövegben</a></dd>
 
     <dt id="szo-kapu">Kapu</dt>
     <dd>Olyan pont a folyamatban, ahol a munka megáll, és csak akkor mehet tovább, ha az ember kifejezetten rábólintott. Az első kapu a terv jóváhagyása. <a class="vissza" href="#fogalom-kapu">↩ a szövegben</a></dd>
