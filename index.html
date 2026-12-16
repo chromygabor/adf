@@ -71,6 +71,13 @@
     --ham-bg: #f1f1f1; --ham-fg: #8a8f96;
     --kie-bg: #fcecee; --kie-line: #b8394a;
     --pro-bg: #f1ecfa; --pro-fg: #5b3d99; --pro-line: #b9a6e0;
+    /* folyamatábra */
+    --fa-ember-bg: #fcefd9; --fa-ember-line: #c07a1c;
+    --fa-ugynok-bg: #e3eefa; --fa-ugynok-line: #3d72ab;
+    --fa-gep-bg: #eceef2; --fa-gep-line: #66717f;
+    --fa-kapu: #b8394a;
+    --fa-sav-0: #f6f4ef; --fa-sav-1: #fbfaf7; --fa-sav-fej: #ece8df;
+    --fa-nyil: #7d858f;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -87,6 +94,12 @@
       --ham-bg: #202226; --ham-fg: #7b828b;
       --kie-bg: #2f1d22; --kie-line: #e0707f;
       --pro-bg: #251f33; --pro-fg: #c4b0f0; --pro-line: #5e4d8a;
+      --fa-ember-bg: #3a2c14; --fa-ember-line: #e0a556;
+      --fa-ugynok-bg: #17283c; --fa-ugynok-line: #74a8e0;
+      --fa-gep-bg: #23272d; --fa-gep-line: #9aa5b3;
+      --fa-kapu: #e8798a;
+      --fa-sav-0: #1b1e23; --fa-sav-1: #16181c; --fa-sav-fej: #23262c;
+      --fa-nyil: #8c949e;
     }
   }
   * { box-sizing: border-box; }
@@ -204,7 +217,57 @@
   pre { overflow-x: auto; background: var(--code-bg); padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.9rem; line-height: 1.5; }
   pre code { background: none; padding: 0; }
   blockquote { margin: 1rem 0; padding: 0.25rem 1rem; border-left: 3px solid var(--line); color: var(--muted); font-style: italic; }
+  /* Folyamatábra: a szövegoszlopnál szélesebb, a fő terület teljes szélességét használja */
+  .abra-burok {
+    /* --fo: a fő terület tartalmi szélessége; --bal: a bal széle a nézetben.
+       A doboz a fő terület bal szélétől indul, és a jobb oldali szabad helyre is kinyúlhat. */
+    --fo: calc(min(78rem, 100vw) - 17rem - 4rem);
+    --bal: calc(max(0px, (100vw - 78rem) / 2) + 17rem + 2rem);
+    margin: 1.5rem 0 0.5rem calc((min(70ch, var(--fo)) - var(--fo)) / 2);
+    width: min(1100px, calc(100vw - var(--bal) - 1.5rem));
+    overflow-x: auto;
+    border: 1px solid var(--line); border-radius: 10px;
+  }
+  .folyamat-svg { display: block; width: 100%; min-width: 960px; height: auto; }
+  .folyamat-svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--fg); }
+  .folyamat-svg .fa-sav-0 { fill: var(--fa-sav-0); }
+  .folyamat-svg .fa-sav-1 { fill: var(--fa-sav-1); }
+  .folyamat-svg .fa-sav-fej { fill: var(--fa-sav-fej); }
+  .folyamat-svg .fa-sav-hatar { stroke: var(--line); stroke-width: 1; }
+  .folyamat-svg .fa-sav-nev { font-size: 12.5px; fill: var(--muted); }
+  .folyamat-svg .fa-sav-szam { font-weight: 700; fill: var(--fg); }
+  .folyamat-svg .fa-doboz { stroke-width: 1.5; }
+  .folyamat-svg .fa-ember { fill: var(--fa-ember-bg); stroke: var(--fa-ember-line); }
+  .folyamat-svg .fa-ugynok { fill: var(--fa-ugynok-bg); stroke: var(--fa-ugynok-line); }
+  .folyamat-svg .fa-alugynok { fill: var(--fa-ugynok-bg); stroke: var(--fa-ugynok-line); stroke-dasharray: 5 3; }
+  .folyamat-svg .fa-gep { fill: var(--fa-gep-bg); stroke: var(--fa-gep-line); }
+  .folyamat-svg .fa-vegyes { fill: url(#fa-vegyes-szin); stroke: var(--fa-nyil); }
+  .folyamat-svg .fa-kapu { stroke: var(--fa-kapu); stroke-width: 3.5; }
+  .folyamat-svg .fa-kapu-cimke { fill: var(--fa-kapu); }
+  .folyamat-svg .fa-kapu-szoveg { fill: var(--bg); font-size: 11.5px; font-weight: 700; }
+  .folyamat-svg .fa-nev { font-size: 13.5px; font-weight: 650; }
+  .folyamat-svg .fa-parancs { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10px; fill: var(--muted); }
+  .folyamat-svg .fa-nyil { stroke: var(--fa-nyil); stroke-width: 1.6; }
+  .folyamat-svg .fa-hegy { fill: var(--fa-nyil); }
+  .folyamat-svg .fa-vissza { stroke: var(--fa-kapu); stroke-width: 1.6; stroke-dasharray: 6 4; }
+  .folyamat-svg .fa-hegy-vissza { fill: var(--fa-kapu); }
+  .folyamat-svg .fa-vissza-szoveg { font-size: 11.5px; fill: var(--fa-kapu); font-weight: 600; }
+  .folyamat-svg .fa-megj { font-size: 11px; fill: var(--muted); }
+  .folyamat-svg .fa-kesz { font-weight: 700; fill: var(--fg); }
+  .folyamat-svg a.fa-link:hover .fa-doboz, .folyamat-svg a.fa-link:focus .fa-doboz { stroke-width: 3; filter: brightness(0.97); }
+  .folyamat-svg a.fa-link:hover .fa-kapu { stroke-width: 4.5; }
+  .jelmagyarazat { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.92rem; }
+  .jelmagyarazat li { display: flex; align-items: center; gap: 0.45rem; }
+  .jm-minta { display: inline-block; width: 1.6rem; height: 1rem; border-radius: 4px; border: 1.5px solid; flex: none; }
+  .jm-ember { background: var(--fa-ember-bg); border-color: var(--fa-ember-line); }
+  .jm-ugynok { background: var(--fa-ugynok-bg); border-color: var(--fa-ugynok-line); }
+  .jm-alugynok { background: var(--fa-ugynok-bg); border-color: var(--fa-ugynok-line); border-style: dashed; }
+  .jm-gep { background: var(--fa-gep-bg); border-color: var(--fa-gep-line); }
+  .jm-vegyes { background: linear-gradient(90deg, var(--fa-ember-bg) 50%, var(--fa-ugynok-bg) 50%); border-color: var(--fa-nyil); }
+  .jm-kapu { background: var(--bg); border: 3px solid var(--fa-kapu); }
+  .jm-vissza { border: none; border-top: 2px dashed var(--fa-kapu); height: 0; border-radius: 0; }
   @media (max-width: 860px) {
+    .abra-burok { --fo: calc(100vw - 2rem); --bal: 1rem; }
     .elrendezes { display: block; }
     nav#tartalom {
       position: static; height: auto; border-right: none;
@@ -222,6 +285,11 @@
   <h2>Tartalom</h2>
   <ul>
     <li><a href="#bevezeto">Bevezető</a></li>
+    <li><a href="#folyamatabra">A teljes folyamat egy ábrán</a>
+      <ul>
+        <li><a href="#tervezett-parancsok">A tervezett parancsok</a></li>
+      </ul>
+    </li>
     <li class="hamarosan"><a href="#szakasz-0">0. Alapok</a></li>
     <li><a href="#szakasz-1">1. szakasz: ötlettől tervig</a>
       <ul>
@@ -315,6 +383,192 @@
   <p>A munkafolyamat kialakításakor több, mások által már bevált gyakorlatot is átnéztünk; ezek forrásai a dokumentum végén, a <a href="#forrasok">Források</a> részben találhatók.</p>
 </section>
 
+<!-- ===================== FOLYAMATÁBRA ===================== -->
+<section id="folyamatabra">
+  <h2>A teljes folyamat egy ábrán</h2>
+  <p>Mielőtt a szakaszokat egyenként, részletesen végigvennénk, érdemes egyszer egyben is látni az egészet. Az alábbi ábra a munkafolyamat „térképe”. Fentről lefelé három <strong>úszósáv</strong> fut, mindegyik egy-egy szakasznak felel meg (az úszósáv a folyamatábrák bevett formája: mint az uszoda sávjai, minden sávban egy szakasz halad, a saját pályáján). <strong>A sávon belül balról jobbra</strong> követik egymást a lépések. Minden dobozban felül a lépés neve áll, alatta kisebb, írógépes betűvel a lépéshez tervezett parancs vagy gépi megoldás.</p>
+  <p>A dobozok színe azt mutatja, <strong>ki végzi</strong> az adott lépést: az ember, egy ügynök (vagy al-ügynök), vagy a gép, vagyis egy szkript vagy hook. A két vastag, piros keretes doboz a két <a href="#fogalom-kapu">kapu</a>: itt a munka megáll, és csak az ember kifejezett jóváhagyásával mehet tovább. A szaggatott piros nyilak a visszautakat jelölik: amikor a munka egy korábbi pontra tér vissza. <strong>Minden doboz kattintható</strong>, és a lépés részletes leírásához visz. Keskeny képernyőn az ábra vízszintesen görgethető.</p>
+  <div class="abra-burok">
+<svg xmlns="http://www.w3.org/2000/svg" class="folyamat-svg" viewBox="0 0 1100 548" width="1100" height="548" role="img" aria-labelledby="fa-cim fa-leiras">
+<title id="fa-cim">A teljes munkafolyamat: három szakasz úszósávokban, két emberi jóváhagyási kapuval</title>
+<desc id="fa-leiras">1. szakasz: tisztázás, méret, kutatás, terv (feature start), tervátnézés (feature review), 1. kapu: tervjóváhagyás (az ember futtatja: feature approve). 2. szakasz: indulás (feature status), lépésenként (feature run, kézi vagy automatikus, körönként a következő lépés), piros aztán zöld teszt, gépi kapuk (hookok és tesztőr), bizonyíték (feature evidence), kódátnézés (feature review --kod). Ha munka közben kérdés merül fel, a terv módosul, a jóváhagyás érvénytelen, és újra az 1. kapu jön. 3. szakasz: 2. kapu: kódjóváhagyás (az ember futtatja: feature approve --kod; visszadobáskor vissza a 2. szakaszba), beolvasztás (feature merge), migrációk (csak hozzáadó, mentéssel), élesítés (ember), ellenőrzés (éles smoke, rollback), lezárás (feature finish).</desc>
+<defs>
+<marker id="fa-hegy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-hegy" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="fa-hegy-vissza" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-hegy-vissza" d="M0,0 L10,5 L0,10 z"/></marker>
+<linearGradient id="fa-vegyes-szin" x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" style="stop-color:var(--fa-ember-bg)"/><stop offset="0.5" style="stop-color:var(--fa-ugynok-bg)"/></linearGradient>
+</defs>
+<rect class="fa-sav fa-sav-0" x="0" y="0" width="1100" height="176"/>
+<rect class="fa-sav-fej" x="0" y="0" width="56" height="176"/>
+<text class="fa-sav-nev" transform="translate(30 88.0) rotate(-90)" text-anchor="middle"><tspan x="0" dy="-5" class="fa-sav-szam">1. szakasz</tspan><tspan x="0" dy="16">Ötlettől tervig</tspan></text>
+<rect class="fa-sav fa-sav-1" x="0" y="176" width="1100" height="196"/>
+<rect class="fa-sav-fej" x="0" y="176" width="56" height="196"/>
+<text class="fa-sav-nev" transform="translate(30 274.0) rotate(-90)" text-anchor="middle"><tspan x="0" dy="-5" class="fa-sav-szam">2. szakasz</tspan><tspan x="0" dy="16">Implementáció és bizonyíték</tspan></text>
+<line class="fa-sav-hatar" x1="0" y1="176" x2="1100" y2="176"/>
+<rect class="fa-sav fa-sav-0" x="0" y="372" width="1100" height="176"/>
+<rect class="fa-sav-fej" x="0" y="372" width="56" height="176"/>
+<text class="fa-sav-nev" transform="translate(30 460.0) rotate(-90)" text-anchor="middle"><tspan x="0" dy="-5" class="fa-sav-szam">3. szakasz</tspan><tspan x="0" dy="16">Jóváhagyás és élesítés</tspan></text>
+<line class="fa-sav-hatar" x1="0" y1="372" x2="1100" y2="372"/>
+<line class="fa-nyil" x1="58" y1="83.0" x2="75" y2="83.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="227" y1="83.0" x2="247" y2="83.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="399" y1="83.0" x2="419" y2="83.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="571" y1="83.0" x2="591" y2="83.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="743" y1="83.0" x2="763" y2="83.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="915" y1="83.0" x2="935" y2="83.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="1011.0" y1="119" x2="1011.0" y2="134" marker-end="url(#fa-hegy)"/>
+<text class="fa-megj" x="1011.0" y="149" text-anchor="middle">tovább: 2. szakasz</text>
+<line class="fa-nyil" x1="58" y1="255.0" x2="75" y2="255.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="227" y1="255.0" x2="247" y2="255.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="399" y1="255.0" x2="419" y2="255.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="571" y1="255.0" x2="591" y2="255.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="743" y1="255.0" x2="763" y2="255.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="915" y1="255.0" x2="935" y2="255.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="1011.0" y1="291" x2="1011.0" y2="306" marker-end="url(#fa-hegy)"/>
+<text class="fa-megj" x="1011.0" y="321" text-anchor="middle">tovább: 3. szakasz</text>
+<line class="fa-nyil" x1="58" y1="455.0" x2="75" y2="455.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="227" y1="455.0" x2="247" y2="455.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="399" y1="455.0" x2="419" y2="455.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="571" y1="455.0" x2="591" y2="455.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="743" y1="455.0" x2="763" y2="455.0" marker-end="url(#fa-hegy)"/>
+<line class="fa-nyil" x1="915" y1="455.0" x2="935" y2="455.0" marker-end="url(#fa-hegy)"/>
+<text class="fa-megj fa-kesz" x="1011.0" y="514" text-anchor="middle">kész ✓</text>
+<path class="fa-nyil" d="M360,291 C360,324 286,324 286,293" fill="none" marker-end="url(#fa-hegy)"/>
+<text class="fa-megj" x="323.0" y="338" text-anchor="middle">↻ következő lépés</text>
+<path class="fa-vissza" d="M323.0,219 L323.0,148 L667.0,148 L667.0,121" fill="none" marker-end="url(#fa-hegy-vissza)"/>
+<text class="fa-vissza-szoveg" x="333.0" y="167">🛑 KÉRDÉS → terv módosul → a jóváhagyás érvénytelen → újra 1. kapu</text>
+<path class="fa-vissza" d="M206,419 L206,293" fill="none" marker-end="url(#fa-hegy-vissza)"/>
+<text class="fa-vissza-szoveg" x="199" y="360" text-anchor="end">visszadobva</text>
+<a href="#lepes-1-1" class="fa-link">
+<rect class="fa-doboz fa-vegyes" x="76" y="48" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="151.0" y="77" text-anchor="middle">Tisztázás</text>
+<text class="fa-parancs" x="151.0" y="99" text-anchor="middle">beszélgetés</text>
+</a>
+<a href="#lepes-1-2" class="fa-link">
+<rect class="fa-doboz fa-vegyes" x="248" y="48" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="323.0" y="77" text-anchor="middle">Méret: S/M/L</text>
+<text class="fa-parancs" x="323.0" y="99" text-anchor="middle">javaslat → döntés</text>
+</a>
+<a href="#lepes-1-3" class="fa-link">
+<rect class="fa-doboz fa-alugynok" x="420" y="48" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="495.0" y="77" text-anchor="middle">Kutatás</text>
+<text class="fa-parancs" x="495.0" y="99" text-anchor="middle">kutatas.md (L)</text>
+</a>
+<a href="#lepes-1-4" class="fa-link">
+<rect class="fa-doboz fa-ugynok" x="592" y="48" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="667.0" y="77" text-anchor="middle">Terv (terv.md)</text>
+<text class="fa-parancs" x="667.0" y="99" text-anchor="middle">feature start</text>
+</a>
+<a href="#lepes-1-5" class="fa-link">
+<rect class="fa-doboz fa-alugynok" x="764" y="48" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="839.0" y="77" text-anchor="middle">Tervátnézés</text>
+<text class="fa-parancs" x="839.0" y="99" text-anchor="middle">feature review</text>
+</a>
+<a href="#lepes-1-6" class="fa-link">
+<rect class="fa-doboz fa-ember fa-kapu" x="936" y="48" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="1011.0" y="77" text-anchor="middle">Tervjóváhagyás</text>
+<text class="fa-parancs" x="1011.0" y="99" text-anchor="middle">! feature approve</text>
+<rect class="fa-kapu-cimke" x="967.0" y="23" width="88" height="20" rx="10"/>
+<text class="fa-kapu-szoveg" x="1011.0" y="37" text-anchor="middle">🔒 1. kapu</text>
+</a>
+<a href="#lepes-2-1" class="fa-link">
+<rect class="fa-doboz fa-gep" x="76" y="220" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="151.0" y="249" text-anchor="middle">Indulás</text>
+<text class="fa-parancs" x="151.0" y="271" text-anchor="middle">feature status</text>
+</a>
+<a href="#lepes-2-2" class="fa-link">
+<rect class="fa-doboz fa-ugynok" x="248" y="220" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="323.0" y="249" text-anchor="middle">Lépésenként</text>
+<text class="fa-parancs" x="323.0" y="271" text-anchor="middle">feature run [--auto]</text>
+</a>
+<a href="#lepes-2-3" class="fa-link">
+<rect class="fa-doboz fa-ugynok" x="420" y="220" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="495.0" y="249" text-anchor="middle">Piros, aztán zöld</text>
+<text class="fa-parancs" x="495.0" y="271" text-anchor="middle">teszt előbb</text>
+</a>
+<a href="#lepes-2-4" class="fa-link">
+<rect class="fa-doboz fa-gep" x="592" y="220" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="667.0" y="249" text-anchor="middle">Gépi kapuk</text>
+<text class="fa-parancs" x="667.0" y="271" text-anchor="middle">hookok + tesztőr</text>
+</a>
+<a href="#lepes-2-6" class="fa-link">
+<rect class="fa-doboz fa-gep" x="764" y="220" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="839.0" y="249" text-anchor="middle">Bizonyíték</text>
+<text class="fa-parancs" x="839.0" y="271" text-anchor="middle">feature evidence</text>
+</a>
+<a href="#lepes-2-7" class="fa-link">
+<rect class="fa-doboz fa-alugynok" x="936" y="220" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="1011.0" y="249" text-anchor="middle">Kódátnézés</text>
+<text class="fa-parancs" x="1011.0" y="271" text-anchor="middle">feature review --kod</text>
+</a>
+<a href="#lepes-3-1" class="fa-link">
+<rect class="fa-doboz fa-ember fa-kapu" x="76" y="420" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="151.0" y="449" text-anchor="middle">Kódjóváhagyás</text>
+<text class="fa-parancs" x="151.0" y="471" text-anchor="middle">! feature approve --kod</text>
+<rect class="fa-kapu-cimke" x="107.0" y="395" width="88" height="20" rx="10"/>
+<text class="fa-kapu-szoveg" x="151.0" y="409" text-anchor="middle">🔒 2. kapu</text>
+</a>
+<a href="#lepes-3-2" class="fa-link">
+<rect class="fa-doboz fa-gep" x="248" y="420" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="323.0" y="449" text-anchor="middle">Beolvasztás</text>
+<text class="fa-parancs" x="323.0" y="471" text-anchor="middle">feature merge</text>
+</a>
+<a href="#lepes-3-3" class="fa-link">
+<rect class="fa-doboz fa-gep" x="420" y="420" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="495.0" y="449" text-anchor="middle">Migrációk</text>
+<text class="fa-parancs" x="495.0" y="471" text-anchor="middle">csak hozzáadó · mentés</text>
+</a>
+<a href="#lepes-3-4" class="fa-link">
+<rect class="fa-doboz fa-ember" x="592" y="420" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="667.0" y="449" text-anchor="middle">Élesítés ⚙</text>
+<text class="fa-parancs" x="667.0" y="471" text-anchor="middle">ellenőrző + deploy</text>
+</a>
+<a href="#lepes-3-5" class="fa-link">
+<rect class="fa-doboz fa-gep" x="764" y="420" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="839.0" y="449" text-anchor="middle">Ellenőrzés</text>
+<text class="fa-parancs" x="839.0" y="471" text-anchor="middle">éles smoke, rollback</text>
+</a>
+<a href="#lepes-3-6" class="fa-link">
+<rect class="fa-doboz fa-gep" x="936" y="420" width="150" height="70" rx="9"/>
+<text class="fa-nev" x="1011.0" y="449" text-anchor="middle">Lezárás</text>
+<text class="fa-parancs" x="1011.0" y="471" text-anchor="middle">feature finish</text>
+</a>
+</svg>
+  </div>
+  <ul class="jelmagyarazat" aria-label="Jelmagyarázat">
+    <li><span class="jm-minta jm-ember"></span> ember</li>
+    <li><span class="jm-minta jm-ugynok"></span> ügynök</li>
+    <li><span class="jm-minta jm-alugynok"></span> al-ügynök (szaggatott keret)</li>
+    <li><span class="jm-minta jm-gep"></span> gép (szkript vagy hook)</li>
+    <li><span class="jm-minta jm-vegyes"></span> ember és ügynök együtt</li>
+    <li><span class="jm-minta jm-kapu"></span> 🔒 kapu: emberi jóváhagyás</li>
+    <li><span class="jm-minta jm-vissza"></span> visszaút</li>
+  </ul>
+  <p>Az ábrán két visszaút látszik, és mindkettő fontos tanulságot hordoz. A felső: ha munka közben kiderül, hogy a terv valamelyik pontja nem tartható, az ügynök <code>🛑 KÉRDÉS</code>-t ír, a terv a megbeszélés után módosul, ettől a jóváhagyása <a href="#jovahagyas-ervenyessege">magától érvénytelen lesz</a>, és a munka csak egy újabb 1. kapu után folytatódhat. Az alsó: ha az ember a 2. kapunál visszadobja a munkát, az visszamegy a 2. szakaszba, egy új induló ellenőrzéssel. A „Lépésenként” doboz környila pedig azt jelzi, hogy a terv lépései egymás után, mindig új beszélgetésben készülnek el.</p>
+
+  <h3 id="tervezett-parancsok">A tervezett parancsok</h3>
+  <p>Az ábra dobozaiban szereplő <code>feature …</code> parancsok a munkafolyamat <strong>tervezett</strong> eszközei, nem kész programok: projektenként egyetlen szkriptként kell megvalósítani őket, a beállításaikat pedig a projektprofil adja (lásd a <a href="#feature-szkript-megjegyzes">megjegyzést a 2. szakasz 1. lépésében</a>). <a class="cimke projektprofil" href="#projektre-szabas">⚙ projektprofil: a feature szkript</a> A <code>&lt;név&gt;</code> mindenhol a feature neve, például <code>jegyzet-kereses</code>.</p>
+  <div class="tablazat-burok">
+    <table>
+      <thead>
+        <tr><th>Parancs</th><th>Ki futtatja?</th><th>Melyik lépés?</th><th>Mit csinál?</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>feature start &lt;név&gt;</code></td><td>az ügynök vagy az ember</td><td><a href="#lepes-1-4">1.4 Terv</a> (és <a href="#lepes-2-1">2.1</a>)</td><td>Létrehozza a branchet és a feature mappáját a <code>terv.md</code> vázával (ez a branch első commitja), és a worktree-t a saját portokkal és adatbázissal.</td></tr>
+        <tr><td><code>feature status</code></td><td>a gép (minden munkamenet elején), bárki kézzel is</td><td><a href="#lepes-2-1">2.1 Indulás</a></td><td>Induló ellenőrzés: melyik feature, érvényes-e a terv jóváhagyása (⚠️ esetén a változással), melyik lépés jön a <code>haladas.md</code> szerint, mozdult-e a master.</td></tr>
+        <tr><td><code>feature review &lt;név&gt;</code></td><td>az ügynök indítja; egy friss, csak olvasó al-ügynök végzi</td><td><a href="#lepes-1-5">1.5 Tervátnézés</a></td><td>Független tervátnézés a rögzített kérdéslistával; újbóli jóváhagyás előtt csak a különbségre.</td></tr>
+        <tr><td><code>feature review &lt;név&gt; --kod</code></td><td>az ügynök vagy az automata indítja; al-ügynök végzi</td><td><a href="#lepes-2-7">2.7 Kódátnézés</a></td><td>Független kódátnézés: a tervet, a diffet és a bizonyítékot kapja; a jelentés a <code>bizonyitek.md</code>-be kerül.</td></tr>
+        <tr><td><code>feature approve &lt;név&gt; [megjegyzés]</code></td><td><strong>csak az ember</strong> (a beszélgetésből <code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-1-6">1.6 – 1. kapu</a></td><td>Ellenőrzi, hogy a terv commitolva van és tiszta, majd egy <code>terv</code> sort ír a <code>jovahagyasok.md</code>-be a commit-azonosítóval, és commitolja. Újbóli jóváhagyásnál előbb megmutatja a változást.</td></tr>
+        <tr><td><code>feature approve &lt;név&gt; --kod [megjegyzés]</code></td><td><strong>csak az ember</strong> (<code>!</code> előtaggal); az ügynöknek tiltva</td><td><a href="#lepes-3-1">3.1 – 2. kapu</a></td><td>Ellenőrzi, hogy a branch tiszta, és egy <code>kod</code> sort ír a naplóba a branch utolsó commitjának azonosítójával. Új commit után érvénytelen.</td></tr>
+        <tr><td><code>feature run &lt;név&gt;</code></td><td>az ember indítja</td><td><a href="#lepes-2-2">2.2 Lépésenként</a></td><td>Egy tervlépés egy friss, nem interaktív beszélgetésben; utána a szkript maga ellenőriz (commit, <code>haladas.md</code>, érvényes jóváhagyás, zöld tesztek).</td></tr>
+        <tr><td><code>feature run &lt;név&gt; --auto</code></td><td>az ember indítja, utána a gép léptet</td><td><a href="#lepes-2-2">2.2 Lépésenként</a></td><td>Lépésről lépésre halad kerettel, amíg kész nincs, vagy egy <a href="#mikor-all-meg">megállási feltétel</a> meg nem állítja (köztük: <code>🛑 KÉRDÉS</code>, érvénytelenné vált jóváhagyás, elfogyott keret).</td></tr>
+        <tr><td><code>feature evidence &lt;név&gt;</code></td><td>a gép (az ügynök vagy az automata indítja)</td><td><a href="#lepes-2-6">2.6 Bizonyíték</a></td><td>Maga futtatja a teszteket, párosítja a K-feltételeket, és a <code>bizonyitek.md</code>-be írja a lefedettséget, a teszteredményt, a tesztőr listáját és a képernyőképek helyét.</td></tr>
+        <tr><td><code>feature merge &lt;név&gt;</code></td><td>az ember indítja, a gép végzi</td><td><a href="#lepes-3-2">3.2 Beolvasztás</a></td><td>Érvényes kódjóváhagyást ellenőriz, rebase-el, teljes tesztet futtat, lezáró commitot készít (élő tudás a tartós doksikba, a feature mappája törölve), majd <code>--no-ff</code> merge a bizonyítékkal az üzenetben.</td></tr>
+        <tr><td><code>feature finish &lt;név&gt;</code></td><td>az ember indítja, a gép végzi</td><td><a href="#lepes-3-6">3.6 Lezárás</a></td><td>Törli a worktree-t, eldobja a saját adatbázist, felszabadítja a helyet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A migrációk osztályozása és a romboló migráció előtti mentés (<a href="#lepes-3-3">3.3</a>), valamint a deploy előtti ellenőrzés és az éles smoke (<a href="#lepes-3-4">3.4</a>, <a href="#lepes-3-5">3.5</a>) szintén szkriptek, de nem a <code>feature</code> parancscsalád részei; magát az élesítést mindig az ember indítja, a projekt saját élesítő parancsával. <a class="cimke projektprofil" href="#profil-elesito-parancs">⚙ projektprofil: élesítő parancs</a></p>
+</section>
+
 <!-- ===================== 0. ALAPOK (helyőrző) ===================== -->
 <section id="szakasz-0" class="hamarosan">
   <h2>0. Alapok <span class="cimke">Hamarosan részletezzük</span></h2>
@@ -400,7 +654,7 @@
           <tr><th>Méret</th><th>Milyen feladat?</th><th>Mennyi tervezés kell?</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>S</strong> (kicsi)</td><td>Hibajavítás, apró módosítás, egy-két fájl.</td><td>Rövid leírás kell, nem teljes terv: egy mondatban megbeszéljük, az ügynök felírja egy rövid fájlba (hibajavításnál ez a négyrészes <a href="#javitasi-leiras">javítási leírás</a>), és megy rögtön a <a href="#szakasz-2">2. szakaszba</a>. Fájl tehát S méretnél is van, csak rövid.</td></tr>
+          <tr><td><strong>S</strong> (kicsi)</td><td>Hibajavítás, apró módosítás, egy-két fájl.</td><td>Rövid leírás kell, nem teljes terv: egy mondatban megbeszéljük, az ügynök felírja egy rövid fájlba (hibajavításnál ez a négyrészes <a href="#javitasi-leiras">javítási leírás</a>), az ember egy sorral jóváhagyja (<a href="#buktato-onjovahagyas">lásd a 6. lépést</a>), és megy rögtön a <a href="#szakasz-2">2. szakaszba</a>. Fájl tehát S méretnél is van, csak rövid.</td></tr>
           <tr><td><strong>M</strong> (közepes)</td><td>Egy új, jól körülhatárolt funkció.</td><td>Rövid terv kell: cél, lépések, „Kész, ha” lista (vagyis a feltételek, amelyek teljesülése esetén a feladatot késznek tekintjük).</td></tr>
           <tr><td><strong>L</strong> (nagy)</td><td>Több réteget érint (adatbázis, backend, frontend), vagy adatot módosít.</td><td>Előbb kutatás, aztán teljes terv.</td></tr>
         </tbody>
@@ -480,6 +734,7 @@
       <li><strong>Nyitott kérdések</strong> – azok a pontok, amelyeket az embernek kell még eldöntenie, mert az ügynök nem dönthet helyette (lásd a <a href="#munkamegosztas">munkamegosztásról</a> szóló részt).</li>
       <li><strong>Telepítés</strong> – csak L méretnél, és csak akkor, ha a feladat adatbázist érint vagy élesítéssel jár: mit kell a kihelyezéskor külön figyelni (például adatbázis-migráció, mentés).</li>
     </ol>
+    <p>A munka közben keletkező feljegyzések – a munkanapló (mit csinált az ügynök, hol tart) és a bizonyíték (mit futtatott le a gép) – <strong>nem a tervbe kerülnek, hanem mellé, külön fájlokba</strong>, ugyanabba a mappába. Ennek oka a jóváhagyásnál derül ki: a tervet az ember jóváhagyja, és a jóváhagyás a terv pontos szövegéhez kötődik, ezért a tervnek nyugton kell maradnia, amíg a munkanapló folyamatosan bővül. Részletesen: <a href="#feature-mappa">Mi van a feature mappájában?</a></p>
     <p>A sablon nagy része ismerős lehet bármilyen tervből. Két ponton viszont eltérünk a szokásos tervektől, és ez a két újdonság adja a módszer erejét. Nézzük meg őket egyenként.</p>
 
     <h4 id="ujdonsag-ellenorzes">1. újdonság: minden lépéshez ellenőrzés tartozik</h4>
@@ -594,7 +849,7 @@
     <h4 id="miert-kell-atnezes">Miért kell?</h4>
     <p>Aki írt már valaha hosszabb szöveget, ismeri a jelenséget: a saját szövegünkben nagyon nehéz megtalálni a hibát. Ennek az az oka, hogy az agyunk azt olvassa, amit írni <em>akartunk</em>, és nem azt, ami ténylegesen ott áll. Egy elírt szót, egy kimaradt mondatrészt vagy egy hiányzó lépést átugrunk, mert a fejünkben ott van. Egy másik ember viszont – aki nem tudja, mit akartunk írni – első olvasásra észreveszi.</p>
     <p>Az ügynökkel pontosan ugyanez a helyzet. Amelyik ügynök a tervet írta, az ugyanazokkal a feltételezésekkel nézi át, amelyekkel írta: ami neki „magától értetődő” volt íráskor, az átolvasáskor is annak tűnik. Ezért a tervet egy <strong>másik, friss <a href="#fogalom-al-ugynok">al-ügynök</a></strong> nézi át, <strong>üres asztallal</strong> (lásd: <a href="#fogalom-kontextus">kontextus</a>). Nem ismeri az eddigi beszélgetést, nem tudja, mit „akartunk”; csak a tervet és a kódot látja – mint egy új kolléga, aki most kapja meg először a dokumentumot.</p>
-    <p>Sok csapatnál ilyen átnézés csak alkalomszerűen történik, amikor éppen eszébe jut valakinek. A javaslat az, hogy ez <strong>a folyamat rögzített lépése legyen</strong>, minden M és L méretű tervnél.</p>
+    <p>Sok csapatnál ilyen átnézés csak alkalomszerűen történik, amikor éppen eszébe jut valakinek. A javaslat az, hogy ez <strong>a folyamat rögzített lépése legyen</strong>, minden M és L méretű tervnél. Az átnézőt egy parancs indítja: <code>feature review jegyzet-kereses</code> (a <a href="#feature-szkript-megjegyzes">tervezett <code>feature</code> szkript</a> része), amely egy friss, csak olvasó al-ügynököt indít a rögzített kérdéslistával.</p>
 
     <h4 id="atnezo-kerdeslista">Az átnéző kérdéslistája</h4>
     <p>Hogy az átnézés ne általános „nézd át, jó-e” legyen, az átnéző egy konkrét kérdéslistát kap:</p>
@@ -653,21 +908,84 @@
     </ol>
 
     <h4 id="jovahagyas-rogzitese">Hogyan rögzítjük a jóváhagyást?</h4>
-    <p>A megoldás egyszerű: a terv fejlécében átírjuk az állapotot <strong>„📝 terv” → „✅ jóváhagyva”</strong>-ra, a dátummal együtt. Nincs külön jóváhagyási lista vagy nyilvántartás: a jóváhagyás ott van, ahol a terv.</p>
-    <aside class="doboz pelda" id="pelda-1-6">
-      <p class="doboz-cim">A példán: a terv fejléce jóváhagyás előtt és után</p>
-      <p>Előtte: <code>Jegyzetek lista: keresés · M · 📝 terv</code></p>
-      <p>Utána: <code>Jegyzetek lista: keresés · M · ✅ jóváhagyva 2026-12-16</code></p>
+    <p>Az első ötlet, ami eszünkbe jut, egyszerű: a terv fejlécébe beírjuk, hogy „📝 terv” helyett mostantól „✅ jóváhagyva”, a dátummal együtt. Ez emberi szemmel jól olvasható, és egy szkript is ki tudja olvasni. Van azonban egy gyenge pontja, és ez a gyenge pont pont akkor jön elő, amikor a legnagyobb szükség volna a jóváhagyásra.</p>
+
+    <aside class="doboz buktato" id="buktato-datum-nem-eleg">
+      <p class="doboz-cim">Buktató és megoldás: a dátum nem mondja meg, mit hagytak jóvá</p>
+      <p><strong>A buktató:</strong> a „✅ jóváhagyva 12-16” sor csak annyit állít, hogy december 16-án <em>valamit</em> jóváhagytak. Azt nem, hogy <em>mit</em>. Képzeljük el: a tervet két napja jóváhagyták, egy napja pedig módosult – például az ügynök átírta benne a K4-et, mert munka közben kiderült valami. A fejlécben továbbra is „✅ jóváhagyva” áll, a gép és az ember is azt hiszi, hogy minden rendben, pedig a terv már nem az, amit az ember elolvasott és jóváhagyott. A jóváhagyás kapuja így csendben kiürül: van pecsét, de nem arra a szövegre.</p>
+      <p><strong>A megoldás:</strong> a jóváhagyás ne egy dátumhoz kötődjön, hanem <strong>a terv tartalmához</strong>. Ennek a módját mutatja be a következő rész.</p>
     </aside>
-    <p>Ez apróságnak tűnik, de fontos. A <a href="#szakasz-2">2. szakaszban</a> az implementáló ügynök <strong>első dolga, hogy megnézi ezt a jelölést</strong>, és jóváhagyott terv nélkül nem kezd dolgozni. Az S méret itt is könnyít, de nem kivétel a fájl alól: ott a rövid javítási leírás (vagy rövid funkcióleírás) is elég, külön jóváhagyási kör nélkül, ha a feladat gazdája szóban rábólintott. Mivel a jelölés egy fájlban, rögzített formában áll, ezt később egy szkript is ellenőrizheti – így nem csak az ügynök jóindulatán múlik, megint a <a href="#alapgondolat">bevezető alapgondolata</a> szerint.</p>
+
+    <p>Egy hétköznapi hasonlat segít. Egy aláírt szerződés nem azt jelenti, hogy „december 16-án aláírtam valamit”, hanem azt, hogy <strong>„ezt a szöveget írtam alá”</strong>. Ha utólag átírnak benne egy mondatot, az aláírásom nem vonatkozik az új szövegre – akkor sem, ha a papír alján továbbra is ott a nevem. A jóváhagyásnak ugyanígy kell működnie: azt kell rögzítenie, <em>melyik szövegre</em> mondta az ember, hogy igen.</p>
+    <p>Szerencsére a git ehhez mindent megad. Minden commitnak van egy egyedi azonosítója, és ez az azonosító pontosan egy tartalomhoz tartozik.</p>
+
+    <aside class="doboz fogalom" id="fogalom-commit-sha">
+      <p class="doboz-cim">Fogalom: commit-azonosító (SHA)</p>
+      <p>A gitben minden commit kap egy hosszú, betűkből és számokból álló azonosítót, például <code>a1b2c3d4e5…</code>. Ezt <a class="szo" href="#szo-commit-azonosito">commit-azonosítónak</a> vagy röviden <strong>SHA</strong>-nak hívjuk (a nevét az előállító eljárásról kapta). A mindennapi használatban elég az első hét karaktere, például <code>a1b2c3d</code>.</p>
+      <p>Az azonosító a commit <strong>teljes tartalmából</strong> számolódik ki: ha egyetlen betű is más, egészen más azonosító jön ki. Úgy érdemes elképzelni, mint egy ujjlenyomatot: ugyanahhoz a tartalomhoz mindig ugyanaz tartozik, és két különböző tartalomnak gyakorlatilag soha nincs azonos ujjlenyomata. Ezért ha valaki azt mondja, „a <code>a1b2c3d</code> commitban lévő tervet hagytam jóvá”, az pontosan egy szöveget jelöl ki, betűre.</p>
+      <p>A git azt is meg tudja mutatni, mi változott egy fájlban két commit között: a <code>git diff a1b2c3d -- terv.md</code> parancs kiírja, miben tér el a terv mostani állapota attól, ami az <code>a1b2c3d</code> commitban volt. Ha semmiben, a kimenet üres.</p>
+    </aside>
+
+    <p><strong>A megoldás tehát:</strong> a jóváhagyás azt a commitot rögzíti, amelyikben a jóváhagyott terv van. Ezt nem kézzel írjuk be, hanem egy parancs végzi: <code>feature approve jegyzet-kereses</code> (a <a href="#feature-szkript-megjegyzes">tervezett <code>feature</code> szkript</a> része). A parancs előbb ellenőrzi, hogy a terv commitolva van-e, és nincs-e benne commitolatlan módosítás – hiszen csak commitolt tartalomnak van azonosítója –, aztán egy sort ír a feature <a class="szo" href="#szo-jovahagyasi-naplo">jóváhagyási naplójába</a>, a <code>jovahagyasok.md</code> fájlba, és ezt a sort maga is commitolja.</p>
+
+    <aside class="doboz fogalom" id="fogalom-jovahagyasi-naplo">
+      <p class="doboz-cim">Fogalom: jóváhagyási napló</p>
+      <p>A <a class="szo" href="#szo-jovahagyasi-naplo">jóváhagyási napló</a> (<code>jovahagyasok.md</code>) a feature mappájában lévő kis fájl, amelybe minden jóváhagyás egy sort kap: <strong>a dátumot</strong>, <strong>a fajtáját</strong> (<code>terv</code> vagy <code>kod</code>), <strong>a commit-azonosítót</strong>, és egy rövid <strong>megjegyzést</strong>. A napló <strong>csak hozzáírható</strong>: régi sort nem törlünk és nem írunk át, csak újat teszünk a végére. Így a napló a jóváhagyások teljes története, mint egy hajónapló, amelybe minden esemény bekerül, és utólag semmi nem radírozható ki belőle.</p>
+      <p>Mivel a napló története is a gitben van, az is látszik, ki és mikor írta bele az egyes sorokat.</p>
+    </aside>
+
+    <aside class="doboz pelda" id="pelda-1-6">
+      <p class="doboz-cim">A példán: a jegyzetkeresés jóváhagyási naplója</p>
+<pre><code>2026-12-16  terv  a1b2c3d  első jóváhagyás
+2026-12-17  terv  e4f5a6b  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
+2026-12-18  kod   9c8d7e6  minden K zöld, átnéző: nincs súlyos</code></pre>
+      <p>Sorról sorra: december 16-án az ember jóváhagyta a tervet, ahogy az <code>a1b2c3d</code> commitban állt. Másnap a terv módosult (a K4 szerint mostantól 10 előzmény látszik, nem 5), és az ember az új változatot, az <code>e4f5a6b</code> commitban lévőt is jóváhagyta, megjegyzéssel. December 18-án pedig a kész kódot hagyta jóvá (erről a <a href="#lepes-3-1">3. szakasz 1. lépése</a> szól). Több jóváhagyás is lehet tehát, mindegyik a saját dátumával – és mindegyikről pontosan tudjuk, melyik szövegre vonatkozott.</p>
+      <p>A terv fejlécében ezért <strong>már nincs állapot és nincs jóváhagyási dátum</strong>, csak a terv adatai (típus, név, méret, és a master azonosítója a terv írásakor). Hogy a terv jóvá van-e hagyva, azt nem a fájl állítja magáról, hanem a napló és a git adja meg.</p>
+    </aside>
+
+    <h4 id="jovahagyas-ervenyessege">Mikor érvényes a jóváhagyás?</h4>
+    <p>A szabály egy mondat: <strong>mindig az utolsó tervjóváhagyás számít, de csak akkor, ha a terv azóta nem változott.</strong> A szkript ezt bármikor ki tudja számolni: megkeresi a napló utolsó <code>terv</code> sorát, és megnézi, hogy a <code>terv.md</code> mostani tartalma eltér-e attól, ami az ott rögzített commitban volt. Három eset lehetséges:</p>
+    <div class="tablazat-burok">
+      <table>
+        <thead>
+          <tr><th>Helyzet</th><th>Állapot</th><th>Mi következik?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>A naplóban még nincs tervjóváhagyás.</td><td>📝 terv</td><td>Kódot írni és commitolni még nem lehet; a terven lehet dolgozni.</td></tr>
+          <tr><td>Van tervjóváhagyás, és a <code>terv.md</code> azóta nem változott.</td><td>✅ jóváhagyva</td><td>Mehet a munka: az ügynök kódot írhat, a commitok átmennek.</td></tr>
+          <tr><td>Van tervjóváhagyás, de a <code>terv.md</code> azóta változott.</td><td>⚠️ módosítva a jóváhagyás után</td><td>Nem lehet továbbmenni: az automata megáll, a commit előtti ellenőrzés nem enged kódot commitolni, és az induló ellenőrzés kiírja, mi változott. Újabb jóváhagyás kell.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A harmadik sor a fontos újdonság: a módosítás ténye <strong>magától kiderül</strong>, senkinek nem kell emlékeznie arra, hogy szóljon. Az induló ellenőrzés (<a href="#lepes-2-1">2. szakasz, 1. lépés</a>) ilyenkor például ezt írja ki: <code>A terv a 12-16-i jóváhagyás óta módosult. Változás: K4 (5 → 10).</code></p>
+    <p>Ebből egy ajándék is következik. Mivel tudjuk, melyik szöveget hagyta jóvá az ember, a szkript meg tudja mutatni, <strong>mi változott azóta</strong> (<code>git diff &lt;jóváhagyott SHA&gt; -- terv.md</code>). Az újbóli jóváhagyásnál így nem kell az egész tervet újra elolvasni, <strong>elég a változást</strong> – a fenti példában egyetlen sort a K4-ben.</p>
 
     <aside class="doboz buktato" id="buktato-terv-csendben-valtozik">
       <p class="doboz-cim">Buktató és megoldás: a terv csendben megváltozik munka közben</p>
       <p><strong>A buktató:</strong> implementálás közben gyakran kiderül, hogy a terv valamelyik pontja nem működik – például a hivatkozott függvény mégsem úgy viselkedik, ahogy gondoltuk. Ilyenkor az ügynök hajlamos csendben kitalálni valami mást, és továbbmenni. Így a kész kódba olyan döntés kerül, amelyet az ember soha nem hagyott jóvá – a jóváhagyás kapuja tehát hátulról kiürül.</p>
-      <p><strong>A megoldás</strong> egy egyszerű szabály: ha a terv valamelyik pontja nem tartható, az ügynök <strong>megáll, beírja a tervbe, mi derült ki, és megkérdezi az embert</strong>. A terv így mindig azt írja le, ami ténylegesen készül, és minden eltérés emberi döntésen megy át.</p>
+      <p><strong>A megoldás</strong> egy egyszerű szabály: ha a terv valamelyik pontja nem tartható, az ügynök <strong>megáll, beírja a munkanaplóba (a <code>haladas.md</code>-be), mi derült ki, és megkérdezi az embert</strong>. A terv így mindig azt írja le, ami ténylegesen készül, és minden eltérés emberi döntésen megy át. A tartalomhoz kötött jóváhagyás ezt gépileg is biztosítja: ha a terv mégis megváltozna, a jóváhagyás magától érvénytelenné válik.</p>
     </aside>
 
-    <p><strong>A lépés kimenete:</strong> jóváhagyott terv, „✅ jóváhagyva” jelöléssel és dátummal a fejlécében. Ezzel véget ér az első szakasz, és a munka átléphet a <a href="#szakasz-2">2. szakaszba</a>.</p>
+    <h4 id="ujra-jovahagyas">Ha a terv munka közben változik: az újbóli jóváhagyás menete</h4>
+    <p>A terv módosulása tehát nem hiba, hanem a munka természetes része – csak nem történhet csendben. A menet négy lépés, a példán végigkövetve:</p>
+    <ol>
+      <li><strong>Kiderül, hogy a K4 nem tartható.</strong> A 2. lépés közben az ügynök rájön, hogy az előzménylista 5 elemmel túl rövid lesz (mondjuk a meglévő felület 10 elemre van tervezve). Nem dönt helyettünk: megáll, és a <code>haladas.md</code>-be beírja: <code>🛑 KÉRDÉS: a K4 5 előzményt ír, a felület 10-re van méretezve. Melyik legyen?</code></li>
+      <li><strong>Megbeszélés után a terv módosul.</strong> Az ember eldönti, hogy legyen 10, és a <code>terv.md</code>-ben a K4 átíródik. Ettől a pillanattól a jóváhagyás <strong>érvénytelen</strong> (⚠️), mert a terv már nem az, amit jóváhagytak.</li>
+      <li><strong>Az ember megnézi a különbséget, és újra jóváhagy.</strong> A szkript megmutatja, mi változott a legutóbbi jóváhagyás óta – itt csak a K4 sora –, az ember pedig megjegyzéssel jóváhagyja: <code>feature approve jegyzet-kereses "K4: 5 helyett 10 előzmény"</code>. A naplóba új sor kerül.</li>
+      <li><strong>A munka megy tovább.</strong> A jóváhagyás újra érvényes, az automata (ha az futott) folytathatja.</li>
+    </ol>
+    <p>Ha a változás nagy – például új lépések kerülnek a tervbe, vagy egy egész rész átalakul –, érdemes a <a href="#lepes-1-5">független tervátnézést</a> is újra lefuttatni, de <strong>csak a különbségre</strong>, nem az egész tervre. Kis változásnál, mint a K4 számának átírása, ez fölösleges.</p>
+
+    <aside class="doboz buktato" id="buktato-onjovahagyas">
+      <p class="doboz-cim">Buktató és megoldás: az ügynök nem hagyhatja jóvá saját magát</p>
+      <p><strong>A buktató:</strong> a <code>feature approve</code> csak egy parancs, a <code>jovahagyasok.md</code> csak egy szöveges fájl. Ha az ügynök futtathatná a parancsot vagy írhatna a fájlba, egy célratörő ügynök a saját módosítását is jóváhagyná: „a K4-et át kellett írnom, a jóváhagyás érvénytelen lett, ez akadályoz a munkában – futtatom az approve-ot, és megyek tovább”. Nem rosszindulatból tenné, hanem mert ez a legrövidebb út a céljához. A kapu ezzel értelmét vesztené.</p>
+      <p><strong>A megoldás:</strong> a <code>feature approve</code> futtatása és a <code>jovahagyasok.md</code> szerkesztése <strong>tiltva van az ügynöknek</strong>, tiltó szabállyal vagy hookkal (lásd a <a href="#kapu-tiltasok">gépi kapukról</a> szóló részt a 2. szakaszban). Ebből következik, hogy <strong>a jóváhagyó parancsot mindig az ember futtatja</strong>.</p>
+      <p>Ez nem jelenti, hogy ki kell lépni a beszélgetésből. A Claude Code-ban, ha a parancs elé egy felkiáltójelet írunk, azt <strong>nem az ügynök futtatja, hanem közvetlenül mi</strong>: <code>! feature approve jegyzet-kereses "K4 módosítás"</code>. A <code>!</code> előtag azt jelenti, „ezt a parancsot én adom ki, a saját nevemben”; a kimenete bekerül a beszélgetésbe, így az ügynök látja az eredményt, de a döntést nem ő hozta. A tiltás ezért az ember útját nem zárja el, csak az ügynökét.</p>
+    </aside>
+
+    <p><strong>S méretnél</strong> is így van. Ott nincs átnézési kör, és a leírás is rövid, de a jóváhagyás ugyanúgy az approve paranccsal történik, amelyet az ember futtat – ez egyetlen sor a beszélgetésben. Így <strong>minden feladat egyformán működik</strong>, a kicsi is: a gép S méretnél is ellenőrizni tudja, hogy van-e érvényes jóváhagyás, és nem kell kivételeket kezelnie.</p>
+
+    <p><strong>A lépés kimenete:</strong> jóváhagyott terv: egy sor a <code>jovahagyasok.md</code>-ben, amely a jóváhagyott tartalom commit-azonosítóját rögzíti. Amíg a terv nem változik, a jóváhagyás érvényes; ha változik, magától érvénytelenné válik, és újra jóvá kell hagyni. Ezzel véget ér az első szakasz, és a munka átléphet a <a href="#szakasz-2">2. szakaszba</a>.</p>
   </section>
 
   <!-- ---------- Hol él a terv? ---------- -->
@@ -699,25 +1017,43 @@
     <h4 id="terv-helye-dontes">A szabály</h4>
     <p>A szabály a feladat <strong>típusától</strong> függ: új funkciót építünk, vagy hibát javítunk. Az alábbi mappanevek az alapértelmezés; ha egy projekt máshová teszi a terveket, azt a profilban rögzíti. <a class="cimke projektprofil" href="#profil-tervmappak">⚙ projektprofil: tervek mappái</a></p>
     <ul>
-      <li><strong>Új funkció:</strong> a branch neve <code>feature/&lt;név&gt;</code>, a terv a <code>docs/features/&lt;név&gt;.md</code> fájlban van. Ha a feladat L méretű, és külön kutatási jegyzet is tartozik hozzá (a <a href="#lepes-1-3">3. lépés</a> eredménye, ha túl hosszú ahhoz, hogy a terv „Mi van meg, mi hiányzik” részébe férjen), akkor egy fájl helyett mappa lesz belőle: <code>docs/features/&lt;név&gt;/terv.md</code>, és mellette a <code>kutatas.md</code>.</li>
-      <li><strong>Hibajavítás:</strong> a branch neve <code>fix/&lt;név&gt;</code>, a leírás a <code>docs/fixes/&lt;név&gt;.md</code> fájlban van.</li>
-      <li><strong>A név</strong> ékezet nélküli, kötőjellel tagolt, és <strong>a branchben meg a fájlnévben pontosan ugyanaz</strong>. Példa: a <code>feature/jegyzet-kereses</code> branchhez a <code>docs/features/jegyzet-kereses.md</code> terv tartozik. Azért ékezet nélkül, mert az ékezetes nevek a git-parancsokban és a fájlrendszerben apró bosszúságokat okozhatnak (például eltérő kódolás különböző gépeken, vagy kényelmetlen gépelés a parancssorban).</li>
-      <li><strong>A fájl a branch első commitja:</strong> az ág azzal kezdődik, hogy a terv maga bekerül. Előbb a terv, csak utána a kód.</li>
-      <li><strong>Merge-kor a fájl törlődik.</strong> Az élő tudás – vagyis az, ami a kész rendszerre a jövőben is igaz marad, például hogy hogyan működik a keresés – átkerül a tartós dokumentációba (például az architektúra-leírásba, amely a rendszer felépítését írja le). <a class="cimke projektprofil" href="#profil-tartos-doksik">⚙ projektprofil: tartós doksik</a> Maga a terv a git történetében bármikor visszakereshető, tehát semmi nem vész el.</li>
+      <li><strong>Új funkció:</strong> a branch neve <code>feature/&lt;név&gt;</code>, és a munka <strong>saját mappát</strong> kap: <code>docs/features/&lt;név&gt;/</code>. Ebben van a terv (<code>terv.md</code>), és mellette a munka többi fájlja (lásd lent: <a href="#feature-mappa">Mi van a feature mappájában?</a>).</li>
+      <li><strong>Hibajavítás:</strong> a branch neve <code>fix/&lt;név&gt;</code>, a mappa <code>docs/fixes/&lt;név&gt;/</code>, benne ugyanazokkal a fájlokkal; a <code>terv.md</code> itt a rövid javítási leírás.</li>
+      <li><strong>A név</strong> ékezet nélküli, kötőjellel tagolt, és <strong>a branchben meg a mappa nevében pontosan ugyanaz</strong>. Példa: a <code>feature/jegyzet-kereses</code> branchhez a <code>docs/features/jegyzet-kereses/</code> mappa és benne a <code>terv.md</code> tartozik. Azért ékezet nélkül, mert az ékezetes nevek a git-parancsokban és a fájlrendszerben apró bosszúságokat okozhatnak (például eltérő kódolás különböző gépeken, vagy kényelmetlen gépelés a parancssorban).</li>
+      <li><strong>A mappa a <code>terv.md</code>-vel a branch első commitja:</strong> az ág azzal kezdődik, hogy a terv maga bekerül. Előbb a terv, csak utána a kód. A branchet és a mappát a <code>feature start &lt;név&gt;</code> parancs hozza létre, ezért ez már a <a href="#lepes-1-4">tervírás</a> elején lefut. <span class="cimke javaslat">javaslat</span></li>
+      <li><strong>Merge-kor a mappa törlődik</strong>, az összes fájljával együtt. Az élő tudás – vagyis az, ami a kész rendszerre a jövőben is igaz marad, például hogy hogyan működik a keresés – átkerül a tartós dokumentációba (például az architektúra-leírásba, amely a rendszer felépítését írja le). <a class="cimke projektprofil" href="#profil-tartos-doksik">⚙ projektprofil: tartós doksik</a> Maga a terv a git történetében bármikor visszakereshető, tehát semmi nem vész el.</li>
     </ul>
-    <p>Fontos, hogy ezzel a <a href="#lepes-1-2">méret</a> szerepe is pontosabb lett: <strong>a típus határozza meg a mappát és a branchet, a méret pedig csak azt, mennyire részletes a fájl</strong>. S méretnél is van fájl, csak rövid; M méretnél egy képernyőnyi terv; L méretnél teljes terv, esetleg kutatási jegyzettel.</p>
+    <p>Fontos, hogy ezzel a <a href="#lepes-1-2">méret</a> szerepe is pontosabb lett: <strong>a típus határozza meg a mappát és a branchet, a méret pedig csak azt, mennyire részletes a terv</strong>. S méretnél is van mappa és terv, csak rövid; M méretnél egy képernyőnyi terv; L méretnél teljes terv, esetleg kutatási jegyzettel.</p>
+
+    <h4 id="feature-mappa">Mi van a feature mappájában?</h4>
+    <p>Minden feature és minden javítás ugyanolyan szerkezetű mappát kap, méretétől függetlenül:</p>
+<pre><code>docs/features/&lt;név&gt;/          (javításnál docs/fixes/&lt;név&gt;/)
+  terv.md          a „szerződés”: ezt hagyja jóvá az ember
+  haladas.md       munkanapló, az ügynök szabadon írja
+  bizonyitek.md    a szkript állítja elő
+  jovahagyasok.md  a jóváhagyások története, csak hozzáírni lehet
+  kutatas.md       (L méretnél, nem kötelező)</code></pre>
+    <p>A négy fő fájl szerepe:</p>
+    <ul>
+      <li><strong><code>terv.md</code> – a szerződés.</strong> A cél és a rögzített döntések, a meglévő és hiányzó részek, a lépések, a „Kész, ha…” lista K-feltételei, a nyitott kérdések, és L méretnél a telepítés (lásd a <a href="#terv-sablon">terv részeit</a>). Ezt hagyja jóvá az ember, és ez munka közben csak megbeszélés után változhat (<a href="#ujra-jovahagyas">újbóli jóváhagyással</a>).</li>
+      <li><strong><code>haladas.md</code> – a munkanapló.</strong> Melyik lépés kész, milyen ellenőrzéssel, mi derült ki közben, és ha elakadt az ügynök, a <code>🛑 KÉRDÉS</code>. Az ügynök minden lépés végén írja; ez a következő beszélgetés <a href="#fogalom-kezbesito-jegyzet">kézbesítő jegyzete</a>.</li>
+      <li><strong><code>bizonyitek.md</code> – a bizonyíték.</strong> A lefuttatott tesztek eredménye, a K-lefedettség, a tesztőr listája és az átnéző jelentése. Nem az ügynök írja, hanem egy szkript állítja elő (<a href="#lepes-2-6">2. szakasz, 6. lépés</a>).</li>
+      <li><strong><code>jovahagyasok.md</code> – a jóváhagyási napló.</strong> Soronként egy jóváhagyás, a jóváhagyott tartalom commit-azonosítójával (<a href="#jovahagyas-rogzitese">lásd a 6. lépést</a>). Csak a jóváhagyó parancs írja, és azt csak ember futtathatja.</li>
+    </ul>
+    <p><strong>Miért négy fájl, és miért nem egy?</strong> Mert a jóváhagyás a terv pontos tartalmához kötődik. Ha a munkanapló és a bizonyíték a tervfájlban volna, minden haladás-bejegyzés „módosítaná a tervet”, és ezzel érvénytelenítené a jóváhagyást – pedig a szerződés szövege nem változott, csak a munkanapló bővült. A szétválasztással a jóváhagyás csak a <code>terv.md</code>-t figyeli, a többi fájl szabadon változhat.</p>
+    <p><strong>Miért mindig mappa, kis feladatnál is?</strong> Mert így <strong>nincs kivétel</strong>: a szkript mindig ugyanott, ugyanazokat a fájlokat keresi, akármekkora a feladat. Egy kivételes szabály („kis feladatnál egy fájl, nagynál mappa”) a szkriptekben elágazást, a fejekben bizonytalanságot szülne.</p>
 
     <h4 id="branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</h4>
     <p>Ez a megoldás legerősebb része, ezért érdemes alaposan megérteni.</p>
-    <p>Ha a branch neve <code>feature/jegyzet-kereses</code>, a terv pedig <code>docs/features/jegyzet-kereses.md</code>, akkor <strong>a gép magától megtalálja a tervet</strong>, senkinek nem kell megmondania. Az ügynök egyetlen paranccsal, a <code>git branch --show-current</code> paranccsal (ez kiírja, melyik branchen állunk éppen) megtudja, hol tart, és a branch nevéből egyenesen következik, melyik fájl a terve: a <code>feature/</code> előtag helyére <code>docs/features/</code> kerül, a végére <code>.md</code>.</p>
-    <p>Ettől válik lehetségessé az <a href="#fogalom-kapu">1. kapu</a> gépi ellenőrzése. Egy szkript (például egy commit előtt lefutó <a href="#alapgondolat">hook</a>) kimondhatja: <strong>„ezen a branchen addig nem lehet kódot commitolni, amíg a hozzá tartozó terv fejlécében nincs ✅”</strong>. Ez már nem az ügynök jóindulatán múlik, hanem a gép kényszeríti ki – pontosan a <a href="#alapgondolat">bevezető alapgondolata</a> szerint. A <code>fix/</code> előtagból a szkript azt is tudja, hogy nem teljes tervet, hanem rövid javítási leírást kell keresnie a <code>docs/fixes/</code> mappában.</p>
+    <p>Ha a branch neve <code>feature/jegyzet-kereses</code>, a mappa pedig <code>docs/features/jegyzet-kereses/</code>, akkor <strong>a gép magától megtalálja a tervet</strong>, senkinek nem kell megmondania. Az ügynök egyetlen paranccsal, a <code>git branch --show-current</code> paranccsal (ez kiírja, melyik branchen állunk éppen) megtudja, hol tart, és a branch nevéből egyenesen következik, melyik mappa az övé: a <code>feature/</code> előtag helyére <code>docs/features/</code> kerül, és a mappában a <code>terv.md</code>, a <code>haladas.md</code> és a többi fájl mindig ugyanazon a néven várja.</p>
+    <p>Ettől válik lehetségessé az <a href="#fogalom-kapu">1. kapu</a> gépi ellenőrzése. Egy szkript (például egy commit előtt lefutó <a href="#alapgondolat">hook</a>) kimondhatja: <strong>„ezen a branchen addig nem lehet kódot commitolni, amíg a hozzá tartozó terv nincs érvényesen jóváhagyva”</strong> – vagyis amíg a jóváhagyási naplóban nincs olyan sor, amely a <code>terv.md</code> mostani tartalmára vonatkozik. Ez már nem az ügynök jóindulatán múlik, hanem a gép kényszeríti ki – pontosan a <a href="#alapgondolat">bevezető alapgondolata</a> szerint. A <code>fix/</code> előtagból a szkript azt is tudja, hogy nem teljes tervet, hanem rövid javítási leírást kell várnia a <code>docs/fixes/&lt;név&gt;/terv.md</code> fájlban.</p>
 
     <h4 id="branch-tortenete">A branch története maga a folyamat</h4>
-    <p>Mivel a terv az első commit, és a jóváhagyás is egy commit (a ✅ bekerül a fejlécbe), a branch commitjainak listája szinte elmeséli, hogyan haladt a munka:</p>
+    <p>Mivel a terv az első commit, és a jóváhagyás is egy commit (a <code>feature approve</code> egy sort ír a jóváhagyási naplóba, és commitolja), a branch commitjainak listája szinte elmeséli, hogyan haladt a munka:</p>
     <aside class="doboz pelda" id="pelda-1-7">
       <p class="doboz-cim">A példán: a <code>feature/jegyzet-kereses</code> branch commitjai</p>
 <pre><code>1. Jegyzetkeresés: terv               ← az 1. szakasz eredménye
-2. Jegyzetkeresés: terv jóváhagyva    ← a ✅ bekerül a fejlécbe (1. kapu)
+2. Jegyzetkeresés: terv jóváhagyva    ← feature approve: új sor a jovahagyasok.md-ben (1. kapu)
 3. Jegyzetkeresés 1.: keresés-végpont
 4. Jegyzetkeresés 2.: előzmények-végpont
 5. Jegyzetkeresés 3.: keresőmező</code></pre>
@@ -725,7 +1061,7 @@
     </aside>
     <p>Egy pillantásra látszik, <strong>mikor volt a jóváhagyás, és mi készült utána</strong>. Ha pedig egy tervet elvetünk – mert például a jóváhagyáskor kiderül, hogy mégsem erre van szükség –, egyszerűen töröljük a branchet, és a master érintetlen marad: nem kell semmit visszabontani.</p>
 
-    <h4 id="javitasi-leiras">A javítási leírás felépítése (<code>docs/fixes/&lt;név&gt;.md</code>)</h4>
+    <h4 id="javitasi-leiras">A javítási leírás felépítése (<code>docs/fixes/&lt;név&gt;/terv.md</code>)</h4>
     <p>A hibajavításhoz nem kell a teljes tervsablon, de valamilyen leírás mindig kell. Ez rövid, és négy része van:</p>
     <ol>
       <li><strong>Tünet:</strong> mi a hiba, és hogyan jelentkezik – vagyis mit lát a felhasználó vagy a fejlesztő.</li>
@@ -735,7 +1071,7 @@
     </ol>
 
     <aside class="doboz pelda" id="pelda-1-8">
-      <p class="doboz-cim">A példán: a <code>docs/fixes/jegyzet-ures-lista.md</code> javítási leírás</p>
+      <p class="doboz-cim">A példán: a <code>docs/fixes/jegyzet-ures-lista/terv.md</code> javítási leírás</p>
       <p>Kitalált, de életszerű hiba. A branch: <code>fix/jegyzet-ures-lista</code>.</p>
       <ul>
         <li><strong>Tünet:</strong> ha a felhasználónak még egyetlen jegyzete sincs, a Jegyzetek lista helyén fehér képernyő jelenik meg.</li>
@@ -745,11 +1081,11 @@
       </ul>
     </aside>
 
-    <p>Ezzel <strong>minden branchhez tartozik egy fájl, nincs kivétel</strong>. Egy hibajavítás is lehet nagy – például ha a hiba már elrontott adatokat az adatbázisban, és azokat is javítani kell. Ilyenkor a <code>docs/fixes/</code> fájl a <a href="#lepes-1-2">méretszabály</a> szerint teljes tervvé bővül, lépésekkel, „Kész, ha…” listával, és ha adatot érint, „Telepítés” résszel.</p>
+    <p>Ezzel <strong>minden branchhez tartozik egy mappa és benne egy terv, nincs kivétel</strong>. Egy hibajavítás is lehet nagy – például ha a hiba már elrontott adatokat az adatbázisban, és azokat is javítani kell. Ilyenkor a javítás <code>terv.md</code>-je a <a href="#lepes-1-2">méretszabály</a> szerint teljes tervvé bővül, lépésekkel, „Kész, ha…” listával, és ha adatot érint, „Telepítés” résszel.</p>
 
-    <h4 id="miert-torlodik">Miért törlődik a terv a merge-kor, és miért nem archiváljuk?</h4>
+    <h4 id="miert-torlodik">Miért törlődik a feature mappája a merge-kor, és miért nem archiváljuk?</h4>
     <p>Kézenfekvő lenne a kész terveket egy archív mappában megtartani – a Spec Kit például meg is tartja őket. Mi azért töröljük, mert <strong>az ügynököknél a régi tervek csapdák</strong>. Ha egy ügynök kutatás közben rátalál egy fél évvel ezelőtti tervre, nem tudja, hogy elavult: a terv magabiztos, határozott mondatokban írja le, hogyan működik (illetve hogyan fog működni) a rendszer, és az ügynök ezt igazságként kezeli – akkor is, ha azóta minden megváltozott. Az ember talán gyanút fogna a dátum láttán, az ügynök sokszor nem.</p>
-    <p>Ami a tervből tartósan igaz, az nem vész el: merge előtt átkerül a tartós dokumentációba, a terv maga pedig a git történetében marad, ha valaha kellene.</p>
+    <p>Ami a tervből tartósan igaz, az nem vész el: merge előtt átkerül a tartós dokumentációba, a bizonyíték összefoglalója a merge commit üzenetébe, a mappa maga – terv, munkanapló, jóváhagyási napló – pedig a git történetében marad, ha valaha kellene.</p>
     <p>Van egy jó mellékhatása is: a <code>docs/features/</code> és a <code>docs/fixes/</code> mappa <strong>mindig pontosan azt mutatja, ami éppen folyamatban van</strong>. Ha belenézünk, látjuk az összes futó munkát, így egy külön „aktív tervek” lista feleslegessé válik.</p>
 
     <aside class="doboz buktato" id="buktato-elavulo-branch-terv">
@@ -765,7 +1101,7 @@
     <h4 id="elotekintes-worktree">Előretekintés: párhuzamos munka</h4>
     <p>Ha minden munka külön branchen folyik, akkor <strong>párhuzamosan is lehet dolgozni</strong>: két ügynök két külön munkakönyvtárban, úgynevezett <a class="szo" href="#szo-worktree">worktree</a>-ben dolgozhat két funkción úgy, hogy nem zavarják egymást. (A worktree röviden: egy branch, saját munkakönyvtárban, vagyis a projekt egy külön mappában kicsekkolt példánya.) Ezt a <a href="#szakasz-2">2. szakasz</a> fejti ki részletesen.</p>
 
-    <p><strong>Az alfejezet lényege:</strong> funkciónál <code>feature/&lt;név&gt;</code> branch és <code>docs/features/&lt;név&gt;.md</code> terv, javításnál <code>fix/&lt;név&gt;</code> branch és <code>docs/fixes/&lt;név&gt;.md</code> leírás; a terv a branch első commitja, merge-kor törlődik, és a közös névből a gép magától megtalálja.</p>
+    <p><strong>Az alfejezet lényege:</strong> funkciónál <code>feature/&lt;név&gt;</code> branch és <code>docs/features/&lt;név&gt;/</code> mappa, javításnál <code>fix/&lt;név&gt;</code> branch és <code>docs/fixes/&lt;név&gt;/</code> mappa; a mappában a terv, a munkanapló, a bizonyíték és a jóváhagyási napló külön fájlban él. A mappa a <code>terv.md</code>-vel a branch első commitja, merge-kor törlődik, és a közös névből a gép magától megtalálja.</p>
   </section>
 
   <!-- ---------- Összefoglaló ---------- -->
@@ -780,13 +1116,13 @@
           <tr><td>1. Tisztázás</td><td>Az ember és a fő ügynök, egyszerre egy kérdéssel.</td><td>„Cél és rögzített döntések”</td></tr>
           <tr><td>2. Méret</td><td>A fő ügynök javasolja, az ember rábólint.</td><td>S / M / L</td></tr>
           <tr><td>3. Kutatás</td><td>Al-ügynök, saját asztallal.</td><td>„Mi van meg, mi hiányzik”, név szerinti hivatkozásokkal</td></tr>
-          <tr><td>4. Terv</td><td>A fő ügynök.</td><td>Lépések ellenőrzéssel; sorszámozott HA–AKKOR feltételek részekre bontva; a lépések K-számmal hivatkoznak rájuk</td></tr>
-          <tr><td>5. Átnézés</td><td>Friss, csak olvasási joggal dolgozó al-ügynök.</td><td>Rangsorolt jelentés</td></tr>
-          <tr><td>6. Jóváhagyás</td><td>Az ember.</td><td>📝 → ✅ a terv fejlécében, dátummal</td></tr>
+          <tr><td>4. Terv</td><td>A fő ügynök (<code>feature start</code> hozza létre a branchet és a mappát).</td><td>Lépések ellenőrzéssel; sorszámozott HA–AKKOR feltételek részekre bontva; a lépések K-számmal hivatkoznak rájuk</td></tr>
+          <tr><td>5. Átnézés</td><td>Friss, csak olvasási joggal dolgozó al-ügynök (<code>feature review</code>).</td><td>Rangsorolt jelentés</td></tr>
+          <tr><td>6. Jóváhagyás</td><td>Az ember (<code>! feature approve</code>; az ügynöknek tiltva).</td><td>Egy sor a <code>jovahagyasok.md</code>-ben, a jóváhagyott terv commit-azonosítójával; ha a terv változik, a jóváhagyás érvénytelen</td></tr>
         </tbody>
       </table>
     </div>
-    <p><strong>A terv helye:</strong> <code>docs/features/&lt;név&gt;.md</code> vagy <code>docs/fixes/&lt;név&gt;.md</code>, a branch <code>feature/&lt;név&gt;</code> vagy <code>fix/&lt;név&gt;</code>, merge-kor törlődik. (Részletesen: <a href="#hol-el-a-terv">Hol él a terv?</a>)</p>
+    <p><strong>A terv helye:</strong> <code>docs/features/&lt;név&gt;/terv.md</code> vagy <code>docs/fixes/&lt;név&gt;/terv.md</code>, mellette a <code>haladas.md</code>, a <code>bizonyitek.md</code> és a <code>jovahagyasok.md</code>; a branch <code>feature/&lt;név&gt;</code> vagy <code>fix/&lt;név&gt;</code>, a mappa merge-kor törlődik. (Részletesen: <a href="#hol-el-a-terv">Hol él a terv?</a>)</p>
   </section>
 </section>
 
@@ -831,16 +1167,16 @@
 
     <h4 id="indulo-negy-kerdes">Az induló ellenőrzés négy kérdése</h4>
     <ol>
-      <li><strong>Melyik feladat?</strong> Az ügynök megnézi, melyik branchen áll. A <code>feature/jegyzet-kereses</code> névből tudja, hogy a terve a <code>docs/features/jegyzet-kereses.md</code>. Ezért olyan fontos, hogy a branch és a fájl neve egyezzen (lásd: <a href="#branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</a>).</li>
-      <li><strong>Jóvá van hagyva a terv?</strong> Ha a terv fejlécében nincs ✅ (lásd a <a href="#lepes-1-6">jóváhagyásról</a> szóló lépést), az ügynök nem ír kódot, hanem szól. Így az első kapu itt is érvényesül.</li>
-      <li><strong>Hol tartunk?</strong> Elolvassa a terv „Haladás” részét (erről a <a href="#lepes-2-2">következő lépésben</a> lesz szó részletesen), és ebből tudja, melyik lépés készült el, és melyik jön.</li>
+      <li><strong>Melyik feladat?</strong> Az ügynök megnézi, melyik branchen áll. A <code>feature/jegyzet-kereses</code> névből tudja, hogy a mappája a <code>docs/features/jegyzet-kereses/</code>, benne a <code>terv.md</code>. Ezért olyan fontos, hogy a branch és a mappa neve egyezzen (lásd: <a href="#branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</a>).</li>
+      <li><strong>Érvényes a terv jóváhagyása?</strong> A szkript megkeresi a <code>jovahagyasok.md</code> utolsó tervjóváhagyását, és megnézi, változott-e azóta a <code>terv.md</code> (lásd: <a href="#jovahagyas-ervenyessege">Mikor érvényes a jóváhagyás?</a>). Ha nincs jóváhagyás (📝), az ügynök nem ír kódot, hanem szól. Ha van, de a terv azóta módosult (⚠️), a szkript azt is kiírja, <strong>mi változott</strong> – például <code>A terv a 12-16-i jóváhagyás óta módosult. Változás: K4 (5 → 10).</code> –, és amíg az ember újra jóvá nem hagyja, nem lehet továbbmenni. Így az első kapu itt is érvényesül.</li>
+      <li><strong>Hol tartunk?</strong> Elolvassa a munkanaplót, a <code>haladas.md</code>-t (erről a <a href="#lepes-2-2">következő lépésben</a> lesz szó részletesen), és ebből tudja, melyik lépés készült el, és melyik jön.</li>
       <li><strong>Mozdult-e közben a master?</strong> A terv fejléce rögzíti, melyik master-állapotból (melyik commitból) indult a munka. Ha azóta a masteren módosult egy olyan fájl, amelyre a terv hivatkozik, az ügynök előbb szól, mert a terv „Mi van meg, mi hiányzik” része elavulhatott. Ez a <a href="#buktato-elavulo-branch-terv">„sokáig élő branch” buktató</a> megoldása, amelyet az 1. szakaszban előre jeleztünk.</li>
     </ol>
-    <p>Ezt a négy ellenőrzést <strong>egy kis szkript végzi</strong>, így nem kell az ügynök emlékezetére vagy jóindulatára bízni. A szkript a végén rövid, emberi nyelvű jelentést ad:</p>
+    <p>Ezt a négy ellenőrzést <strong>egy kis szkript végzi</strong> (<code>feature status</code>), így nem kell az ügynök emlékezetére vagy jóindulatára bízni. A szkript a végén rövid, emberi nyelvű jelentést ad:</p>
     <aside class="doboz pelda" id="pelda-2-1">
       <p class="doboz-cim">A példán: az induló szkript jelentése</p>
       <p><code>Terv: jegyzet-kereses, jóváhagyva 12-16, kész: 1. lépés, következő: 2. lépés, master: nem érinti.</code></p>
-      <p>Vagyis: a terv a <code>docs/features/jegyzet-kereses.md</code>, december 16-án jóváhagyták, a keresés-végpont (1. lépés) már kész, most az előzmények-végpont (2. lépés) jön, és a master azóta nem változott úgy, hogy az a tervet érintené. Az ügynök nyugodtan dolgozhat.</p>
+      <p>Vagyis: a terv a <code>docs/features/jegyzet-kereses/terv.md</code>, december 16-án jóváhagyták, és azóta nem változott (különben a jelentés ⚠️-vel kezdődne, és a változást mutatná), a keresés-végpont (1. lépés) már kész, most az előzmények-végpont (2. lépés) jön, és a master azóta nem változott úgy, hogy az a tervet érintené. Az ügynök nyugodtan dolgozhat.</p>
     </aside>
 
     <aside class="doboz fogalom" id="fogalom-worktree">
@@ -902,17 +1238,18 @@
       <p><code>feature start jegyzet-kereses</code></p>
       <p>Ez a parancs:</p>
       <ul>
-        <li>létrehozza a <code>feature/jegyzet-kereses</code> branchet és hozzá a worktree-t;</li>
+        <li>létrehozza a <code>feature/jegyzet-kereses</code> branchet, benne első commitként a <code>docs/features/jegyzet-kereses/</code> mappát a <code>terv.md</code> vázával, és hozzá a worktree-t;</li>
         <li>lefoglal egy szabad helyet, és vele a portokat (például a 2. helyet: frontend és backend 3200/4200, adatbázis 5502);</li>
         <li>elindítja a hely saját Docker-konténerét a hely adatbázisportján, lehúzza a szerverről az éles adatbázis legfrissebb napi mentését (dumpját), és betölti belőle a feature fejlesztői adatbázisát; mellé létrehozza a saját tesztadatbázist ugyanebben a konténerben (és ha a mentés hibás, itt azonnal kiderül);</li>
         <li>beírja a beállításokat (portok, adatbázis-elérés) a worktree saját <code>.env</code> fájljába (ez a beállításokat tartalmazó szöveges fájl, amelyet a programok induláskor beolvasnak);</li>
         <li>és lefuttatja a telepítést.</li>
       </ul>
+      <p>Mivel a terv a branch első commitja, ez a parancs már a tervírás elején (<a href="#lepes-1-4">1. szakasz, 4. lépés</a>) lefut, nem csak itt. <span class="cimke javaslat">javaslat</span> Hogy a worktree és az adatbázis is már ekkor jöjjön-e létre, vagy egy könnyebb változat csak a branchet és a mappát hozza létre, és a többi a 2. szakasz elején következik, az még nyitott kérdés.</p>
       <p>A párja: <code>feature finish jegyzet-kereses</code>. Ez a merge után törli a worktree-t, eldobja a hely Docker-konténerét (vele a saját adatbázisokat és minden bennük lévő adatot), és felszabadítja a helyet a következő munka számára.</p>
-      <p id="feature-szkript-megjegyzes"><em>Fontos: a <code>feature start / run / evidence / merge / finish</code> parancscsalád a munkafolyamat saját, tervezett eszköze, nem kész program. Projektenként egyetlen szkriptként kell megvalósítani (például <code>pnpm feature …</code>, <code>make feature-…</code> vagy <code>./scripts/feature …</code> formában), és a beállításait – portok, mentés forrása, tesztparancsok, keretek – a projektprofil adja.</em> <a class="cimke projektprofil" href="#projektre-szabas">⚙ projektprofil: a feature szkript</a></p>
+      <p id="feature-szkript-megjegyzes"><em>Fontos: a <code>feature start / status / review / approve / run / evidence / merge / finish</code> parancscsalád (áttekintő táblázata: <a href="#tervezett-parancsok">A tervezett parancsok</a>) a munkafolyamat saját, tervezett eszköze, nem kész program. Projektenként egyetlen szkriptként kell megvalósítani (például <code>pnpm feature …</code>, <code>make feature-…</code> vagy <code>./scripts/feature …</code> formában), és a beállításait – portok, mentés forrása, tesztparancsok, keretek – a projektprofil adja.</em> <a class="cimke projektprofil" href="#projektre-szabas">⚙ projektprofil: a feature szkript</a></p>
     </aside>
 
-    <p><strong>A lépés kimenete:</strong> az ügynök tudja, melyik tervről van szó, hogy az jóvá van hagyva, melyik lépés jön, és hogy a master nem húzta ki alóla a talajt – mindezt a saját worktree-jében, saját helyi Docker-adatbázissal (az éles adatbázis napi mentéséből) és saját portokkal.</p>
+    <p><strong>A lépés kimenete:</strong> az ügynök tudja, melyik tervről van szó, hogy a jóváhagyása érvényes (a terv azóta nem változott), melyik lépés jön, és hogy a master nem húzta ki alóla a talajt – mindezt a saját worktree-jében, saját helyi Docker-adatbázissal (az éles adatbázis napi mentéséből) és saját portokkal.</p>
   </section>
 
   <!-- ---------- 2.2. lépés ---------- -->
@@ -932,13 +1269,14 @@
     <p>Ebből egy fontos szabály következik: <strong>egy tervlépésnek bele kell férnie egy beszélgetésbe.</strong> Ha egy lépés túl nagynak bizonyul, akkor azt már a tervben kellett volna kettébontani. Erre az 1. szakasz <a href="#lepes-1-5">független átnézője</a> is figyelhet.</p>
 
     <aside class="doboz fogalom" id="fogalom-kezbesito-jegyzet">
-      <p class="doboz-cim">Fogalom: kézbesítő jegyzet (a terv „Haladás” része)</p>
-      <p>A következő ügynök nem emlékszik az előző beszélgetésre. <strong>Ami nincs fájlba írva, az elveszett.</strong> Ezért a terv végén van egy „Haladás” rész, a <a class="szo" href="#szo-kezbesito-jegyzet">kézbesítő jegyzet</a>, amelyet minden ügynök a munkája végén kitölt – még a commit előtt, hogy a jegyzet a lépés kódjával együtt kerüljön a git történetbe.</p>
+      <p class="doboz-cim">Fogalom: kézbesítő jegyzet (a <code>haladas.md</code>)</p>
+      <p>A következő ügynök nem emlékszik az előző beszélgetésre. <strong>Ami nincs fájlba írva, az elveszett.</strong> Ezért a feature mappájában van egy munkanapló, a <code>haladas.md</code>: ez a <a class="szo" href="#szo-kezbesito-jegyzet">kézbesítő jegyzet</a>, amelyet minden ügynök a munkája végén kitölt – még a commit előtt, hogy a jegyzet a lépés kódjával együtt kerüljön a git történetbe.</p>
+      <p>Azért külön fájl, és nem a terv egy része, mert a terv jóváhagyása a terv pontos szövegéhez kötődik (<a href="#jovahagyas-rogzitese">1. szakasz, 6. lépés</a>): ha a munkanapló a tervben volna, minden bejegyzés érvénytelenítené a jóváhagyást. Így a <code>haladas.md</code>-t az ügynök szabadon írhatja, a jóváhagyott terv pedig érintetlen marad.</p>
       <p>Olyan, mint a kórházi műszakátadó napló: a leköszönő nővér leírja, mi történt a betegekkel, mit kaptak, mire kell figyelni, és az érkező nővér ebből dolgozik tovább, anélkül hogy a másikat fel kellene hívnia.</p>
     </aside>
 
     <aside class="doboz pelda" id="pelda-2-2">
-      <p class="doboz-cim">A példán: a jegyzetkeresés tervének Haladás része</p>
+      <p class="doboz-cim">A példán: a jegyzetkeresés <code>haladas.md</code>-je</p>
       <p><strong>Haladás</strong></p>
       <ol>
         <li><strong>1. lépés: keresés-végpont.</strong> ✅ Kész (12-17). A <code>jegyzet-kereses/K1</code>–<code>K3</code> jelölésű tesztek zöldek: backend e2e, <code>notes-search</code> fájl → 6 teszt, 6 zöld. <em>Amit érdemes tudni:</em> a jegyzet címe és szövege két külön mezőben van (<code>title</code> és <code>body</code>), és a régi kód csak a <code>title</code>-t indexelte; most mindkettőben keresünk. Ez a terv írásakor nem volt világos.</li>
@@ -956,16 +1294,16 @@
 
     <aside class="doboz fogalom" id="fogalom-ralph-ciklus">
       <p class="doboz-cim">Fogalom: Ralph-ciklus</p>
-      <p>A <a class="szo" href="#szo-ralph-ciklus">Ralph-ciklus</a> Geoffrey Huntley módszere (lásd a Ralph playbookot a <a href="#forrasok">Források</a> között): egy szkript újra és újra elindít egy <strong>friss</strong> ügynököt ugyanazzal a feladatleírással, és minden kör a tervből egyetlen tételt csinál meg. Mivel minden kör új beszélgetés, az ügynök mindig tiszta asztallal kezd, és a haladást a fájlokból (ebben a munkafolyamatban a terv Haladás részéből) olvassa ki. Az automatikus léptetés lényegében ez, kapcsolhatóan.</p>
+      <p>A <a class="szo" href="#szo-ralph-ciklus">Ralph-ciklus</a> Geoffrey Huntley módszere (lásd a Ralph playbookot a <a href="#forrasok">Források</a> között): egy szkript újra és újra elindít egy <strong>friss</strong> ügynököt ugyanazzal a feladatleírással, és minden kör a tervből egyetlen tételt csinál meg. Mivel minden kör új beszélgetés, az ügynök mindig tiszta asztallal kezd, és a haladást a fájlokból (ebben a munkafolyamatban a <code>haladas.md</code>-ből) olvassa ki. Az automatikus léptetés lényegében ez, kapcsolhatóan.</p>
     </aside>
 
     <h4 id="miert-olcsobb">Miért olcsóbb ez, mint egy LLM-vezénylő?</h4>
     <p>Kézenfekvő lenne a vezénylést is egy LLM-re bízni: egy ügynökre, amely al-ügynököket irányít. A tapasztalat szerint azonban egy ilyen LLM-alapú vezénylő <strong>akár több száz millió tokent is elégethet néhány kis feladaton</strong>. (A token a szöveg apró darabja, amelyben a nyelvi modell használatát mérik és fizetik.) Miért ilyen drága ez? Mert egy ilyen vezénylő maga dönti el, mikor mit indít, és minden eredményt a saját asztalán tart. Így a munkamemóriája folyamatosan nő, és minden újabb döntése egyre drágább, hiszen minden alkalommal az egész asztalt „el kell olvasnia”.</p>
     <p>Az új vezénylő ezzel szemben <strong>egy sima szkript, LLM nélkül, rögzített recepttel</strong>. A Stripe ezt <a class="szo" href="#szo-blueprint">blueprintnek</a> (tervrajznak) hívja (lásd a Stripe Minions írást a <a href="#forrasok">Források</a> között). A recept:</p>
     <ol>
-      <li>induló ellenőrzés (<a href="#lepes-2-1">1. lépés</a>);</li>
+      <li>induló ellenőrzés (<a href="#lepes-2-1">1. lépés</a>), benne a jóváhagyás érvényessége;</li>
       <li>ha van következő lépés, egy friss, nem interaktív Claude-beszélgetés indul erre az egy lépésre;</li>
-      <li>utána <strong>a szkript maga ellenőriz, nem hisz az ügynöknek</strong>: van-e új commit, frissült-e a Haladás, és zöldek-e a tesztek – ez utóbbit a szkript maga futtatja le, nem az ügynök szavára hagyatkozik;</li>
+      <li>utána <strong>a szkript maga ellenőriz, nem hisz az ügynöknek</strong>: van-e új commit, frissült-e a <code>haladas.md</code>, érvényes-e még a terv jóváhagyása, és zöldek-e a tesztek – ez utóbbit a szkript maga futtatja le, nem az ügynök szavára hagyatkozik;</li>
       <li>ha minden rendben, jön a következő kör; ha nem, megáll.</li>
     </ol>
     <p>Így az LLM mindig csak <strong>egy lépésnyi munkát lát, tiszta asztallal</strong>, a vezénylésnek pedig <strong>nincs tokenköltsége</strong>, mert azt nem egy nyelvi modell, hanem egy közönséges program végzi.</p>
@@ -973,7 +1311,8 @@
     <h4 id="mikor-all-meg">Mikor áll meg az automata?</h4>
     <ol>
       <li><strong>Minden lépés kész.</strong> Ez a jó eset.</li>
-      <li><strong>Az ügynök kérdést írt a Haladásba.</strong> Az 1. szakasz szabálya szerint (<a href="#buktato-terv-csendben-valtozik">a terv nem változhat csendben</a>) ha a terv valamelyik pontja nem tartható, az ügynök megáll és kérdez. Ehhez egy egyezményes jelölést használ, például <code>🛑 KÉRDÉS:</code>, amelyet a szkript felismer, és ilyenkor nem indít új kört.</li>
+      <li><strong>Az ügynök kérdést írt a <code>haladas.md</code>-be.</strong> Az 1. szakasz szabálya szerint (<a href="#buktato-terv-csendben-valtozik">a terv nem változhat csendben</a>) ha a terv valamelyik pontja nem tartható, az ügynök megáll és kérdez. Ehhez egy egyezményes jelölést használ, például <code>🛑 KÉRDÉS:</code>, amelyet a szkript felismer, és ilyenkor nem indít új kört.</li>
+      <li><strong>A terv jóváhagyása érvénytelenné vált.</strong> Ha a <code>terv.md</code> a legutóbbi jóváhagyás óta megváltozott (⚠️, lásd: <a href="#jovahagyas-ervenyessege">Mikor érvényes a jóváhagyás?</a>), az automata nem megy tovább, amíg az ember a változást meg nem nézi és újra jóvá nem hagyja (<a href="#ujra-jovahagyas">az újbóli jóváhagyás menete</a>). Ez akkor is megállítja, ha a terv valami miatt egy kérdés nélkül változott volna.</li>
       <li><strong>Ugyanaz a lépés kétszer nem sikerült.</strong> (Erről lent, a <a href="#buktato-ket-sikertelen-javitas">két sikertelen javítás</a> buktatójánál.)</li>
       <li><strong>A tesztek a lépés után pirosak maradtak.</strong></li>
       <li><strong>Elfogyott a keret.</strong> Lépésenként és összesen is van felső határ a körök számára és a költségre. A Claude parancssori eszközében erre a <code>--max-turns</code> (legfeljebb hány kört futhat egy beszélgetés) és a <code>--max-budget-usd</code> (legfeljebb mennyi dollárt költhet) kapcsoló való. <strong>Automatikus módot csak megadott kerettel lehet indítani</strong>, hogy egy elszabadult futás ne égethessen el korlátlan pénzt. A keret projektbeállítás; amíg a projektben még nincs beállítva, az automata csak akkor indul, ha az indításkor kifejezetten megadjuk (lásd lent: <a href="#keret-kezi-futasokbol">Honnan jön a keret?</a>). <a class="cimke projektprofil" href="#profil-keret">⚙ projektprofil: költségkeret</a></li>
@@ -995,17 +1334,17 @@
 
     <aside class="doboz buktato" id="buktato-automata-gyenge-lepes">
       <p class="doboz-cim">Buktató és megoldás: az automata a gyenge lépéseken is átmegy</p>
-      <p><strong>A buktató:</strong> az automata csak azt látja, ami gépileg ellenőrizhető: van-e commit, frissült-e a Haladás, zöldek-e a tesztek. Ha egy lépés ellenőrzése a tervben gyenge (például a teszt csak a boldog utat nézi), az automata simán továbblép, mert minden zöld. <strong>Az automata pont annyira megbízható, amennyire jó a terv.</strong></p>
+      <p><strong>A buktató:</strong> az automata csak azt látja, ami gépileg ellenőrizhető: van-e commit, frissült-e a <code>haladas.md</code>, zöldek-e a tesztek. Ha egy lépés ellenőrzése a tervben gyenge (például a teszt csak a boldog utat nézi), az automata simán továbblép, mert minden zöld. <strong>Az automata pont annyira megbízható, amennyire jó a terv.</strong></p>
       <p><strong>A megoldás:</strong> ezért olyan fontos az 1. szakasz <a href="#lepes-1-5">átnézése</a> és <a href="#lepes-1-6">jóváhagyása</a>. Kezdetben érdemes kézi léptetéssel dolgozni, minden lépés után ránézni az eredményre, és csak akkor bekapcsolni az automatát, amikor már megbízunk a tervekben (és a saját tervírási gyakorlatunkban).</p>
     </aside>
 
     <aside class="doboz buktato" id="buktato-ket-sikertelen-javitas">
       <p class="doboz-cim">Buktató és megoldás: két sikertelen javítás</p>
       <p><strong>A buktató:</strong> ha egy javítás nem sikerül, az ügynök újra próbálkozik; megint nem sikerül, és az asztala megtelik a kudarcokkal: hibaüzenetekkel, félresikerült kódváltozatokkal. Ilyenkor hajlamos körbe-körbe járni, és újra elővenni ugyanazt a rossz ötletet – éppen azért, mert az ott van a szeme előtt.</p>
-      <p><strong>A megoldás</strong> (az Anthropic ajánlása, lásd a Claude Code best practices írást a <a href="#forrasok">Források</a> között): két sikertelen kísérlet után az ügynök megáll, beírja a Haladásba, <strong>mit próbált, és mi nem működött</strong>, és új, tiszta beszélgetés indul. A friss ügynök látja a jegyzetet, tehát nem próbálja újra ugyanazt, de nem terhelik a kudarcok részletei. Az automata ezt gépiesen kezeli: ez a 3. megállási ok.</p>
+      <p><strong>A megoldás</strong> (az Anthropic ajánlása, lásd a Claude Code best practices írást a <a href="#forrasok">Források</a> között): két sikertelen kísérlet után az ügynök megáll, beírja a <code>haladas.md</code>-be, <strong>mit próbált, és mi nem működött</strong>, és új, tiszta beszélgetés indul. A friss ügynök látja a jegyzetet, tehát nem próbálja újra ugyanazt, de nem terhelik a kudarcok részletei. Az automata ezt gépiesen kezeli: ez a 4. megállási ok.</p>
     </aside>
 
-    <p><strong>A lépés kimenete:</strong> minden tervlépés egy saját, tiszta beszélgetésben készül el, a végén commit és kitöltött Haladás; a léptetés kézi vagy automatikus, az utóbbi kerettel és megállási feltételekkel.</p>
+    <p><strong>A lépés kimenete:</strong> minden tervlépés egy saját, tiszta beszélgetésben készül el, a végén commit és kitöltött <code>haladas.md</code>; a léptetés kézi vagy automatikus, az utóbbi kerettel és megállási feltételekkel.</p>
   </section>
 
   <!-- ---------- 2.3. lépés ---------- -->
@@ -1038,7 +1377,7 @@
         <li><strong>A végpont megírása.</strong></li>
         <li><strong>Futtatás:</strong> zöld.</li>
       </ol>
-      <p>Mindkét kimenet (a piros és a zöld is) bekerül a Haladásba. Ez lesz később a bizonyíték (<a href="#lepes-2-6">6. lépés</a>).</p>
+      <p>Mindkét kimenet (a piros és a zöld is) bekerül a <code>haladas.md</code>-be. Ez lesz később a bizonyíték (<a href="#lepes-2-6">6. lépés</a>).</p>
     </aside>
 
     <aside class="doboz buktato" id="buktato-tukrozo-teszt">
@@ -1056,7 +1395,7 @@
     <h4 id="mikor-nem-kell-teszt">Mikor nem kell előre tesztet írni?</h4>
     <p>Ha a változás vizuális – például a keresőmező helyét vagy színét igazítjuk –, arra nehéz értelmes HA–AKKOR tesztet írni („HA megnyitom a fület, AKKOR a mező szép” nem eldönthető). Ilyenkor <strong>képernyőkép a bizonyíték</strong>, mobil és asztali méretben is (<a href="#lepes-2-6">6. lépés</a>).</p>
 
-    <p><strong>A lépés kimenete:</strong> minden HA–AKKOR feltételhez egy teszt, amelyről a Haladásban fel van jegyezve, hogy előbb piros volt, majd a kód után zöld lett.</p>
+    <p><strong>A lépés kimenete:</strong> minden HA–AKKOR feltételhez egy teszt, amelyről a <code>haladas.md</code>-ben fel van jegyezve, hogy előbb piros volt, majd a kód után zöld lett.</p>
   </section>
 
   <!-- ---------- 2.4. lépés ---------- -->
@@ -1064,7 +1403,7 @@
     <h3>4. lépés: gépi visszaküldés</h3>
 
     <h4 id="keres-vagy-kapu">A probléma: a kérés nem kényszer</h4>
-    <p>Nézzük meg őszintén, mi az, amit eddig az ügynöktől elvártunk. „Futtasd le a teszteket.” „Ne commitolj, amíg valami piros.” „Írd be a Haladásba, mit csináltál.” Ezek nagy része <strong>kérés</strong> az ügynök felé: le van írva a CLAUDE.md-ben vagy a feladatleírásban, és abban bízunk, hogy az ügynök betartja. Ezzel két komoly gond van.</p>
+    <p>Nézzük meg őszintén, mi az, amit eddig az ügynöktől elvártunk. „Futtasd le a teszteket.” „Ne commitolj, amíg valami piros.” „Írd be a <code>haladas.md</code>-be, mit csináltál.” Ezek nagy része <strong>kérés</strong> az ügynök felé: le van írva a CLAUDE.md-ben vagy a feladatleírásban, és abban bízunk, hogy az ügynök betartja. Ezzel két komoly gond van.</p>
     <ol>
       <li><strong>Elfelejtődhet.</strong> Az 1. szakaszban láttuk, hogy az ügynök munkamemóriája (a <a class="szo" href="#szo-kontextus">kontextusa</a>) véges. Ha megtelik, a rendszer a régebbi részeket összefoglalja, és ilyenkor a beszélgetés elején kapott utasítás elhalványul, rosszabb esetben teljesen kimarad az összefoglalásból. Az ügynök nem dacból szegi meg a szabályt, egyszerűen már nincs előtte.</li>
       <li><strong>Az ügynök dönthet úgy, hogy „most kivétel van”.</strong> Egy kérés mindig mérlegelhető. Az ügynök például így gondolkodhat: „ez a piros teszt nem kapcsolódik a változtatásomhoz, tehát nyugodtan befejezhetem”. Néha igaza is van – de gyakran nincs, és a mérlegelést nem neki kellene elvégeznie.</li>
@@ -1106,7 +1445,7 @@
     <aside class="doboz buktato" id="buktato-vegtelen-visszakuldes">
       <p class="doboz-cim">Buktató és megoldás: végtelen ciklus</p>
       <p><strong>A buktató:</strong> mi történik, ha az ügynök <em>nem tudja</em> megjavítani a hibát? Például mert a hiba oka egy másik rendszerben van, vagy mert a terv egyik pontja nem tartható. A kapu ilyenkor örökké visszaküldené: az ügynök próbálkozik, megint piros, megint vissza, és így tovább. Ez <strong>égetné a tokeneket</strong> (vagyis a pénzt), eredmény nélkül.</p>
-      <p><strong>A megoldás:</strong> a hook <strong>számolja a visszaküldéseket</strong>, és a harmadik után engedi megállni – de csak úgy, hogy az ügynök beírja a Haladásba, <strong>mi maradt piros</strong>. Az automatikus léptetés (lásd a <a href="#leptetes-dontes">2. lépésben</a>) ezt látja, és megáll: a tesztek pirosak maradtak, ez az egyik megállási ok. Ez ugyanaz a gondolat, mint a <a href="#buktato-ket-sikertelen-javitas">„két sikertelen javítás”</a> szabály: egy ponton túl a további próbálkozás már nem segít, hanem friss szem (új beszélgetés vagy az ember) kell.</p>
+      <p><strong>A megoldás:</strong> a hook <strong>számolja a visszaküldéseket</strong>, és a harmadik után engedi megállni – de csak úgy, hogy az ügynök beírja a <code>haladas.md</code>-be, <strong>mi maradt piros</strong>. Az automatikus léptetés (lásd a <a href="#leptetes-dontes">2. lépésben</a>) ezt látja, és megáll: a tesztek pirosak maradtak, ez az egyik megállási ok. Ez ugyanaz a gondolat, mint a <a href="#buktato-ket-sikertelen-javitas">„két sikertelen javítás”</a> szabály: egy ponton túl a további próbálkozás már nem segít, hanem friss szem (új beszélgetés vagy az ember) kell.</p>
     </aside>
 
     <aside class="doboz buktato" id="buktato-lassu-tesztek">
@@ -1120,7 +1459,9 @@
     <ul>
       <li>a teljes tesztkészletet;</li>
       <li>a típusellenőrzést;</li>
-      <li>a lintet (egy eszköz, amely a kód stílusát és a gyakori hibamintákat ellenőrzi – például a fel nem használt változókat).</li>
+      <li>a lintet (egy eszköz, amely a kód stílusát és a gyakori hibamintákat ellenőrzi – például a fel nem használt változókat);</li>
+      <li>a <a href="#lepes-2-5">tesztőrt</a> (erről a következő lépés szól);</li>
+      <li>és feature-branchen <strong>a terv jóváhagyását</strong>: kódot csak akkor enged commitolni, ha a terv érvényesen jóvá van hagyva, vagyis a jóváhagyási naplóban van tervjóváhagyás, és a <code>terv.md</code> azóta nem változott (<a href="#jovahagyas-ervenyessege">1. szakasz, 6. lépés</a>). A feature mappájának fájljait – a tervet, a munkanaplót, a bizonyítékot – jóváhagyás nélkül is lehet commitolni, hiszen a tervet meg kell tudni írni és módosítani, mielőtt az ember jóváhagyja.</li>
     </ul>
     <p>A pontos parancsok projektenként mások. <a class="cimke projektprofil" href="#profil-tipus-lint">⚙ projektprofil: típusellenőrzés és lint</a></p>
     <p>Ha bármi piros, <strong>nincs commit</strong>. Ez a „nincs commit zöldig” szabály gépesítve: ami eddig kérés volt, abból kapu lesz.</p>
@@ -1137,13 +1478,14 @@
     <ul>
       <li><strong>az élesítés</strong>, vagyis a kód kihelyezése az éles rendszerre (az éles deploy parancs, bármi legyen is a neve az adott projektben);</li>
       <li><strong>migráció futtatása a közös dev adatbázison</strong> (a migráció az adatbázis szerkezetét módosító lépés; a közös adatbázison más munkája is van, és egy mentés nélkül futtatott migráció ott könnyen adatvesztéssel jár);</li>
-      <li><strong>a <code>.env</code> és más titkosfájlok olvasása vagy módosítása</strong> (ezekben jelszavak, kulcsok és egyéb titkok vannak, amelyeknek nincs helyük az ügynök munkamemóriájában, és amelyeket nem szabad elrontani).</li>
+      <li><strong>a <code>.env</code> és más titkosfájlok olvasása vagy módosítása</strong> (ezekben jelszavak, kulcsok és egyéb titkok vannak, amelyeknek nincs helyük az ügynök munkamemóriájában, és amelyeket nem szabad elrontani);</li>
+      <li><strong>a jóváhagyás</strong>: a <code>feature approve</code> parancs futtatása és a <code>jovahagyasok.md</code> szerkesztése. Ha az ügynök jóváhagyhatná a saját munkáját, a kapuk értelmüket vesztenék (lásd: <a href="#buktato-onjovahagyas">az ügynök nem hagyhatja jóvá saját magát</a>). Az ember a beszélgetésből a <code>!</code> előtaggal futtatja: <code>! feature approve jegyzet-kereses</code>.</li>
     </ul>
     <p>Ezeket <strong>tiltó szabály</strong> (a <code>.claude/settings.json</code> egy bejegyzése, amely egy parancsot vagy fájlt elérhetetlenné tesz) vagy <strong>PreToolUse hook</strong> blokkolja. A kettő közti különbség: a tiltó szabály egyszerű mintaillesztés („ez a parancs tilos”), a hook pedig egy szkript, amely bonyolultabb döntést is hozhat (például: „migrációt futtatni szabad, de csak a worktree saját adatbázisán, a közösön nem”). Ha a hook vagy a szabály megállítja az ügynököt, az ügynök visszakapja az okát, és jelezheti az embernek, hogy ehhez az ő döntése kell.</p>
     <p>A tiltandó parancsok pontos mintái projektenként mások, ezért a profilban kell felsorolni őket. <a class="cimke projektprofil" href="#profil-tiltasok">⚙ projektprofil: tiltandó parancsok</a></p>
     <p><strong>Gyakori hiba, hogy a tiltó szabály nem a valódi parancsra vonatkozik.</strong> Például a tiltás egy régi, már <strong>nem létező</strong> élesítő szkript nevére szól, a valódi élesítő parancsot pedig <strong>semmi nem védi</strong>. Ez jó tanulság: egy tiltó szabály csak annyit ér, amennyire pontosan a valódi parancsra illeszkedik. Egy elavult szabály hamis biztonságérzetet ad – azt hisszük, védve vagyunk, közben az ajtó nyitva áll. Ezért a tiltásokat időnként érdemes összevetni a ténylegesen használt parancsokkal.</p>
 
-    <p><strong>A lépés kimenete:</strong> a legfontosabb szabályok már nem kérések, hanem kapuk. Az ügynök nem állhat meg pirossal (Stop hook), pirossal senki nem commitolhat (pre-commit hook, a kiskapu lezárva), és a veszélyes műveletekhez – élesítés, közös adatbázis, titkok – nem nyúlhat (tiltó szabályok és PreToolUse hook).</p>
+    <p><strong>A lépés kimenete:</strong> a legfontosabb szabályok már nem kérések, hanem kapuk. Az ügynök nem állhat meg pirossal (Stop hook), pirossal senki nem commitolhat (pre-commit hook, a kiskapu lezárva), jóvá nem hagyott vagy utólag módosított terv mellett nem kerülhet be kód (pre-commit), és a veszélyes műveletekhez – élesítés, közös adatbázis, titkok, jóváhagyás – nem nyúlhat (tiltó szabályok és PreToolUse hook).</p>
   </section>
 
   <!-- ---------- 2.5. lépés ---------- -->
@@ -1230,7 +1572,7 @@
 
     <h4 id="bizonyitek-gep-allitja-elo">A legfontosabb szabály: a bizonyítékot a gép állítja elő, nem az ügynök írja meg</h4>
     <p>Miért fontos ez? Mert az ügynök <strong>emlékezetből vagy reményből</strong> is írhatja, hogy „minden zöld” – akár futtatás nélkül, akár egy régebbi futásra emlékezve, amely óta a kód megváltozott. Nem hazudik, egyszerűen nem különbözteti meg elég élesen, mit ellenőrzött ténylegesen, és mit gondol igaznak.</p>
-    <p>Ezért <strong>egy szkript készíti</strong> a bizonyítékot, például: <code>feature evidence jegyzet-kereses</code>. A szkript <strong>maga futtatja</strong> a teszteket, és <strong>maga írja</strong> a kimenetet a terv „Bizonyíték” részébe. Így ami ott áll, az biztosan egy valódi, friss futás eredménye. (Ez is a projektenként megírandó <a href="#feature-szkript-megjegyzes"><code>feature</code> szkript</a> része, ahogy a többi <code>feature</code> parancs.)</p>
+    <p>Ezért <strong>egy szkript készíti</strong> a bizonyítékot, például: <code>feature evidence jegyzet-kereses</code>. A szkript <strong>maga futtatja</strong> a teszteket, és <strong>maga írja</strong> a kimenetet a feature mappájának <code>bizonyitek.md</code> fájljába. (Ez is azért külön fájl, és nem a terv része, hogy a bizonyíték frissítése ne érvénytelenítse a terv jóváhagyását.) Így ami ott áll, az biztosan egy valódi, friss futás eredménye. (Ez is a projektenként megírandó <a href="#feature-szkript-megjegyzes"><code>feature</code> szkript</a> része, ahogy a többi <code>feature</code> parancs.)</p>
 
     <h4 id="bizonyitek-tartalma">A bizonyíték tartalma</h4>
     <ol>
@@ -1293,14 +1635,14 @@
 
     <p>Ez kicsit bürokratikusnak tűnhet – miért kell a teszt nevébe egy feature-nevet és egy számot írni? De éppen ettől lesz <strong>gépileg ellenőrizhető a lefedettség</strong>, és ez köti össze a <a href="#lepes-2-3">3. lépés</a> „előbb a teszt” módszerét az 1. szakasz <a href="#ujdonsag-elfogadasi-feltetelek">feltétellistájával</a>. Az 1. szakaszban az átnéző a terv szintjén ellenőrizte, hogy minden K-t lefed-e egy lépés; itt a szkript a kód szintjén ellenőrzi, hogy minden K-hoz van-e teszt. A lánc így zárul: feltétel → lépés → teszt → bizonyíték.</p>
 
-    <h4 id="bizonyitek-helye">Hová kerül a bizonyíték, ha a terv merge-kor törlődik?</h4>
-    <p>Az 1. szakaszban eldöntöttük, hogy a terv a merge-kor törlődik (lásd: <a href="#miert-torlodik">Miért törlődik a terv a merge-kor?</a>). Akkor mi lesz a bizonyítékkal, amely a terv része?</p>
+    <h4 id="bizonyitek-helye">Hová kerül a bizonyíték, ha a feature mappája merge-kor törlődik?</h4>
+    <p>Az 1. szakaszban eldöntöttük, hogy a feature mappája a merge-kor törlődik (lásd: <a href="#miert-torlodik">Miért törlődik a feature mappája a merge-kor?</a>). Akkor mi lesz a <code>bizonyitek.md</code>-vel, amely ebben a mappában van?</p>
     <ul>
       <li><strong>A szöveges összefoglaló a merge commit üzenetébe kerül.</strong> A merge commit az a commit, amely a branchet beolvasztja a masterbe; az üzenete örökre a git történetben marad. Így később is visszakereshető, milyen bizonyítékkal került be egy funkció.</li>
       <li><strong>A képernyőképek nem kerülnek gitbe.</strong> A képek nagyok, és feleslegesen hízlalnák a repót – minden klónozásnál mindenki letöltené őket, örökre. Ehelyett egy <strong>nem verziózott mappába</strong> kerülnek (a git nem követi a tartalmát): <code>.evidence/jegyzet-kereses/</code>, és a merge után <strong>egy ideig megmaradnak</strong>, hogy ha kell, vissza lehessen nézni őket.</li>
     </ul>
 
-    <p><strong>A lépés kimenete:</strong> a terv Bizonyíték részében egy gép által előállított, friss összeállítás: K-lefedettség (piros előtte, zöld most, figyelmeztetés a lefedetlen feltételekre), a teljes tesztkészlet eredménye, a tesztőr jelentése, képernyőképek és az átnéző jelentése.</p>
+    <p><strong>A lépés kimenete:</strong> a <code>bizonyitek.md</code>-ben egy gép által előállított, friss összeállítás: K-lefedettség (piros előtte, zöld most, figyelmeztetés a lefedetlen feltételekre), a teljes tesztkészlet eredménye, a tesztőr jelentése, képernyőképek és az átnéző jelentése.</p>
   </section>
 
   <!-- ---------- 2.7. lépés ---------- -->
@@ -1329,7 +1671,7 @@
     </ol>
 
     <h4 id="kodatnezo-mikor">Mikor fut?</h4>
-    <p><strong>Egyszer, a végén</strong>, amikor minden lépés kész. Lépésenként túl drága lenne: minden futás egy új al-ügynök, amely elolvassa a tervet, a diffet és a bizonyítékot. Automatikus módban ez az <strong>utolsó kör</strong>. Hogy az átnéző (és a többi al-ügynök) melyik modellel fusson – az erősebb, drágább vagy a gyorsabb, olcsóbb modellel –, az <strong>projektbeállítás</strong>: a projekt rögzít egy <a href="#szo-alapmodell">alapmodellt</a>, amellyel minden fut, hacsak egy lépés kifejezetten mást nem kér. Hogy az átnéző mennyibe kerül, az a kézi futások <a href="#keret-kezi-futasokbol">költségnaplójából</a> derül ki, és ennek alapján dönthető el, megéri-e más modellt választani hozzá. <a class="cimke projektprofil" href="#profil-modellvalasztas">⚙ projektprofil: modellválasztás</a></p>
+    <p><strong>Egyszer, a végén</strong>, amikor minden lépés kész, a <code>feature review jegyzet-kereses --kod</code> paranccsal (ugyanaz a parancs, mint a tervátnézésnél, a <code>--kod</code> kapcsolóval). A jelentés a <code>bizonyitek.md</code>-be kerül. Lépésenként túl drága lenne: minden futás egy új al-ügynök, amely elolvassa a tervet, a diffet és a bizonyítékot. Automatikus módban ez az <strong>utolsó kör</strong>. Hogy az átnéző (és a többi al-ügynök) melyik modellel fusson – az erősebb, drágább vagy a gyorsabb, olcsóbb modellel –, az <strong>projektbeállítás</strong>: a projekt rögzít egy <a href="#szo-alapmodell">alapmodellt</a>, amellyel minden fut, hacsak egy lépés kifejezetten mást nem kér. Hogy az átnéző mennyibe kerül, az a kézi futások <a href="#keret-kezi-futasokbol">költségnaplójából</a> derül ki, és ennek alapján dönthető el, megéri-e más modellt választani hozzá. <a class="cimke projektprofil" href="#profil-modellvalasztas">⚙ projektprofil: modellválasztás</a></p>
     <p>Ha az átnéző <strong>súlyos hibát</strong> talál, az visszamegy a <a href="#lepes-2-2">2. lépésbe</a> javításra: egy új beszélgetés kapja feladatként (tiszta asztallal, a hibaleírással). Ez <strong>legfeljebb két körig</strong> megy így; ha a második javítás után is marad súlyos hiba, <strong>az ember dönt</strong>. (Ugyanaz a logika, mint a <a href="#buktato-ket-sikertelen-javitas">két sikertelen javításnál</a>.)</p>
 
     <aside class="doboz pelda" id="pelda-2-7">
@@ -1360,13 +1702,13 @@
           <tr><th>Lépés</th><th>Mi ellen véd?</th><th>Hogyan?</th></tr>
         </thead>
         <tbody>
-          <tr><td>1. Indulás</td><td>Rossz feladat, jóváhagyatlan vagy elavult terv.</td><td>Induló szkript (branch → terv → ✅ → Haladás → master); worktree-k saját helyi Docker-adatbázissal a napi mentésből és portokkal.</td></tr>
-          <tr><td>2. Lépésenként</td><td>Elfáradás (megtelt kontextus).</td><td>Egy lépés egy beszélgetés; a Haladás mint kézbesítő jegyzet; két kudarc után újrakezdés; kézi vagy automatikus léptetés kerettel és megállási feltételekkel.</td></tr>
+          <tr><td>1. Indulás</td><td>Rossz feladat, jóváhagyatlan vagy elavult terv.</td><td>Induló szkript, <code>feature status</code> (branch → terv → érvényes jóváhagyás, ⚠️ esetén a változás → <code>haladas.md</code> → master); worktree-k saját helyi Docker-adatbázissal a napi mentésből és portokkal.</td></tr>
+          <tr><td>2. Lépésenként</td><td>Elfáradás (megtelt kontextus).</td><td>Egy lépés egy beszélgetés (<code>feature run</code>); a <code>haladas.md</code> mint kézbesítő jegyzet; két kudarc után újrakezdés; kézi vagy automatikus léptetés kerettel és megállási feltételekkel.</td></tr>
           <tr><td>3. Előbb a teszt</td><td>Semmit nem ellenőrző és a kódot tükröző teszt.</td><td>Piros, aztán zöld; mindkettő feljegyezve.</td></tr>
-          <tr><td>4. Gépi visszaküldés</td><td>Túl korai „kész”, elfelejtett szabály.</td><td>Három kapu: Stop hook (nem állhat meg pirossal), pre-commit hook (pirossal nincs commit, <code>--no-verify</code> tiltva), tiltások (élesítés, közös adatbázis, titkok).</td></tr>
+          <tr><td>4. Gépi visszaküldés</td><td>Túl korai „kész”, elfelejtett szabály.</td><td>Három kapu: Stop hook (nem állhat meg pirossal), pre-commit hook (pirossal és érvényes tervjóváhagyás nélkül nincs kódcommit, <code>--no-verify</code> tiltva), tiltások (élesítés, közös adatbázis, titkok, jóváhagyás).</td></tr>
           <tr><td>5. Tesztőr</td><td>Tesztcsalás (törlés, kikapcsolás, gyengítés, hozzáigazítás, aranyfájl-frissítés).</td><td>Tesztőr szkript sírkőtáblával; megjelölés (módosult tesztek és aranyfájlok listája); emberi olvasás; később mutációs teszt.</td></tr>
-          <tr><td>6. Bizonyíték</td><td>„Elhiszem, hogy kész.”</td><td>Szkript állítja elő, nem az ügynök írja; K-lefedettség (feature-név és K-szám a teszt nevében); teljes tesztkészlet; tesztőr jelentése; képernyőképek; átnéző jelentése.</td></tr>
-          <tr><td>7. Átnézés</td><td>Észrevétlen hiba, terven kívüli változás.</td><td>Friss, csak olvasó al-ügynök a végén, a tervhez mérve; legfeljebb két javítási kör, utána az ember dönt.</td></tr>
+          <tr><td>6. Bizonyíték</td><td>„Elhiszem, hogy kész.”</td><td>Szkript állítja elő (<code>feature evidence</code> → <code>bizonyitek.md</code>), nem az ügynök írja; K-lefedettség (feature-név és K-szám a teszt nevében); teljes tesztkészlet; tesztőr jelentése; képernyőképek; átnéző jelentése.</td></tr>
+          <tr><td>7. Átnézés</td><td>Észrevétlen hiba, terven kívüli változás.</td><td>Friss, csak olvasó al-ügynök a végén (<code>feature review --kod</code>), a tervhez mérve; legfeljebb két javítási kör, utána az ember dönt.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1431,19 +1773,20 @@
     <p>A kapunak három kimenete lehet:</p>
     <ul>
       <li><strong>Jóváhagyott:</strong> a munka mehet tovább a beolvasztásra.</li>
-      <li><strong>Visszadobott:</strong> a terv <a href="#fogalom-kezbesito-jegyzet">Haladás</a> részébe bekerül, mi a gond, és a munka visszamegy a <a href="#szakasz-2">2. szakaszba</a>. A következő ügynök a Haladásból pontosan tudni fogja, mit kell javítani.</li>
-      <li><strong>Visszadobott a terv szintjén:</strong> ha a gond nem a kódban van, hanem kiderült, hogy <em>mégsem ezt akarjuk</em> (például kipróbálás közben látszik, hogy az előzménylistának inkább 10 keresést kellene mutatnia, nem 5-öt, vagyis a K4 maga rossz), akkor a munka az <a href="#szakasz-1">1. szakaszba</a> megy vissza, és a terv módosul, újra jóváhagyással.</li>
+      <li><strong>Visszadobott:</strong> a <a href="#fogalom-kezbesito-jegyzet"><code>haladas.md</code></a>-be bekerül, mi a gond, és a munka visszamegy a <a href="#szakasz-2">2. szakaszba</a>. A következő ügynök a munkanaplóból pontosan tudni fogja, mit kell javítani.</li>
+      <li><strong>Visszadobott a terv szintjén:</strong> ha a gond nem a kódban van, hanem kiderült, hogy <em>mégsem ezt akarjuk</em> (például kipróbálás közben látszik, hogy az előzménylistának inkább 10 keresést kellene mutatnia, nem 5-öt, vagyis a K4 maga rossz), akkor a munka az <a href="#szakasz-1">1. szakaszba</a> megy vissza: a terv módosul, ettől a tervjóváhagyás magától érvénytelen lesz, és az ember a változást megnézve újra jóváhagyja (<a href="#ujra-jovahagyas">az újbóli jóváhagyás menete</a>). Ez ugyanaz az 1. kapu, csak most csak a különbségről kell dönteni.</li>
     </ul>
-    <p><strong>Rögzítés:</strong> ahogy az első kapunál a terv fejlécébe került a „✅ jóváhagyva” sor (<a href="#jovahagyas-rogzitese">1.6</a>), úgy itt egy <strong>második sor</strong> kerül alá:</p>
+    <p><strong>Rögzítés:</strong> ugyanúgy, mint az első kapunál (<a href="#jovahagyas-rogzitese">1.6</a>), csak egy kapcsolóval: az ember a beszélgetésből lefuttatja a <code>! feature approve jegyzet-kereses --kod "megjegyzés"</code> parancsot. (A <code>!</code> előtag miatt a parancsot az ember futtatja, nem az ügynök; az ügynöknek ez tiltva van, lásd: <a href="#buktato-onjovahagyas">az ügynök nem hagyhatja jóvá saját magát</a>.) A parancs ellenőrzi, hogy a branchen nincs commitolatlan változás, és egy <code>kod</code> sort ír a jóváhagyási naplóba.</p>
+    <p>Egy különbség van: a tervjóváhagyás a <code>terv.md</code> tartalmához kötődik, a <strong>kódjóváhagyás a branch utolsó commitjához</strong> (a szakszóval: a HEAD-hez, vagyis ahhoz a commithoz, amelyen a branch éppen áll). Ennek oka egyszerű: az ember azt a kódot nézte meg és próbálta ki, amely ebben a commitban van. <strong>Ha utána új commit kerül a branchre</strong> – például az ügynök „még gyorsan” javít valamit –, a jóváhagyás <strong>érvénytelenné válik</strong>, mert az új kódot már senki nem látta. (A jóváhagyó parancs saját commitja, amely csak a naplót bővíti, természetesen nem számít.)</p>
     <aside class="doboz pelda" id="pelda-3-1">
-      <p class="doboz-cim">A példán: a terv fejléce a második kapu után</p>
-<pre><code># Jegyzetkeresés
-✅ jóváhagyva 12-16
-✅ kód jóváhagyva 12-18</code></pre>
-      <p>Az első sor szerint a tervet december 16-án hagyta jóvá az ember, a második szerint a kódot december 18-án. A beolvasztó és az élesítő szkript ezt a sort <strong>ellenőrizheti</strong>: kódjóváhagyás nélkül nem olvaszt be, így a második kapu sem marad csak kérés, hanem gépi kapu lesz.</p>
+      <p class="doboz-cim">A példán: a jóváhagyási napló a második kapu után</p>
+<pre><code>2026-12-16  terv  a1b2c3d  első jóváhagyás
+2026-12-17  terv  e4f5a6b  K4: 5 helyett 10 előzmény (a 2. lépésben derült ki)
+2026-12-18  kod   9c8d7e6  minden K zöld, átnéző: nincs súlyos</code></pre>
+      <p>Az utolsó sor szerint december 18-án az ember jóváhagyta a kódot, ahogy a <code>9c8d7e6</code> commitban állt, és a megjegyzésben azt is rögzítette, mire alapozta a döntést. A beolvasztó szkript ezt a sort <strong>ellenőrzi</strong>: ha nincs kódjóváhagyás, vagy ha a branch azóta továbbment, nem olvaszt be. Így a második kapu sem marad csak kérés, hanem gépi kapu lesz.</p>
     </aside>
 
-    <p><strong>A lépés kimenete:</strong> emberi döntés a bizonyíték, a tesztek, az átnéző jelentése és a kipróbálás alapján; jóváhagyásnál „✅ kód jóváhagyva” sor a terv fejlécében, visszadobásnál a gond leírása a Haladásban.</p>
+    <p><strong>A lépés kimenete:</strong> emberi döntés a bizonyíték, a tesztek, az átnéző jelentése és a kipróbálás alapján; jóváhagyásnál egy <code>kod</code> sor a <code>jovahagyasok.md</code>-ben, a branch utolsó commitjához kötve; visszadobásnál a gond leírása a <code>haladas.md</code>-ben, tervszintű gondnál a terv módosul, és újra kell az 1. kapu.</p>
   </section>
 
   <!-- ---------- 3.2. lépés ---------- -->
@@ -1478,7 +1821,7 @@
     <p>Közvetlenül a beolvasztás előtt a branchre még egy utolsó, <strong>lezáró commit</strong> kerül, amely két dolgot csinál:</p>
     <ol>
       <li><strong>Az élő tudás átkerül a tartós doksikba.</strong> A terv tele van olyan tudással, amelyre a feature után is szükség lesz, például: „a keresés a <code>title</code> és a <code>body</code> mezőben keres, legalább 2 karaktertől”. Ez bekerül a projekt állandó dokumentációjába (a tartós doksik megfelelő fájljába), ahol a következő fejlesztő vagy ügynök meg fogja találni. <a class="cimke projektprofil" href="#profil-tartos-doksik">⚙ projektprofil: tartós doksik</a></li>
-      <li><strong>A terv fájl törlődik</strong> (lásd: <a href="#miert-torlodik">Miért törlődik a terv a merge-kor?</a>). A git történetben természetesen visszakereshető marad.</li>
+      <li><strong>A feature teljes mappája törlődik</strong> – a terv, a munkanapló, a bizonyíték és a jóváhagyási napló együtt (lásd: <a href="#miert-torlodik">Miért törlődik a feature mappája a merge-kor?</a>). A bizonyíték összefoglalója a merge commit üzenetébe kerül, a fájlok pedig a git történetben természetesen visszakereshetők maradnak.</li>
     </ol>
     <p>Sok csapatnál ez <strong>kézi szokás</strong>: aki emlékszik rá, megcsinálja. Itt a beolvasztás része, így <strong>nem lehet elfelejteni</strong> – ez megint a <a href="#alapgondolat">bevezető alapgondolata</a>.</p>
 
@@ -1487,16 +1830,16 @@
       <p><code>feature merge jegyzet-kereses</code></p>
       <p>Ez a parancs sorban:</p>
       <ol>
-        <li><strong>ellenőrzi a kódjóváhagyást</strong>: van-e „✅ kód jóváhagyva” sor a terv fejlécében; ha nincs, megáll;</li>
+        <li><strong>ellenőrzi a kódjóváhagyást</strong>: van-e <code>kod</code> sor a jóváhagyási naplóban, és arra a commitra mutat-e, amelyen a branch most áll; ha nincs, vagy a branch azóta továbbment, megáll;</li>
         <li><strong>rebase-el</strong>: a <code>feature/jegyzet-kereses</code> commitjait a master mostani végére teszi;</li>
         <li><strong>lefuttatja a teljes tesztkészletet</strong>; ha bármi piros, megáll, és nem olvaszt be;</li>
-        <li><strong>elkészíti a lezáró commitot</strong>: az élő tudás a tartós doksikba, a <code>docs/features/jegyzet-kereses.md</code> törölve;</li>
+        <li><strong>elkészíti a lezáró commitot</strong>: az élő tudás a tartós doksikba, a <code>docs/features/jegyzet-kereses/</code> mappa törölve;</li>
         <li>és <strong>beolvasztja a branchet</strong> egy merge committal (<code>--no-ff</code>), amelynek üzenetében ott a bizonyíték összefoglalója.</li>
       </ol>
       <p><em>Ahogy a többi <code>feature</code> parancs, ez is a projektenként megírandó szkript része (lásd a <a href="#feature-szkript-megjegyzes">megjegyzést a 2.1-ben</a>).</em></p>
     </aside>
 
-    <p><strong>A lépés kimenete:</strong> a feature a masteren van, a mai masterrel együtt zöld tesztekkel; a lépéscommitok megmaradtak, a merge commit üzenete őrzi a bizonyítékot, az élő tudás a tartós doksikban van, a terv törölve.</p>
+    <p><strong>A lépés kimenete:</strong> a feature a masteren van, a mai masterrel együtt zöld tesztekkel; a lépéscommitok megmaradtak, a merge commit üzenete őrzi a bizonyítékot, az élő tudás a tartós doksikban van, a feature mappája törölve.</p>
   </section>
 
   <!-- ---------- 3.3. lépés ---------- -->
@@ -1629,13 +1972,13 @@
     <p>Az élesítés után a feature kész, de a munkafolyamat még nem: három dolog van hátra, és ezek közül a második teszi lehetővé, hogy a következő feature már jobban menjen.</p>
     <ol>
       <li><strong>Takarítás:</strong> <code>feature finish jegyzet-kereses</code>. Törli a worktree-t és a <a href="#fogalom-docker-kontener">Docker-adatbázist</a> (vele együtt minden adatot, a valódi felhasználói adatok másolatát is), és <strong>felszabadítja a helyet</strong> a következő munka számára.</li>
-      <li><strong>Tanulságok.</strong> A terv Haladás részének „Amit érdemes tudni” bejegyzései (lásd a <a href="#fogalom-kezbesito-jegyzet">kézbesítő jegyzetet</a>) között lehet olyan, ami <strong>nem csak erre a feature-re igaz</strong>, például: „a jegyzet címe és szövege két külön mezőben van”, vagy „a Playwright-tesztek előtt újra kell építeni a fixture-öket” (a fixture a tesztekhez előre elkészített, rögzített adat). Az ilyen bejegyzés a <code>CLAUDE.md</code> (a projekt állandó, minden ügynök által beolvasott utasításfájlja) „buktatók” részébe kerül, hogy <strong>a következő feature ügynöke már tudja</strong>. Ne feledjük: a terv a merge-kor törlődött, és ami nem került át, az elveszett. Így a folyamat tanul: <strong>ugyanabba a hibába nem esünk kétszer</strong>.</li>
+      <li><strong>Tanulságok.</strong> A <code>haladas.md</code> „Amit érdemes tudni” bejegyzései (lásd a <a href="#fogalom-kezbesito-jegyzet">kézbesítő jegyzetet</a>) között lehet olyan, ami <strong>nem csak erre a feature-re igaz</strong>, például: „a jegyzet címe és szövege két külön mezőben van”, vagy „a Playwright-tesztek előtt újra kell építeni a fixture-öket” (a fixture a tesztekhez előre elkészített, rögzített adat). Az ilyen bejegyzés a <code>CLAUDE.md</code> (a projekt állandó, minden ügynök által beolvasott utasításfájlja) „buktatók” részébe kerül, hogy <strong>a következő feature ügynöke már tudja</strong>. Ne feledjük: a feature mappája a merge-kor törlődött, és ami nem került át, az a git történetének mélyére került, ahol a következő ügynök nem fogja keresni. Így a folyamat tanul: <strong>ugyanabba a hibába nem esünk kétszer</strong>.</li>
       <li><strong>A költségnapló megnézése:</strong> mennyi tokenbe (az LLM-használat mértékegységébe, amely a költséget adja) és mennyi időbe került a feature, és <strong>melyik lépés volt drága</strong>. Egyetlen feature-ből ez még nem sokat mond, de <strong>pár feature után látszik</strong>, hol érdemes javítani a terveken vagy a szkripteken: például ha a kutatás mindig drága, vagy ha egy bizonyos fajta lépés mindig két javítási kört igényel.</li>
     </ol>
 
     <aside class="doboz pelda" id="pelda-3-6">
       <p class="doboz-cim">A példán: egy tanulság útja a CLAUDE.md-be</p>
-      <p>Szemléltető példa. A jegyzetkeresés Haladásában ez állt: <em>„Amit érdemes tudni: a jegyzet címe és szövege két külön mezőben van (<code>title</code> és <code>body</code>); az első verzió csak a <code>title</code>-ben keresett, a K1 teszt ezt elkapta.”</em> Ez minden jövőbeli, jegyzeteket érintő feature-re igaz, ezért lezáráskor egy sor kerül a <code>CLAUDE.md</code> buktatói közé: <em>„A jegyzet két mezőből áll: <code>title</code> és <code>body</code>; keresésnél, megjelenítésnél mindkettőt kezelni kell.”</em></p>
+      <p>Szemléltető példa. A jegyzetkeresés <code>haladas.md</code>-jében ez állt: <em>„Amit érdemes tudni: a jegyzet címe és szövege két külön mezőben van (<code>title</code> és <code>body</code>); az első verzió csak a <code>title</code>-ben keresett, a K1 teszt ezt elkapta.”</em> Ez minden jövőbeli, jegyzeteket érintő feature-re igaz, ezért lezáráskor egy sor kerül a <code>CLAUDE.md</code> buktatói közé: <em>„A jegyzet két mezőből áll: <code>title</code> és <code>body</code>; keresésnél, megjelenítésnél mindkettőt kezelni kell.”</em></p>
     </aside>
 
     <p><strong>A lépés kimenete:</strong> felszabadult hely, eldobott adatbázis; az általános tanulságok a CLAUDE.md-ben; a költségnaplóból látszik, mi volt drága.</p>
@@ -1650,8 +1993,8 @@
           <tr><th>Lépés</th><th>Mi ellen véd?</th><th>Hogyan?</th></tr>
         </thead>
         <tbody>
-          <tr><td>1. Jóváhagyás</td><td>Kész, de rossz munka.</td><td>Bizonyíték → tesztek változása → átnéző → kipróbálás a worktree-ben; „✅ kód jóváhagyva” a terv fejlécében.</td></tr>
-          <tr><td>2. Beolvasztás</td><td>Elmozdult master, elveszett bizonyíték.</td><td>Rebase és teljes teszt; merge commit a bizonyítékkal; lezáró commit (élő tudás a doksikba, terv törölve).</td></tr>
+          <tr><td>1. Jóváhagyás</td><td>Kész, de rossz munka.</td><td>Bizonyíték → tesztek változása → átnéző → kipróbálás a worktree-ben; <code>! feature approve --kod</code>, a branch utolsó commitjához kötve (új commit után érvénytelen).</td></tr>
+          <tr><td>2. Beolvasztás</td><td>Elmozdult master, elveszett bizonyíték.</td><td><code>feature merge</code>: érvényes kódjóváhagyás ellenőrzése; rebase és teljes teszt; merge commit a bizonyítékkal; lezáró commit (élő tudás a doksikba, a feature mappája törölve).</td></tr>
           <tr><td>3. Migrációk</td><td>Adatvesztés, visszaállíthatatlanság.</td><td>Hozzáadó és romboló szétválasztása; expand/contract; automatikus mentés romboló előtt.</td></tr>
           <tr><td>4. Élesítés</td><td>Átcsúszó előfeltétel.</td><td>Mindig az ember indítja; deploy előtti szkript; valós adatos smoke.</td></tr>
           <tr><td>5. Ellenőrzés</td><td>Észrevétlen éles hiba, használhatatlan mentés.</td><td>Éles smoke; biztonságos rollback; napi mentés; minden feature-indítás egyben mentéspróba.</td></tr>
@@ -1692,7 +2035,7 @@
 
   <h4 id="profil-branchek-tervek">Branchek és tervek</h4>
   <ul>
-    <li id="profil-tervmappak"><strong>A tervek mappái és a branchnevek:</strong> alapértelmezés szerint <code>docs/features/</code> és <code>docs/fixes/</code>, a branchek <code>feature/&lt;név&gt;</code> és <code>fix/&lt;név&gt;</code>, ékezet nélkül. Ha a projekt eltér, itt kell rögzíteni, mert az induló szkript a branch nevéből találja meg a tervet (<a href="#branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</a>). Itt dől el az is, hogy a fő ág neve <code>master</code> vagy <code>main</code>.</li>
+    <li id="profil-tervmappak"><strong>A tervek mappái és a branchnevek:</strong> alapértelmezés szerint <code>docs/features/&lt;név&gt;/</code> és <code>docs/fixes/&lt;név&gt;/</code>, bennük a <code>terv.md</code>, <code>haladas.md</code>, <code>bizonyitek.md</code> és <code>jovahagyasok.md</code> fájlokkal (<a href="#feature-mappa">Mi van a feature mappájában?</a>), a branchek <code>feature/&lt;név&gt;</code> és <code>fix/&lt;név&gt;</code>, ékezet nélkül. Ha a projekt eltér, itt kell rögzíteni, mert az induló szkript a branch nevéből találja meg a mappát (<a href="#branch-fajl-egyezes">Miért jó, hogy a branch neve megegyezik a fájl nevével?</a>). Ha a projekt más fájlneveket szeretne (például angolul), azt is itt kell rögzíteni, mert a szkriptek ezeket a neveket keresik. Itt dől el az is, hogy a fő ág neve <code>master</code> vagy <code>main</code>.</li>
     <li id="profil-tartos-doksik"><strong>A tartós doksik:</strong> mely fájlokba kerül az élő tudás a lezáráskor (például egy architektúra-leírás és egy állapotleírás), és hol vannak a CLAUDE.md buktatói. A beolvasztás lezáró commitja (<a href="#lezaro-commit">3.2</a>) és a tanulságok (<a href="#lepes-3-6">3.6</a>) ide írnak.</li>
     <li id="profil-commitstilus"><strong>A commitüzenet-stílusa:</strong> nyelv, forma (például „Terület: mit”), és hogy van-e más szabály (például push csak egy bizonyos módon). A lépéscommitok és a merge commit így egységesek lesznek (<a href="#branch-tortenete">A branch története</a>, <a href="#miert-merge-commit">3.2</a>).</li>
   </ul>
@@ -1717,7 +2060,7 @@
   <h4 id="profil-elesites">Élesítés</h4>
   <ul>
     <li id="profil-elesito-parancs"><strong>Az élesítő parancs, a dry-run, a smoke és a rollback:</strong> mi a pontos parancs, van-e próbafuttatás, hol fut a smoke, hogyan lehet visszaállni, és mikor tagadja meg a visszaállást. Ezt a listát a <a href="#deploy-alapja-eros">jó deploy-alap</a> pontjaihoz érdemes mérni: ami hiányzik, az teendő.</li>
-    <li id="profil-tiltasok"><strong>Mit kell tiltani az ügynöknek – pontos parancsmintákkal:</strong> az élesítést, a migrációt a közös dev adatbázison, a <code>git commit --no-verify</code>-t, a titkosfájlokat, és ami még projektfüggő. A minta a <em>valódi</em> parancsra illeszkedjen, ne egy régi vagy általános névre (<a href="#kapu-tiltasok">2.4 c)</a>).</li>
+    <li id="profil-tiltasok"><strong>Mit kell tiltani az ügynöknek – pontos parancsmintákkal:</strong> az élesítést, a migrációt a közös dev adatbázison, a <code>git commit --no-verify</code>-t, a titkosfájlokat, a jóváhagyó parancsot (a <code>feature</code> szkript projektbeli hívási formájában, például <code>make feature-approve*</code>) és a <code>jovahagyasok.md</code> írását, és ami még projektfüggő. A minta a <em>valódi</em> parancsra illeszkedjen, ne egy régi vagy általános névre (<a href="#kapu-tiltasok">2.4 c)</a>).</li>
     <li id="profil-tartalomkiadas"><strong>Van-e külön tartalomkiadás, és milyen sorrendben?</strong> Egyes projektekben a tartalom (szövegek, leckék, termékadatok) külön csatornán kerül ki, saját lépésekkel. Ha van, itt kell leírni a lépéseit és a sorrendet: általában előbb az alkalmazás, aztán a tartalom, visszaálláskor fordítva (<a href="#deploy-elotti-szkript">3.4</a>).</li>
     <li id="profil-eles-smoke"><strong>Az éles smoke útja:</strong> mely oldalakat tölti be, melyik felhasználóval lép be, és mi az, amire biztosan nem kattinthat, mert írna az adatbázisba (<a href="#eles-smoke">3.5</a>).</li>
   </ul>
@@ -1741,7 +2084,7 @@
   sírkőtábla:  docs/testing.md, „Törölt tesztek” rész
   K-jelölés:   az it() szövegének elején, pl. "jegyzet-kereses/K3: üres listát ad"
 Branchek és tervek
-  tervek:      docs/features/, docs/fixes/ (alapértelmezés), fő ág: main
+  tervek:      docs/features/&lt;név&gt;/, docs/fixes/&lt;név&gt;/ (alapértelmezés), fő ág: main
   tartós:      docs/architektura.md, CLAUDE.md „Buktatók”
   commit:      magyarul, „Terület: mit”
 Párhuzamos helyek
@@ -1754,7 +2097,8 @@ Adatbázis
   migráció: Knex; romboló kulcsszavak: DROP, DELETE, RENAME, ALTER … TYPE
 Élesítés
   make deploy ENV=prod [DRY_RUN=1]; smoke és rollback a szkriptben
-  tiltás: make deploy ENV=prod*, git commit --no-verify, .env*
+  tiltás: make deploy ENV=prod*, git commit --no-verify, .env*,
+          make feature-approve*, írás: docs/*/*/jovahagyasok.md
   tartalomkiadás: nincs
   éles smoke: főoldal, Jegyzetek lista, egy jegyzet (csak olvasás)
 Költség
@@ -1775,11 +2119,11 @@ Költség
   <p>Egy <strong>webes felület</strong>, amelyről távolról – akár telefonról is – kezelhető a 2. szakasz automatája (lásd: <a href="#leptetes-dontes">kézi és automatikus léptetés</a>). Innen:</p>
   <ul>
     <li>látható, <strong>melyik feature hol tart</strong> (melyik lépés kész, melyik fut éppen, melyik vár);</li>
-    <li>lehet <strong>indítani vagy megállítani</strong> a kézi és az automatikus léptetést;</li>
+    <li>lehet <strong>indítani vagy megállítani</strong> a kézi és az automatikus léptetést (jóváhagyni viszont csak úgy, hogy a felület mögött is ember azonosítja magát, hiszen a jóváhagyás <a href="#buktato-onjovahagyas">csak emberé</a>);</li>
     <li>lehet <strong>válaszolni az ügynök <code>🛑 KÉRDÉS:</code> jelzéseire</strong> (lásd: <a href="#mikor-all-meg">Mikor áll meg az automata?</a>), így egy kérdés miatt megállt munka nem várakozik addig, amíg a gép elé ülünk;</li>
     <li>meg lehet nézni a <strong>költségnaplót</strong> (melyik lépés hány tokenbe és mennyi időbe került) és a <strong>bizonyítékot</strong> (<a href="#lepes-2-6">6. lépés</a>).</li>
   </ul>
-  <p><strong>A tervezés elve már most érvényes:</strong> minden állapot fájlban van – a terv, a Haladás, a napló –, nem egy futó program memóriájában vagy egy ügynök fejében. Ezért egy ilyen felületnek nem kell semmit „tudnia” a folyamatról: csak ki kell olvasnia és meg kell jelenítenie ezeket a fájlokat, a gombjai pedig ugyanazokat a <code>feature</code> parancsokat hívják, amelyeket kézzel is futtatunk.</p>
+  <p><strong>A tervezés elve már most érvényes:</strong> minden állapot fájlban van – a terv, a munkanapló, a jóváhagyási napló, a költségnapló –, nem egy futó program memóriájában vagy egy ügynök fejében. Ezért egy ilyen felületnek nem kell semmit „tudnia” a folyamatról: csak ki kell olvasnia és meg kell jelenítenie ezeket a fájlokat, a gombjai pedig ugyanazokat a <code>feature</code> parancsokat hívják, amelyeket kézzel is futtatunk.</p>
 
   <h3 id="otlet-sanitize">Mentéstisztítás (sanitize)</h3>
   <p>Ebben a munkafolyamatban a worktree-adatbázisok az éles adatbázis mentéséből töltődnek be, és ez a mentés <strong>valódi felhasználói adatokat</strong> tartalmaz (lásd: <a href="#buktato-eles-adat-fejleszto-gepen">éles adat a fejlesztő gépén</a>). A jövőbeli megoldás egy <a class="szo" href="#szo-sanitize">tisztító (sanitize)</a> lépés: <strong>mielőtt a mentés a fejlesztő gépére kerül</strong>, egy szkript kicseréli vagy elrejti benne a szenzitív adatokat:</p>
@@ -1809,13 +2153,16 @@ Költség
     <dd>Elmentett, „helyesnek” elfogadott kimenet, amelyhez a tesztek a program aktuális kimenetét hasonlítják; eltérésnél a teszt piros. Egy frissítő kapcsoló (sok projektben környezeti változó) felülírja az aktuális kimenettel – ez jogos, ha a kimenet szándékosan változott, de ha hibás, a hibát menti el helyesként. Ezért a tesztőr minden aranyfájl-változást listáz. <a class="vissza" href="#fogalom-aranyfajl">↩ a szövegben</a></dd>
 
     <dt id="szo-bizonyitek">Bizonyíték</dt>
-    <dd>Gép által előállított összeállítás, amelyből gyorsan és megbízhatóan látszik, hogy minden feltétel teljesül: K-lefedettség (melyik teszt, piros volt-e előtte, mi most), a teljes tesztkészlet eredménye, a tesztőr jelentése, képernyőképek és a független átnéző jelentése. Nem az ügynök írja, hanem egy szkript (<code>feature evidence &lt;név&gt;</code>) futtatja a teszteket és írja a terv Bizonyíték részébe; merge-kor a szöveges összefoglaló a merge commit üzenetébe kerül. <a class="vissza" href="#fogalom-bizonyitek">↩ a szövegben</a></dd>
+    <dd>Gép által előállított összeállítás, amelyből gyorsan és megbízhatóan látszik, hogy minden feltétel teljesül: K-lefedettség (melyik teszt, piros volt-e előtte, mi most), a teljes tesztkészlet eredménye, a tesztőr jelentése, képernyőképek és a független átnéző jelentése. Nem az ügynök írja, hanem egy szkript (<code>feature evidence &lt;név&gt;</code>) futtatja a teszteket és írja a feature mappájának <code>bizonyitek.md</code> fájljába; merge-kor a szöveges összefoglaló a merge commit üzenetébe kerül. <a class="vissza" href="#fogalom-bizonyitek">↩ a szövegben</a></dd>
 
     <dt id="szo-blueprint">Blueprint (szkriptelt vezénylés)</dt>
-    <dd>A Stripe elnevezése arra, amikor az ügynököket nem egy másik LLM vezényli, hanem egy sima program, rögzített recepttel. Ebben a munkafolyamatban: induló ellenőrzés → friss beszélgetés egy tervlépésre → a szkript maga ellenőriz (commit, Haladás, zöld tesztek) → következő kör vagy megállás. Előnye, hogy a vezénylésnek nincs tokenköltsége, és az LLM mindig csak egy lépésnyi munkát lát, tiszta asztallal. <a class="vissza" href="#miert-olcsobb">↩ a szövegben</a></dd>
+    <dd>A Stripe elnevezése arra, amikor az ügynököket nem egy másik LLM vezényli, hanem egy sima program, rögzített recepttel. Ebben a munkafolyamatban: induló ellenőrzés → friss beszélgetés egy tervlépésre → a szkript maga ellenőriz (commit, <code>haladas.md</code>, érvényes jóváhagyás, zöld tesztek) → következő kör vagy megállás. Előnye, hogy a vezénylésnek nincs tokenköltsége, és az LLM mindig csak egy lépésnyi munkát lát, tiszta asztallal. <a class="vissza" href="#miert-olcsobb">↩ a szövegben</a></dd>
 
     <dt id="szo-branch">Branch (ág)</dt>
-    <dd>A kód egy párhuzamos fejlődési ága a verziókezelőben, ahol a munka a fő ágtól, a mastertől elkülönítve folyhat, és csak a végén olvad be. A munkafolyamatban funkciónál <code>feature/&lt;név&gt;</code>, javításnál <code>fix/&lt;név&gt;</code> a neve, és ugyanilyen nevű terv tartozik hozzá a <code>docs/features/</code> vagy <code>docs/fixes/</code> mappában. <a class="vissza" href="#fogalom-branch">↩ a szövegben</a></dd>
+    <dd>A kód egy párhuzamos fejlődési ága a verziókezelőben, ahol a munka a fő ágtól, a mastertől elkülönítve folyhat, és csak a végén olvad be. A munkafolyamatban funkciónál <code>feature/&lt;név&gt;</code>, javításnál <code>fix/&lt;név&gt;</code> a neve, és ugyanilyen nevű mappa tartozik hozzá a <code>docs/features/</code> vagy <code>docs/fixes/</code> alatt, benne a tervvel. <a class="vissza" href="#fogalom-branch">↩ a szövegben</a></dd>
+
+    <dt id="szo-commit-azonosito">Commit-azonosító (SHA)</dt>
+    <dd>A git minden commitnak egyedi azonosítót ad, amely a commit teljes tartalmából számolódik ki (a mindennapokban elég az első hét karaktere, például <code>a1b2c3d</code>). Mint egy ujjlenyomat: ha egyetlen betű más, egészen más azonosító jön ki, ezért egy azonosító pontosan egy tartalmat jelöl ki. A munkafolyamatban a jóváhagyási napló ezzel rögzíti, melyik tervszöveget (illetve melyik kódállapotot) hagyta jóvá az ember; a <code>git diff &lt;SHA&gt; -- terv.md</code> megmutatja, mi változott azóta. <a class="vissza" href="#fogalom-commit-sha">↩ a szövegben</a></dd>
 
     <dt id="szo-crontab">Crontab (időzített feladat)</dt>
     <dd>A szerver beállítása, amely egy parancsot adott időközönként (pl. minden éjjel 3-kor) magától lefuttat; a <code>cron</code> háttérprogram figyeli az órát. Ezzel kell beállítani a napi mentést; gyakori hiba, hogy a mentőszkript megvan, de azért nem fut, mert nincs időzítve. <a class="vissza" href="#fogalom-crontab">↩ a szövegben</a></dd>
@@ -1847,20 +2194,23 @@ Költség
     <dt id="szo-hozzaado-rombolo">Hozzáadó és romboló migráció</dt>
     <dd>A migrációk két fajtája. Hozzáadó: új tábla, oszlop vagy index; semmi nem vész el, és a régi kód az új szerkezettel is működik. Romboló: törlés, átnevezés, típusváltás, adattörlés; adat veszhet el, és a régi kód már nem működik. Kívülről egyformák, ezért a szkript kulcsszavak (<code>DROP</code>, <code>DELETE</code>, <code>RENAME</code>, <code>ALTER … TYPE</code>) alapján jelöli meg a rombolókat. Javasolt szabály: egy feature-ben csak hozzáadó lehet. <a class="vissza" href="#fogalom-hozzaado-rombolo">↩ a szövegben</a></dd>
 
+    <dt id="szo-jovahagyasi-naplo">Jóváhagyási napló</dt>
+    <dd>A feature mappájában lévő <code>jovahagyasok.md</code>: csak hozzáírható lista, soronként egy jóváhagyással (dátum, fajta: <code>terv</code> vagy <code>kod</code>, commit-azonosító, megjegyzés). Mindig az utolsó tervjóváhagyás számít, de csak akkor, ha a <code>terv.md</code> azóta nem változott; különben a terv állapota „⚠️ módosítva a jóváhagyás után”, és újra jóvá kell hagyni. A kódjóváhagyás a branch utolsó commitjához kötődik. A naplót csak a <code>feature approve</code> parancs írja, és azt csak ember futtathatja (a beszélgetésből <code>!</code> előtaggal); az ügynöknek mindkettő tiltva van. <a class="vissza" href="#fogalom-jovahagyasi-naplo">↩ a szövegben</a></dd>
+
     <dt id="szo-k-jeloles">K-jelölés</dt>
     <dd>A teszt nevének az az eleje, amely megmondja, melyik feature melyik elfogadási feltételét vizsgálja: feature-név és K-szám, például <code>jegyzet-kereses/K3: nincs találat esetén üres listát ad</code>. A bizonyítékszkript ebből párosítja a feltételeket a tesztekkel. A feature neve azért kell bele, mert a K-számok csak egy terven belül egyediek, a terv pedig merge-kor törlődik; így a merge commit bizonyítékából később is visszakereshető a feltétel pontos mondata. A pontos formát a projektprofil adja meg. <a class="vissza" href="#fogalom-k-jeloles">↩ a szövegben</a></dd>
 
     <dt id="szo-kapu">Kapu</dt>
-    <dd>Olyan pont a folyamatban, ahol a munka megáll, és csak akkor mehet tovább, ha az ember kifejezetten rábólintott. Az első kapu a terv jóváhagyása. <a class="vissza" href="#fogalom-kapu">↩ a szövegben</a></dd>
+    <dd>Olyan pont a folyamatban, ahol a munka megáll, és csak akkor mehet tovább, ha az ember kifejezetten rábólintott. Az első kapu a terv jóváhagyása, a második a kód jóváhagyása; mindkettőt az ember rögzíti a <code>feature approve</code> paranccsal a jóváhagyási naplóban. <a class="vissza" href="#fogalom-kapu">↩ a szövegben</a></dd>
 
-    <dt id="szo-kezbesito-jegyzet">Kézbesítő jegyzet (a terv „Haladás” része)</dt>
-    <dd>A terv végén lévő rész, amelyet minden ügynök a munkája végén, még a commit előtt kitölt: melyik lépés kész, milyen tesztkimenettel, mi van folyamatban, és „Amit érdemes tudni” címmel a munka közben kiderült meglepetések. Olyan, mint a kórházi műszakátadó napló: a következő ügynök nem emlékszik az előző beszélgetésre, csak arra, ami ide le van írva. <a class="vissza" href="#fogalom-kezbesito-jegyzet">↩ a szövegben</a></dd>
+    <dt id="szo-kezbesito-jegyzet">Kézbesítő jegyzet (<code>haladas.md</code>)</dt>
+    <dd>A feature mappájában lévő munkanapló, amelyet minden ügynök a munkája végén, még a commit előtt kitölt: melyik lépés kész, milyen tesztkimenettel, mi van folyamatban, és „Amit érdemes tudni” címmel a munka közben kiderült meglepetések. Olyan, mint a kórházi műszakátadó napló: a következő ügynök nem emlékszik az előző beszélgetésre, csak arra, ami ide le van írva. Azért külön fájl, és nem a terv része, hogy a bejegyzések ne érvénytelenítsék a terv jóváhagyását. <a class="vissza" href="#fogalom-kezbesito-jegyzet">↩ a szövegben</a></dd>
 
     <dt id="szo-kontextus">Kontextus</dt>
     <dd>Az ügynök munkamemóriája, mint egy véges méretű íróasztal: minden, amit elolvas, rákerül. Ha megtelik, a régebbi részek összefoglalódnak és részletek vesznek el; már előtte is romlik a minőség, ha sok rajta a lényegtelen. Ökölszabály: 40–60% telítettségnél érdemes megállni. <a class="vissza" href="#fogalom-kontextus">↩ a szövegben</a></dd>
 
     <dt id="szo-merge">Merge (beolvasztás)</dt>
-    <dd>Az a művelet, amellyel egy branch változásai bekerülnek a fő ágba, a masterbe. A munkafolyamatban merge-kor a branch terve törlődik; az élő tudás átkerül a tartós doksikba, a terv a git történetben visszakereshető. <a class="vissza" href="#fogalom-merge">↩ a szövegben</a></dd>
+    <dd>Az a művelet, amellyel egy branch változásai bekerülnek a fő ágba, a masterbe. A munkafolyamatban merge-kor a branch feature-mappája (a tervvel együtt) törlődik; az élő tudás átkerül a tartós doksikba, a terv a git történetben visszakereshető. <a class="vissza" href="#fogalom-merge">↩ a szövegben</a></dd>
 
     <dt id="szo-merge-commit">Merge commit (beolvasztó commit)</dt>
     <dd>Különleges, kétszülős commit, amely jelzi, hogy itt olvadt be egy branch; a git <code>--no-ff</code> kapcsolója kényszeríti ki. A munkafolyamatban megőrzi a lépéscommitok sorrendjét, és az üzenetébe kerül a bizonyíték összefoglalója, amely így a terv törlése után is megmarad. <a class="vissza" href="#fogalom-merge-commit">↩ a szövegben</a></dd>
@@ -1872,10 +2222,10 @@ Költség
     <dd>Egy eszköz szándékosan apró hibákat tesz a kódba (pl. <code>hossz &gt;= 2</code> helyett <code>hossz &gt; 2</code>), és megnézi, észreveszik-e a tesztek. Ha egyik teszt sem pirosodik, a tesztek gyengék. A legjobb fegyver a gyengített tesztek ellen, de lassú és drága, ezért csak időnként fut, a fontos részeken; JavaScriptben a Stryker végzi. A munkafolyamatban státusza: „később”. <a class="vissza" href="#fogalom-mutacios-teszt">↩ a szövegben</a></dd>
 
     <dt id="szo-piros-zold">Piros–zöld teszt (red/green)</dt>
-    <dd>Tesztelési módszer, amelyben a teszt a kód előtt készül egy HA–AKKOR mondatból, és kétszer fut: a kód előtt pirosnak kell lennie (ez bizonyítja, hogy a teszt képes bukni, tehát tényleg figyel valamire – mint a füstjelző tesztgombja), a kód után zöldnek. Mindkét kimenet bekerül a Haladásba bizonyítékként. <a class="vissza" href="#fogalom-piros-zold">↩ a szövegben</a></dd>
+    <dd>Tesztelési módszer, amelyben a teszt a kód előtt készül egy HA–AKKOR mondatból, és kétszer fut: a kód előtt pirosnak kell lennie (ez bizonyítja, hogy a teszt képes bukni, tehát tényleg figyel valamire – mint a füstjelző tesztgombja), a kód után zöldnek. Mindkét kimenet bekerül a <code>haladas.md</code>-be, és onnan a bizonyítékba. <a class="vissza" href="#fogalom-piros-zold">↩ a szövegben</a></dd>
 
     <dt id="szo-pre-commit-hook">Pre-commit hook</dt>
-    <dd>A git saját hookja, amely minden commit előtt lefut – embernél és ügynöknél egyaránt. A munkafolyamatban a teljes ellenőrzést futtatja (teljes tesztkészlet, típusellenőrzés, lint, tesztőr); ha bármi piros, nincs commit, így a master mindig zöld. A <code>git commit --no-verify</code> kiskaput tiltó szabály zárja le az ügynök előtt. <a class="vissza" href="#kapu-pre-commit">↩ a szövegben</a></dd>
+    <dd>A git saját hookja, amely minden commit előtt lefut – embernél és ügynöknél egyaránt. A munkafolyamatban a teljes ellenőrzést futtatja (teljes tesztkészlet, típusellenőrzés, lint, tesztőr), és feature-branchen kódot csak érvényes tervjóváhagyással enged commitolni; ha bármi piros, nincs commit, így a master mindig zöld. A <code>git commit --no-verify</code> kiskaput tiltó szabály zárja le az ügynök előtt. <a class="vissza" href="#kapu-pre-commit">↩ a szövegben</a></dd>
 
     <dt id="szo-projektprofil">Projektprofil</dt>
     <dd>Egy projekt konkrét értékeinek egyszer kitöltött listája: tesztparancsok és futásidők, a tervek mappái, a worktree-helyek portjai, az adatbázis és a mentés, az élesítő parancs és a tiltandó parancsok, a költségkeret. Az útmutató általános; a profil teszi egy adott projektre alkalmazhatóvá. Belőle készül a projekt CLAUDE.md-je, a hookok, a tiltó szabályok és a <code>feature</code> szkript beállításai. A szövegben a ⚙ jelölők mutatnak a profil kérdéseire. <a class="vissza" href="#fogalom-projektprofil">↩ a szövegben</a> · <a class="vissza" href="#altalanos-utmutato">↩ első említés</a></dd>
@@ -1896,7 +2246,7 @@ Költség
     <dd>Egy beszélgetés az ügynökkel, saját kontextussal. Új session indításakor az asztal üres, az ügynök nem emlékszik az előző beszélgetésre – csak arra, ami fájlokban (pl. a tervben vagy a CLAUDE.md-ben) le van írva. <a class="vissza" href="#fogalom-kontextus">↩ kapcsolódó: kontextus</a></dd>
 
     <dt id="szo-meret">S/M/L méret</dt>
-    <dd>A feladat nagyságának besorolása, amely eldönti, mennyi tervezés kell hozzá. A méret csak a fájl részletességét szabja meg; a mappát és a branchet a típus (funkció vagy javítás) dönti el. S (kicsi): rövid fájl (hibajavításnál a négyrészes javítási leírás), külön jóváhagyási kör nélkül, ha a feladat gazdája szóban rábólintott, utána rögtön megvalósítás. M (közepes): rövid terv céllal, lépésekkel és „Kész, ha” listával. L (nagy): kutatás, majd teljes terv. <a class="vissza" href="#lepes-1-2">↩ a szövegben</a></dd>
+    <dd>A feladat nagyságának besorolása, amely eldönti, mennyi tervezés kell hozzá. A méret csak a fájl részletességét szabja meg; a mappát és a branchet a típus (funkció vagy javítás) dönti el. S (kicsi): rövid terv (hibajavításnál a négyrészes javítási leírás), átnézési kör nélkül; a jóváhagyás itt is az ember által futtatott approve paranccsal történik (egy sor), utána rögtön megvalósítás. M (közepes): rövid terv céllal, lépésekkel és „Kész, ha” listával. L (nagy): kutatás, majd teljes terv. <a class="vissza" href="#lepes-1-2">↩ a szövegben</a></dd>
 
     <dt id="szo-sirkotabla">Sírkőtábla</dt>
     <dd>A szándékosan, okkal törölt tesztek listája a projekt tesztdokumentációjában. A jogos törlést (pl. egy kivezetett funkcióét) indoklással ide jegyezzük be, és a tesztőr átengedi; ami nincs a táblán, az gyanús eltűnés. <a class="vissza" href="#fogalom-sirkotabla">↩ a szövegben</a></dd>
@@ -1908,10 +2258,10 @@ Költség
     <dd>Harmadik környezet a dev és az éles között, ugyanolyan, mint az éles, csak felhasználók nélkül; itt az élesítést élesítés előtt ki lehet próbálni. Egy fejlesztőnek többe kerül, mint amennyit hoz (szerver, adatbázis, bejelentkezési beállítás, esetleg tartalom karbantartása), ezért a munkafolyamatban a valós adatos smoke a köztes megoldás. <a class="vissza" href="#fogalom-staging">↩ a szövegben</a></dd>
 
     <dt id="szo-stop-hook">Stop hook</dt>
-    <dd>A Claude Code hookja, amely akkor fut, amikor az ügynök késznek mondja magát és meg akar állni. A munkafolyamatban lefuttatja a típusellenőrzést és az érintett rész gyors tesztjeit; ha valami piros, az ügynök nem állhat meg, hanem visszakapja a hibaüzenetet. A harmadik visszaküldés után megállhat, de be kell írnia a Haladásba, mi maradt piros. <a class="vissza" href="#kapu-stop-hook">↩ a szövegben</a></dd>
+    <dd>A Claude Code hookja, amely akkor fut, amikor az ügynök késznek mondja magát és meg akar állni. A munkafolyamatban lefuttatja a típusellenőrzést és az érintett rész gyors tesztjeit; ha valami piros, az ügynök nem állhat meg, hanem visszakapja a hibaüzenetet. A harmadik visszaküldés után megállhat, de be kell írnia a <code>haladas.md</code>-be, mi maradt piros. <a class="vissza" href="#kapu-stop-hook">↩ a szövegben</a></dd>
 
     <dt id="szo-terv">Terv</dt>
-    <dd>Írásos dokumentum, amelyből egy ügynök találgatás nélkül meg tudja valósítani a feladatot. Részei: „Cél és rögzített döntések”, „Mi van meg, mi hiányzik”, „Lépések” (mindegyikhez ellenőrzéssel), „Kész, ha…” (sorszámozott HA–AKKOR feltételek), „Nyitott kérdések”, és L méretnél „Telepítés”. Jóváhagyás után a fejlécében „✅ jóváhagyva” áll. Az ember figyelme elsősorban erre megy, mert itt a legolcsóbb javítani. <a class="vissza" href="#lepes-1-1">↩ a szövegben</a></dd>
+    <dd>Írásos dokumentum, amelyből egy ügynök találgatás nélkül meg tudja valósítani a feladatot. Részei: „Cél és rögzített döntések”, „Mi van meg, mi hiányzik”, „Lépések” (mindegyikhez ellenőrzéssel), „Kész, ha…” (sorszámozott HA–AKKOR feltételek), „Nyitott kérdések”, és L méretnél „Telepítés”. A feature mappájában a <code>terv.md</code> fájlban él; jóváhagyott, ha a jóváhagyási napló utolsó tervjóváhagyása óta nem változott. Az ember figyelme elsősorban erre megy, mert itt a legolcsóbb javítani. <a class="vissza" href="#lepes-1-1">↩ a szövegben</a></dd>
 
     <dt id="szo-tesztor">Tesztőr</dt>
     <dd>Szkript, amely a branch tesztjeit összeveti a masterével, és elbukik, ha csökkent a tesztek száma, ha új <code>.skip</code> vagy <code>.only</code> került be, vagy ha egy teszt eltűnt, és nincs a sírkőtáblán. A nehezen észrevehető formákat (gyengítés, hozzáigazítás) nem tiltja, hanem listázza: a módosult meglévő tesztek és aranyfájlok bekerülnek a bizonyítékba. A pre-commit kapuban és az automata ellenőrzésében fut. <a class="vissza" href="#fogalom-tesztor">↩ a szövegben</a></dd>
