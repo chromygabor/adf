@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { featureStart } from './feature-start.ts';
+import { messages } from './messages.ts';
 
 export interface Result {
   exitCode: number;
@@ -18,28 +20,21 @@ function packageRoot(): string {
   return dir;
 }
 
-const HELP = `Használat: pnpm adf <parancs>
-
-  hello        kiírja, hogy a bekötés működik, és honnan fut az adf
-  --version    verzió
-  --help       ez a súgó`;
-
 export function run(args: string[], cwd: string): Result {
   const root = packageRoot();
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
 
   switch (args[0]) {
+    case 'feature:start':
+      return featureStart(args.slice(1), cwd, root);
     case 'hello':
-      return {
-        exitCode: 0,
-        output: `Hello World! Az adf működik.\n\n  verzió:       ${version}\n  az adf helye: ${root}\n  innen hívtad: ${cwd}`,
-      };
+      return { exitCode: 0, output: messages.hello(version, root, cwd) };
     case '--version':
       return { exitCode: 0, output: `${version} (${root})` };
     case undefined:
     case '--help':
-      return { exitCode: 0, output: HELP };
+      return { exitCode: 0, output: messages.help };
     default:
-      return { exitCode: 1, error: `Ismeretlen parancs: ${args[0]}\n\n${HELP}` };
+      return { exitCode: 1, error: messages.unknownCommand(args[0]) };
   }
 }

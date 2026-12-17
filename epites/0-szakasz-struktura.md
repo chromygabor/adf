@@ -1,6 +1,6 @@
 # 0. építési szakasz: a tool bekötése az eLearningbe
 
-**Állapot:** kész (2026-12-17). A bekötés az eLearning `adf-development` branchén van commitolva, a masteren még nincs. Az eredmények: „A 3. lépés eredményei”.
+**Állapot:** kész (2026-12-17), mindkét repóban commitolva: itt a masteren (`ed4c510`), az eLearningben az `adf-development` branchen (`08dd4ef`). Az eLearning masterére még nem került át. Az eredmények: „A 3. lépés eredményei”.
 
 Ez a fájl azt írja le, hogyan kapcsoljuk össze ezt a repót az eLearninggel, még mielőtt az `adf` bármi érdemit tudna. A döntések a `TERV.md`-ben vannak, a zárójeles számok oda mutatnak. Ahol ez a terv eltér tőle (lásd „Amit a dokumentumokban javítani kell”), ott ez a fájl az újabb.
 
@@ -25,8 +25,8 @@ agentic-development/            a repó gyökere egyben a csomag gyökere
   bin/adf.ts                    belépési pont
   src/                          a parancsok kódja (az 1. szakaszban telik meg)
   tests/
-  templates/                    a terv és a naplók sablonjai (1. szakasz)
-  skills/adf-plan/SKILL.md      a skillek egyetlen példánya
+  skills/adf-plan/SKILL.md      a skillek egyetlen példánya, mellette a tervsablon (1. szakasz, 0. kör)
+  .claude/skills/adf-plan  →  ../../skills/adf-plan      a saját fejlesztéséhez (1. szakasz, 0. kör)
   TERV.md  index.html  epites/  projektek/
 
 eLearning/
@@ -40,7 +40,7 @@ Két kapcsolat van, és a második az elsőre épül:
 - **A parancs:** a `link:` miatt a `pnpm install` a `node_modules`-ban egy mutatót hoz létre erre a repóra. Ezen át fut a `pnpm adf`. Ez az egyetlen hely, ahol gépfüggő útvonal szerepel.
 - **A skill:** a `.claude/skills/adf-plan` egy symlink, amely a `node_modules`-on keresztül mutat ide. Relatív, ezért bekerül a gitbe, és minden worktree-ben jó helyre mutat. Amikor később a GitHubról jövő csomagra váltunk, a terv szerint ezen nem kell változtatni.
 
-Más pnpm-es projektbe ugyanez a három elem kell: a függőség, az `excludeLinksFromLockfile` beállítás és a skill linkje. A worktree-khez kell még egy `.worktrees/` sor a `.gitignore`-ba. Később ebből csak az első marad kézi lépés, a többit a `pnpm adf init` végzi el (az 1. szakaszban készül el). Addig a kézi bekötés parancsai az `index.html` „Másolható parancsok” részében vannak.
+Más pnpm-es projektbe ugyanez a három elem kell: a függőség, az `excludeLinksFromLockfile` beállítás és a skill linkje. Ha worktree-t is használsz, kell még egy `.worktrees/` sor a `.gitignore`-ba. Később ebből csak az első marad kézi lépés, a többit a `pnpm adf init` végzi el (az 1. szakaszban készül el). Addig a kézi bekötés parancsai az `index.html` „Másolható parancsok” részében vannak.
 
 ## Döntések
 
@@ -52,7 +52,7 @@ Más pnpm-es projektbe ugyanez a három elem kell: a függőség, az `excludeLin
 | Nem plugin | Szerkesztés után újra kellene tölteni, és a `link:` a parancshoz akkor is kellene. A `TERV.md` is későbbre teszi. |
 | Nincs build fejlesztés közben | A Node 22 közvetlenül futtatja a TypeScriptet. A kiadott csomaghoz (4. szakasz) JS-re kell fordítani. |
 
-**Ismert hátrány:** egy itteni, félkész módosítás azonnal hat az eLearningre is.
+**Ismert hátrány:** egy itteni, félkész módosítás azonnal hat az eLearningre is. Az eLearningben mindig az fut, ami itt, a fő mappában éppen kint van. Az `adf` feature-jei alapból is itt készülnek, saját branchen, ezért ez munka közben is így van (eldöntve, 2026-12-17). Ha ez zavar, a feature külön munkamappában is készülhet: `--worktree` (`TERV.md` 1.19). Ilyenkor a fő mappa az `adf-development` branchen maradhat.
 
 ## Később: csomag a GitHubról
 
@@ -73,7 +73,7 @@ Eldobható mintaprojektben, pnpm 12.14.0-val, Node 22.23.4-gyel és Claude Code 
 
 - **A sima abszolút `link:` a worktree-ben nem működik.** A pnpm a lockfile-ba relatív útvonalat ír, ami a worktree-ből rossz helyre mutat. A telepítés sikert jelez, de az `adf` nem található.
 - **Az `excludeLinksFromLockfile: true` ezt megoldja.** A repón belüli és a mellette lévő worktree-ben is működött.
-- **A commitból induló worktree működik** (2026-12-17, mintaprojektben, belső csomagokkal). A bekötést a fő ágra commitoltuk, és onnan indítottuk a worktree-t. `pnpm install` után a `pnpm adf hello` a worktree-ből futott, a skill linkje az itteni `SKILL.md`-re mutatott, és a worktree tiszta maradt. Az eLearningben ugyanezt a commitja után kell megnézni.
+- **A commitból induló worktree működik** (2026-12-17, mintaprojektben, belső csomagokkal). A bekötést a fő ágra commitoltuk, és onnan indítottuk a worktree-t. `pnpm install` után a `pnpm adf hello` a worktree-ből futott, a skill linkje az itteni `SKILL.md`-re mutatott, és a worktree tiszta maradt. Az eLearningben a commitja után ugyanezt igazoltuk.
 - **A bekötés előtt indult worktree-ben a `pnpm install` nem elég.** Előbb frissíteni kell a branchet a fő ágról, utána ott is működik.
 - **A workspace gyökerében a `pnpm add -D` csak `-w` kapcsolóval fut le.** Nélküle hibával megáll.
 - **A skill a kettős linken át is betöltődik**, a fő mappában és a worktree-ben is, és a módosított változat fut.
@@ -94,7 +94,7 @@ A megvalósítást tiszta kontextussal induló ügynök végzi, ennek a fájlnak
 
 ### 2. Bekötés az eLearningbe
 
-A fenti három módosítás és a `pnpm install`, még commit nélkül. A repóban folyamatban lévő egyéb változásokhoz (`docs/README.md`, `docs/fejlesztes/tantetel-ful-terv.md`) nem nyúlunk, és a commitba sem kerülnek bele.
+A fenti három módosítás és a `pnpm install`. A commit a 3. lépés ellenőrzése után jön. A repóban folyamatban lévő egyéb változásokhoz (`docs/README.md`, `docs/fejlesztes/tantetel-ful-terv.md`) nem nyúlunk, és a commitba sem kerülnek bele.
 
 - **Veszélyes:** nem, de az eLearning repót módosítja, ezért külön szólok előtte.
 
@@ -112,7 +112,7 @@ Commitolni csak akkor szabad, ha az a–d pont rendben van. A worktree a commitb
 
 ### A 3. lépés eredményei (2026-12-17)
 
-- **A parancs és a skill működik** az eLearning fő mappájából és egy worktree-ből is. Commit híján a worktree-be a nem commitolt módosításokat vittük át, tehát a commitból induló worktree itt még nincs kipróbálva (mintaprojektben igen). A parancsot a végleges helyen, az `eLearning/.worktrees/` alatt is megnéztük. Az itteni szerkesztés újratelepítés nélkül érvényes.
+- **A parancs és a skill működik** az eLearning fő mappájából és egy worktree-ből is. Először a nem commitolt módosításokat vittük át a worktree-be, a commit után pedig a commitból induló worktree-t is kipróbáltuk. A parancsot a végleges helyen, az `eLearning/.worktrees/` alatt is megnéztük. Az itteni szerkesztés újratelepítés nélkül érvényes.
 - **A `pnpm test`** a módosítás előtt és után is sikeres, azonos eredménnyel.
 - **Mindkét Docker-image** helyben megépült.
 - **A lockfile-ban** a beállítás sora mellett megjelent egy `tools/check-test-comments: {}` bejegyzés. Ez nem az `adf` miatt van: egy meglévő, függőség nélküli csomag hiányzott a commitolt lockfile-ból. A belső csomagok bejegyzései megmaradtak.
