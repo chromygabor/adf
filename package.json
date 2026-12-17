@@ -1,0 +1,18 @@
+{
+  "name": "agentic-development-framework",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": { "node": ">=22.18" },
+  "bin": { "adf": "./bin/adf.ts" },
+  "scripts": {
+    "adf": "node bin/adf.ts",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}
