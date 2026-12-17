@@ -34,12 +34,14 @@ size: [S, M vagy L]
 [Milyen sorrendben kerül élesbe, és hogyan lehet visszavonni.]
 
 ## Kész, ha…
-<!-- adf:acceptance — List acceptance criteria as K1, K2… in IF–THEN form; at least one "must NOT happen" per part. -->
+<!-- adf:acceptance — List acceptance criteria as K1, K2… in IF–THEN form; one K line = one test case; a shared IF becomes a group heading with the base case first, then "…ÉS …, AKKOR …" variants, one sub-level at most; only lines containing AKKOR get a K number; at least one "must NOT happen" per part. -->
 
 ### [A rész neve, például: Keresés]
 
-- **K1:** HA [valami történik], AKKOR [ez az eredmény].
-- **K2:** HA [valami történik], AKKOR [ez] NEM történik meg.
+- **K1:** HA [valami történik], AKKOR [az eredmények, egy sorban].
+- HA [közös feltétel],
+  - **K2:** … AKKOR [az alapeset eredménye].
+  - **K3:** … ÉS [ami más], AKKOR [ez] NEM történik meg.
 
 ## Nyitott kérdések
 <!-- adf:open-questions — Must be empty before approval. -->

@@ -197,7 +197,7 @@ A sablon azért a skill mellett van, mert a skillnek ezt kell olvasnia. A symlin
 2. **A név ellenőrzése:** kisbetű, szám és kötőjel, ékezet nélkül: `^[a-z0-9]+(-[a-z0-9]+)*$` (1.5). Pontosan egy név kell.
 3. **A skill linkjének ellenőrzése:** létezik-e a `.claude/skills/adf-plan/SKILL.md`. Enélkül a beszélgetés egy ismeretlen paranccsal indulna.
 4. **A mappa létrehozása:** `docs/features/<név>/`, ha még nincs.
-5. **A beszélgetés indítása:** `claude "/adf-plan <név>" --add-dir <az adf mappája>`, örökölt terminállal (`spawnSync`, `stdio: 'inherit'`). Az üzenet legyen elöl: az `--add-dir` több mappát is elfogad, és a mögé írt üzenetet is mappának venné.
+5. **A beszélgetés indítása:** `claude "/adf-plan <név>" --remote-control "<projekt>/feature/<név>" --add-dir <az adf mappája>`, örökölt terminállal (`spawnSync`, `stdio: 'inherit'`). Az üzenet legyen elöl: az `--add-dir` több mappát is elfogad, és a mögé írt üzenetet is mappának venné. A `--remote-control` miatt a beszélgetés ezen a néven a claude.ai/code oldalon és a telefonos appban is látszik (5.15).
 6. **Kilépés után** megnézi, ott van-e a `plan.md`. Ez dönt, nem a `claude` kilépési kódja. A terv tartalmát ebben a körben nem ellenőrzi.
 
 | Helyzet | Mit csinál az `adf` | Kilépési kód |
@@ -255,7 +255,7 @@ A `plan-template.hu.md` az ottani minta, kitöltetlenül.
 
 A tesztek egy ideiglenes git-repóban futnak, amelyben van skill-link. A `PATH` elejére egy `claude` nevű kis program kerül. Ez feljegyzi, milyen kapcsolókkal és melyik mappából hívták, és ha a teszt kéri, ír egy kész `plan.md`-t. Így a tesztek gyorsak, és nem kerülnek pénzbe.
 
-- **Siker:** a `claude` a projekt gyökeréből indult, az első paramétere `/adf-plan <név>`, utána az `--add-dir` és az `adf` mappája; a `plan.md` megvan, a kilépési kód 0. Almappából indítva is a gyökérbe kerül a terv.
+- **Siker:** a `claude` a projekt gyökeréből indult, az első paramétere `/adf-plan <név>`, utána a `--remote-control` és a `<projekt>/feature/<név>`, végül az `--add-dir` és az `adf` mappája; a `plan.md` megvan, a kilépési kód 0. Almappából indítva is a gyökérbe kerül a terv.
 - **Hibás név:** ékezet, nagybetű, szóköz, `../x`, üres név, két név. Egyiknél sem jön létre mappa, és a `claude` nem indul el.
 - **Folytatás:** meglévő `plan.md` mellett a fájl tartalma bájtra ugyanaz marad, ha az ál-`claude` nem nyúl hozzá.
 - **Hiányzó `claude`:** a `PATH`-on csak a `node` és a `git` van. Nem elég a saját `claude` útvonalát kivenni, mert a gépen több is van (`~/.local/bin`, `/usr/bin`).
@@ -269,7 +269,7 @@ A tesztek egy ideiglenes git-repóban futnak, amelyben van skill-link. A `PATH` 
 Ez egyben az A) próba. Gép nem tudja elvégezni, te ülsz a terminálnál.
 
 1. Itt, ebben a repóban: `pnpm adf feature:start proba-terv`.
-2. Nézd meg: magától indul-e a skill; rendesen lehet-e gépelni, és az ablak átméretezése után is jó-e a kép; kérdez-e, egyesével; engedélykérés nélkül olvassa-e a sablont; megjelenik-e a tervező al-ügynök engedélykérése a `plan.md` írásakor, és ha a munkamenet végéig engedélyezed, a következő mentésnél kérdez-e újra; az al-ügynök eredménye után magától folytatódik-e a beszélgetés.
+2. Nézd meg: magától indul-e a skill; rendesen lehet-e gépelni, és az ablak átméretezése után is jó-e a kép; kérdez-e, egyesével; engedélykérés nélkül olvassa-e a sablont; megjelenik-e a tervező al-ügynök engedélykérése a `plan.md` írásakor, és ha a munkamenet végéig engedélyezed, a következő mentésnél kérdez-e újra; az al-ügynök eredménye után magától folytatódik-e a beszélgetés; a claude.ai/code oldalon `agentic-development/feature/proba-terv` néven látszik-e. (2026-12-17-én a felhasználó igazolta, hogy a beszélgetés a telefonon a nevével látszik, még a régi, csak a feature nevéből álló formával.)
 3. A méret eldöntése után lépj ki (`/exit`). Az `adf` írja ki a terv helyét. Indítsd újra ugyanazzal a paranccsal: onnan folytassa, ahol abbahagytátok.
 4. A végén töröld: `rm -r docs/features/proba-terv`.
 5. Ugyanez röviden az eLearningből is, mert az `--add-dir` ott számít igazán: a skill ott a projekten kívülre mutat. Azt is meg kell nézni, nem jelenik-e meg kétszer az `adf-plan`, hiszen mostantól az `adf` mappájában is van `.claude/skills`. Ez egy próbamappát hoz létre az eLearningben, ezért külön szólok előtte. Utána törölni kell, különben a deploy megáll miatta.

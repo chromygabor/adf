@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, rmdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import type { Result } from './cli.ts';
 import { messages } from './messages.ts';
 
@@ -57,8 +57,10 @@ function runClaude(name: string, projectRoot: string, adfRoot: string): NodeJS.E
   process.on('SIGINT', ignoreInterrupt);
   try {
     // Az üzenet legyen elöl: az --add-dir több mappát is elfogad, és a mögötte álló üzenetet is annak venné.
-    return spawnSync('claude', [`/adf-plan ${name}`, '--add-dir', adfRoot], { cwd: projectRoot, stdio: 'inherit' })
-      .error;
+    // A --remote-control után mindig ott a név, különben a következő paramétert venné névnek.
+    const remoteName = `${basename(projectRoot)}/feature/${name}`;
+    const args = [`/adf-plan ${name}`, '--remote-control', remoteName, '--add-dir', adfRoot];
+    return spawnSync('claude', args, { cwd: projectRoot, stdio: 'inherit' }).error;
   } finally {
     process.off('SIGINT', ignoreInterrupt);
   }

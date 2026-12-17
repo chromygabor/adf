@@ -41,7 +41,7 @@ if (!FAKE_WAIT) finish();
 function setup(t: TestContext) {
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'adf-test-')));
   t.after(() => rmSync(base, { recursive: true, force: true }));
-  const project = join(base, 'projekt');
+  const project = join(base, 'próba projekt');
   const bin = join(base, 'bin');
   const log = join(base, 'claude.json');
 
@@ -89,7 +89,10 @@ test('siker: a claude a projekt gyökeréből, a várt paraméterekkel indul, é
   const result = p.adf(['jegyzet-kereses'], { cwd: sub, env: { FAKE_WRITE: 'docs/features/jegyzet-kereses/plan.md' } });
 
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(p.claudeCall(), { args: ['/adf-plan jegyzet-kereses', '--add-dir', adfRoot], cwd: p.project });
+  assert.deepEqual(p.claudeCall(), {
+    args: ['/adf-plan jegyzet-kereses', '--remote-control', 'próba projekt/feature/jegyzet-kereses', '--add-dir', adfRoot],
+    cwd: p.project,
+  });
   assert.ok(existsSync(p.plan('jegyzet-kereses')));
   assert.match(result.stdout, /A terv itt van: docs\/features\/jegyzet-kereses\/plan\.md/);
   assert.match(result.stdout, /pnpm adf feature:start jegyzet-kereses/);
