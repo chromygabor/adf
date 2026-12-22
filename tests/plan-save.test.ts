@@ -367,7 +367,7 @@ test('K6: argumentum nélkül, vázlat nélkül: hibával áll meg, és a tervez
   const p = setup(t);
   mkdirSync(p.inProject('docs/drafts'), { recursive: true });
   const result = failsWithoutChange(p, []);
-  assert.match(result.stderr, /Nincs menthető vázlat\. Tervezni így lehet: pnpm adf feature:start/);
+  assert.match(result.stderr, /Nincs menthető vázlat\. Tervezni így lehet: pnpm adf plan:start/);
 });
 
 // K7
@@ -566,7 +566,7 @@ const ACCEPT_TEXT = 'Elfogadod? (i = igen, vagy írd meg, mit változtatnál; ki
 const SESSION = 'nevado-1';
 const TITLE_ONLY = PLAN.replace('type: feature\n', '').replace('name: kereses\n', '').replace('size: M\n', '');
 const unusable = (reason: string, id = '001') =>
-  `A névadó ügynök nem adott használható javaslatot: ${reason}. A fejlécbe a tervezővel is beírathatod: pnpm adf feature:start ${id}`;
+  `A névadó ügynök nem adott használható javaslatot: ${reason}. A fejlécbe a tervezővel is beírathatod: pnpm adf plan:start ${id}`;
 
 // A claude -p --output-format json válasza egy javaslattal.
 const proposal = (type: string, name: string, size: string, reason = 'Mert ez illik hozzá.') => ({
@@ -826,7 +826,7 @@ test('K61: háromszor egymás után használhatatlan: hibával megáll, a terv n
   const run = await p.inTerminal(t, ['001'], /A fejlécbe a tervezővel is beírathatod/);
   assert.equal(await run.exit(), 1);
   const output = plain(run.output());
-  assert.match(output, /A névadó ügynök nem adott használható javaslatot: .*Rossz Név.*\. A fejlécbe a tervezővel is beírathatod: pnpm adf feature:start 001/);
+  assert.match(output, /A névadó ügynök nem adott használható javaslatot: .*Rossz Név.*\. A fejlécbe a tervezővel is beírathatod: pnpm adf plan:start 001/);
   assert.doesNotMatch(output, /Javaslat: |Elfogadod/);
   assert.equal(p.claudeCalls().length, 3);
   assert.equal(p.state(), before);

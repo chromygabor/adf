@@ -24,7 +24,7 @@ const VISUALIZE_SKILL_FILE = '.claude/skills/adf-plan-visualize/SKILL.md';
 // A Ctrl+C-vel megszakított parancs szokásos kilépési kódja.
 const INTERRUPTED = 130;
 
-export async function featureStart(args: string[], cwd: string, adfRoot: string): Promise<Result> {
+export async function planStart(args: string[], cwd: string, adfRoot: string): Promise<Result> {
   const projectRoot = gitRoot(cwd);
   if (!projectRoot) return { exitCode: 1, error: messages.notGitRepo(cwd) };
 
@@ -130,7 +130,7 @@ export async function featureStart(args: string[], cwd: string, adfRoot: string)
 
 // Amin a tervezés folyik: egy vázlat vagy az aktuális branch mentett terve.
 interface Target {
-  // A pnpm adf feature:start után írható név: a vázlat mappája vagy a mentett terv neve.
+  // A pnpm adf plan:start után írható név: a vázlat mappája vagy a mentett terv neve.
   name: string;
   dir: string;
   // A mappa a projekt gyökeréhez képest; ez a skill argumentuma is.

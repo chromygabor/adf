@@ -1,6 +1,6 @@
 ---
 name: adf-plan
-description: Egy feature vagy javítás megtervezése beszélgetésben. A pnpm adf feature:start parancs indítja.
+description: Egy feature vagy javítás megtervezése beszélgetésben. A pnpm adf plan:start parancs indítja.
 disable-model-invocation: true
 allowed-tools: Bash(node *adf-plan/view.mjs *)
 ---
@@ -11,7 +11,7 @@ A terv mappája a projekt gyökeréhez képest: „$ARGUMENTS”
 A terv: `$ARGUMENTS/plan.md`
 Van-e már ilyen terv: !`test -f "$ARGUMENTS/plan.md" && echo igen || echo nem`
 
-Ha az idézőjelek között nincs semmi, vagy a mappa nem `docs/`-szal kezdődik, ennyit válaszolj, és állj meg: „A tervezést ezzel a paranccsal indítsd: `pnpm adf feature:start`”.
+Ha az idézőjelek között nincs semmi, vagy a mappa nem `docs/`-szal kezdődik, ennyit válaszolj, és állj meg: „A tervezést ezzel a paranccsal indítsd: `pnpm adf plan:start`”.
 
 A mappa kétféle lehet:
 

@@ -33,7 +33,7 @@ const SCHEMA = JSON.stringify({
 interface NamingOptions {
   projectRoot: string;
   adfRoot: string;
-  // A vázlat neve, a hibaüzenetben a feature:start parancshoz.
+  // A vázlat neve, a hibaüzenetben a plan:start parancshoz.
   draft: string;
   // A terv teljes szövege.
   plan: string;

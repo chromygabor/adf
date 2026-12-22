@@ -82,7 +82,7 @@ function setup(t: TestContext) {
     // Minden futás után ellenőrzi, hogy nem lett új branch, worktree vagy commit, és nincs commitra előkészített fájl.
     adf: (args: string[], options: { cwd?: string; env?: Record<string, string> } = {}) => {
       const before = gitState();
-      const result = spawnSync(process.execPath, [adfBin, 'feature:start', ...args], {
+      const result = spawnSync(process.execPath, [adfBin, 'plan:start', ...args], {
         cwd: options.cwd ?? project,
         env: { ...env, ...options.env },
         encoding: 'utf8',
@@ -119,7 +119,7 @@ test('névvel: a claude a projekt gyökeréből, a várt paraméterekkel indul, 
   assert.ok(existsSync(p.plan('jegyzet-kereses')));
   assert.match(result.stdout, /Új terv indul: docs\/drafts\/jegyzet-kereses\/plan\.md/);
   assert.match(result.stdout, /A terv itt van: docs\/drafts\/jegyzet-kereses\/plan\.md/);
-  assert.match(result.stdout, /pnpm adf feature:start jegyzet-kereses/);
+  assert.match(result.stdout, /pnpm adf plan:start jegyzet-kereses/);
   assert.match(result.stdout, /pnpm adf plan:save/);
   assert.doesNotMatch(result.stdout, /folytatjuk/);
   assert.ok(!existsSync(p.inProject('docs/features')));
@@ -150,7 +150,7 @@ test('név nélkül, vázlat nélkül: lista nélkül, terminál nélkül is rö
     'próba projekt/drafts/001',
   ]);
   assert.match(result.stdout, /Új terv indul: docs\/drafts\/001\/plan\.md/);
-  assert.match(result.stdout, /pnpm adf feature:start 001/);
+  assert.match(result.stdout, /pnpm adf plan:start 001/);
   assert.doesNotMatch(result.stdout, /Folytatható vázlatok/);
 });
 
@@ -175,7 +175,7 @@ test('név nélkül, vázlatokkal, de terminál nélkül: hibával áll meg, nem
 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /a bemenet nem terminál/);
-  assert.match(result.stderr, /pnpm adf feature:start <vázlat>/);
+  assert.match(result.stderr, /pnpm adf plan:start <vázlat>/);
   assert.match(result.stderr, /004/);
   assert.match(result.stderr, /kereses/);
   assert.equal(p.claudeCall(), undefined);
@@ -240,7 +240,7 @@ test('hibás névnél kiírja a szabályt, nem hoz létre semmit, és a claude n
   for (const args of bad) {
     const result = p.adf(args);
     assert.equal(result.status, 1, JSON.stringify(args));
-    assert.match(result.stderr, /Például: pnpm adf feature:start jegyzet-kereses/);
+    assert.match(result.stderr, /Például: pnpm adf plan:start jegyzet-kereses/);
   }
   assert.equal(p.claudeCall(), undefined);
   assert.ok(!existsSync(p.inProject('docs')));
@@ -294,7 +294,7 @@ test('terv nélküli kilépésnél csak az üres mappát távolítja el', (t) =>
   const p = setup(t);
   const numbered = p.adf([]);
   assert.equal(numbered.status, 0);
-  assert.match(numbered.stdout, /Újrakezdeni így lehet: pnpm adf feature:start\n/);
+  assert.match(numbered.stdout, /Újrakezdeni így lehet: pnpm adf plan:start\n/);
   assert.ok(!existsSync(p.inProject('docs')), 'az adf által létrehozott szülőmappa sem marad ott');
 
   // Ami már előtte is megvolt, az a vázlat mappáján kívül üresen is megmarad.
@@ -305,7 +305,7 @@ test('terv nélküli kilépésnél csak az üres mappát távolítja el', (t) =>
 
   const result = p.adf([], { env: { FAKE_WRITE: 'docs/drafts/001/research.md' } });
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /Nem készült terv. Újrakezdeni így lehet: pnpm adf feature:start 001/);
+  assert.match(result.stdout, /Nem készült terv. Újrakezdeni így lehet: pnpm adf plan:start 001/);
   assert.ok(existsSync(p.inProject('docs/drafts/001/research.md')));
   assert.match(readFileSync(p.sessionFile('001'), 'utf8').trim(), UUID, 'ha a mappa megmarad, az azonosító is');
 });
@@ -429,7 +429,7 @@ test('újraindításkor kapcsoló nélkül új beszélgetés indul, és a .sessi
   assert.match(session, UUID);
   assert.notEqual(session, STORED);
   assert.deepEqual(p.claudeCall()?.args.slice(0, 3), ['/adf-plan docs/drafts/regi', '--session-id', session]);
-  assert.match(result.stdout, /Ugyanezt a beszélgetést így: pnpm adf feature:start regi --resume/);
+  assert.match(result.stdout, /Ugyanezt a beszélgetést így: pnpm adf plan:start regi --resume/);
 });
 
 test('--resume névvel: a tárolt beszélgetést folytatja, kezdő üzenet nélkül, és az azonosító nem változik', (t) => {
@@ -455,7 +455,7 @@ test('--resume: hiányzó vázlatnál vagy azonosítónál hibával áll meg, é
   const missing = p.adf(['nincs', '--resume']);
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /Nincs ilyen vázlat: docs\/drafts\/nincs/);
-  assert.match(missing.stderr, /Kapcsoló nélkül új terv indul: pnpm adf feature:start/);
+  assert.match(missing.stderr, /Kapcsoló nélkül új terv indul: pnpm adf plan:start/);
   assert.ok(!existsSync(p.inProject('docs')));
 
   writePlan(p, 'regi', 'terv');
@@ -463,7 +463,7 @@ test('--resume: hiányzó vázlatnál vagy azonosítónál hibával áll meg, é
     const result = p.adf(['regi', '--resume']);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Ehhez a vázlathoz nincs folytatható beszélgetés: docs\/drafts\/regi/);
-    assert.match(result.stderr, /pnpm adf feature:start regi\n?$/);
+    assert.match(result.stderr, /pnpm adf plan:start regi\n?$/);
   };
   check();
   writeFileSync(p.sessionFile('regi'), 'nem uuid\n');
@@ -476,7 +476,7 @@ test('--resume név nélkül: új tervet nem kezd, terminál nélkül csak a fol
   const p = setup(t);
   const empty = p.adf(['--resume']);
   assert.equal(empty.status, 1);
-  assert.match(empty.stderr, /Nincs folytatható beszélgetés. Kapcsoló nélkül indítsd: pnpm adf feature:start/);
+  assert.match(empty.stderr, /Nincs folytatható beszélgetés. Kapcsoló nélkül indítsd: pnpm adf plan:start/);
   assert.ok(!existsSync(p.inProject('docs')));
 
   writePlan(p, '001', 'terv');
@@ -486,7 +486,7 @@ test('--resume név nélkül: új tervet nem kezd, terminál nélkül csak a fol
   writeFileSync(p.sessionFile('002'), STORED + '\n');
   const result = p.adf(['--resume']);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /pnpm adf feature:start <vázlat> --resume/);
+  assert.match(result.stderr, /pnpm adf plan:start <vázlat> --resume/);
   assert.match(result.stderr, /A vázlatok: 002$/m);
   assert.equal(p.claudeCall(), undefined);
   assert.deepEqual(readdirSync(p.inProject('docs/drafts')).sort(), ['001', '002']);
@@ -542,10 +542,10 @@ function writePlan(p: ReturnType<typeof setup>, id: string, content: string | Bu
   if (modified) utimesSync(p.plan(id), modified, modified);
 }
 
-// Név nélkül indítja a feature:start-ot az ál-terminálban, és megvárja, amíg a lista a kérdéssel együtt megjelenik.
+// Név nélkül indítja a plan:start-ot az ál-terminálban, és megvárja, amíg a lista a kérdéssel együtt megjelenik.
 function inTerminal(t: TestContext, p: ReturnType<typeof setup>, env: Record<string, string>, extra = '') {
   return terminal(t, {
-    args: ['feature:start', ...(extra ? [extra] : [])],
+    args: ['plan:start', ...(extra ? [extra] : [])],
     cwd: p.project,
     env: { ...p.env, ...env },
     first: /Írd be a számát/,
@@ -555,7 +555,7 @@ function inTerminal(t: TestContext, p: ReturnType<typeof setup>, env: Record<str
 // Saját folyamatcsoportban indítja az adf-et, és megvárja, amíg az ál-claude fut. A Ctrl+C
 // a terminálban az egész csoportnak szól, ezért az interrupt() is mindkettőnek küldi.
 async function startAndWait(t: TestContext, p: ReturnType<typeof setup>, name: string, env: Record<string, string>) {
-  const child = spawn(process.execPath, [adfBin, 'feature:start', name], {
+  const child = spawn(process.execPath, [adfBin, 'plan:start', name], {
     cwd: p.project,
     env: { ...p.env, ...env },
     detached: true,
@@ -614,7 +614,7 @@ test('mentett terv névvel: a branch terve folytatódik, a vázlat előtt, az az
   });
   assert.match(result.stdout, /Ezt a mentett tervet folytatjuk: docs\/features\/kereses\/plan\.md \(feature\/kereses\)/);
   assert.match(result.stdout, /A terv itt van: docs\/features\/kereses\/plan\.md \(feature\/kereses\)/);
-  assert.match(result.stdout, /pnpm adf feature:start kereses --resume/);
+  assert.match(result.stdout, /pnpm adf plan:start kereses --resume/);
   assert.doesNotMatch(result.stdout, /nincs commitolva|plan:save/);
   assert.ok(!existsSync(p.inProject(dir, '.session')));
   assert.equal(git('status', '--porcelain', '--untracked-files=all', '--', dir), '', 'a mentett terv mappájában nem keletkezik fájl');
@@ -646,7 +646,7 @@ test('mentett terv: ha a claude közben másik branchre vált, a váltás paranc
     join(p.base, 'bin/claude'),
     `#!/bin/sh\necho más > ${dir}/plan.md\ngit switch -q -c masik\n`,
   );
-  const result = spawnSync(process.execPath, [adfBin, 'feature:start', 'kereses'], { cwd: p.project, env: p.env, encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [adfBin, 'plan:start', 'kereses'], { cwd: p.project, env: p.env, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /A commitja a feature\/kereses branchen: git switch feature\/kereses, utána pnpm adf plan:save/);
   assert.equal(git('symbolic-ref', '--short', 'HEAD').trim(), 'masik');
@@ -660,7 +660,7 @@ test('mentett terv --resume: a tárolt beszélgetést folytatja; azonosító né
   const missing = p.adf(['kereses', '--resume']);
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /Ehhez a mentett tervhez nincs folytatható beszélgetés: docs\/features\/kereses/);
-  assert.match(missing.stderr, /pnpm adf feature:start kereses\n?$/);
+  assert.match(missing.stderr, /pnpm adf plan:start kereses\n?$/);
   assert.equal(p.claudeCall(), undefined);
 
   mkdirSync(join(stored, '..'), { recursive: true });
@@ -699,7 +699,7 @@ test('más branch mentett tervének neve: hibával áll meg, kiírja a váltás 
   const result = p.adf(['kereses']);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Nincs ilyen vázlat: docs\/drafts\/kereses, de van ilyen branch: feature\/kereses/);
-  assert.match(result.stderr, /git switch feature\/kereses\n\s+pnpm adf feature:start kereses/);
+  assert.match(result.stderr, /git switch feature\/kereses\n\s+pnpm adf plan:start kereses/);
   assert.equal(p.claudeCall(), undefined);
   assert.ok(!existsSync(p.inProject('docs')));
   assert.equal(p.adf(['kereses', '--resume']).status, 1);

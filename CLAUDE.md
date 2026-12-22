@@ -25,7 +25,7 @@ Ez csak térkép. A nagy fájlokból (`TERV.md`, `index.html`, `epites/`) csak a
 A `TERV.md` fejezetei:
 
 - **1–2.** alapelvek, háromszintű felépítés
-- **3.** döntések: 3.1 tervezés, `feature:start`, vázlat, `plan:save` (1.x, főleg 1.23–1.27) · 3.2 építés, tesztek, worktree (2.x) · 3.3 jóváhagyás és kiadás (3.x) · 3.4 költség (4.x) · 3.5 az eszköz, `init`, terjesztés (5.x) · 3.6 a Claude Code lehetőségei
+- **3.** döntések: 3.1 tervezés, `plan:start`, vázlat, `plan:save` (1.x, főleg 1.23–1.27, 1.32) · 3.2 építés, tesztek, worktree (2.x) · 3.3 jóváhagyás és kiadás (3.x) · 3.4 költség (4.x) · 3.5 az eszköz, `init`, terjesztés (5.x) · 3.6 a Claude Code lehetőségei
 - **4.** a megépítendő parancsok · **5.** fájlformátumok · **6.** nyitott kérdések · **9.** építési sorrend
 
 Egy zárójeles szám (pl. 1.13) a döntés száma a 3. fejezet táblázataiban, a 6/18 pedig a 6. fejezet 18. kérdése. A 3.1–3.6 fejezetet és döntést is jelölhet, a szövegből derül ki, melyik.
