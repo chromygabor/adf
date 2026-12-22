@@ -16,12 +16,12 @@ test('a hello a tool és a hívó projekt helyét is kiírja', () => {
   assert.ok(out.includes(`innen hívtad: ${cwd}`));
 });
 
-test('a --version a verziót és a helyet írja ki', () => {
-  assert.deepEqual(run(['--version'], '/'), { exitCode: 0, output: `0.1.0 (${root})` });
+test('a --version a verziót és a helyet írja ki', async () => {
+  assert.deepEqual(await run(['--version'], '/'), { exitCode: 0, output: `0.1.0 (${root})` });
 });
 
-test('ismeretlen parancsnál hibával áll meg', () => {
-  const result = run(['nincs-ilyen'], '/');
+test('ismeretlen parancsnál hibával áll meg', async () => {
+  const result = await run(['nincs-ilyen'], '/');
   assert.equal(result.exitCode, 1);
   assert.match(result.error ?? '', /Ismeretlen parancs: nincs-ilyen/);
 });

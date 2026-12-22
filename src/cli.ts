@@ -20,7 +20,7 @@ function packageRoot(): string {
   return dir;
 }
 
-export function run(args: string[], cwd: string): Result {
+export async function run(args: string[], cwd: string): Promise<Result> {
   const root = packageRoot();
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
 
