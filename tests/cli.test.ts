@@ -25,3 +25,12 @@ test('ismeretlen parancsnál hibával áll meg', async () => {
   assert.equal(result.exitCode, 1);
   assert.match(result.error ?? '', /Ismeretlen parancs: nincs-ilyen/);
 });
+
+test('a régi feature:start név ismeretlen parancs, alias nincs', async () => {
+  const result = await run(['feature:start'], '/');
+  assert.equal(result.exitCode, 1);
+  assert.match(result.error ?? '', /^Ismeretlen parancs: feature:start\n/);
+  // A súgóban már csak az új név szerepel.
+  assert.match(result.error ?? '', /\n {2}plan:start \[név\]/);
+  assert.doesNotMatch((result.error ?? '').split('\n').slice(1).join('\n'), /feature:start/);
+});

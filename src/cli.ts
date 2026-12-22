@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { featureStart } from './feature-start.ts';
 import { messages } from './messages.ts';
 import { planSave } from './plan-save.ts';
+import { planStart } from './plan-start.ts';
 
 export interface Result {
   exitCode: number;
@@ -26,8 +26,8 @@ export async function run(args: string[], cwd: string): Promise<Result> {
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
 
   switch (args[0]) {
-    case 'feature:start':
-      return featureStart(args.slice(1), cwd, root);
+    case 'plan:start':
+      return planStart(args.slice(1), cwd, root);
     case 'plan:save':
       return planSave(args.slice(1), cwd, root);
     case 'hello':

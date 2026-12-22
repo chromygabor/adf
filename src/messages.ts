@@ -5,7 +5,7 @@ import type { SavedPlan } from './saved-plan.ts';
 
 const HELP = `Használat: pnpm adf <parancs>
 
-  feature:start [név]   egy új terv indítása, egy vázlat vagy a branch mentett tervének folytatása
+  plan:start [név]      egy új terv indítása, egy vázlat vagy a branch mentett tervének folytatása
                         (név nélkül: választólista)
     --resume            a terv előző beszélgetését folytatja, nem újat kezd
   plan:save [vázlat vagy név]
@@ -24,9 +24,9 @@ export const messages = {
   notGitRepo: (cwd: string) =>
     `Ez a mappa nincs git-repóban: ${cwd}\nAz adf-et a projekt mappájából indítsd.`,
   invalidName: `Legfeljebb egy nevet lehet megadni. A név csak ékezet nélküli kisbetűből, számból és kötőjelből állhat.
-Például: pnpm adf feature:start jegyzet-kereses
-Név nélkül is indítható: pnpm adf feature:start
-Az előző beszélgetés folytatása: pnpm adf feature:start <vázlat> --resume`,
+Például: pnpm adf plan:start jegyzet-kereses
+Név nélkül is indítható: pnpm adf plan:start
+Az előző beszélgetés folytatása: pnpm adf plan:start <vázlat> --resume`,
   missingSkill: (skillFile: string) =>
     `Nem található a tervező skill: ${skillFile}
 A linkje hiányzik, vagy rossz helyre mutat. Először futtasd ezt: pnpm install
@@ -67,7 +67,7 @@ A link létrehozásának parancsa az adf index.html fájljában van, „A skill 
   notTerminal: (drafts: Draft[], resume = false, saved?: SavedPlan) =>
     [
       'A választólistához terminál kell, de a bemenet nem terminál.',
-      `Add meg, melyik tervet folytatod: pnpm adf feature:start <vázlat>${resume ? ' --resume' : ''}`,
+      `Add meg, melyik tervet folytatod: pnpm adf plan:start <vázlat>${resume ? ' --resume' : ''}`,
       ...(saved ? [`A mentett terv: ${saved.name} (${saved.branch})`] : []),
       ...(drafts.length ? [`A vázlatok: ${drafts.map((d) => d.id).join(', ')}`] : []),
     ].join('\n'),
@@ -76,14 +76,14 @@ A link létrehozásának parancsa az adf index.html fájljában van, „A skill 
     `Nincs ilyen vázlat: docs/drafts/${name}, de van ilyen branch: ${branches.join(', ')}
 A mentett terv csak a saját branchén folytatható. Válts rá, és indítsd újra:
 ${branches.map((b) => `  git switch ${b}`).join('\n')}
-  pnpm adf feature:start ${name}`,
+  pnpm adf plan:start ${name}`,
   noDraft: (draft: string) =>
     `Nincs ilyen vázlat: ${draft}
-A --resume csak meglévő vázlat beszélgetését folytatja. Kapcsoló nélkül új terv indul: pnpm adf feature:start`,
+A --resume csak meglévő vázlat beszélgetését folytatja. Kapcsoló nélkül új terv indul: pnpm adf plan:start`,
   noSession: (draft: string, id: string, saved = false) =>
     `Ehhez a ${saved ? 'mentett tervhez' : 'vázlathoz'} nincs folytatható beszélgetés: ${draft}
-Kapcsoló nélkül új beszélgetés indul, és a terv a fájlból folytatódik: pnpm adf feature:start ${id}`,
-  noSessions: `Nincs folytatható beszélgetés. Kapcsoló nélkül indítsd: pnpm adf feature:start`,
+Kapcsoló nélkül új beszélgetés indul, és a terv a fájlból folytatódik: pnpm adf plan:start ${id}`,
+  noSessions: `Nincs folytatható beszélgetés. Kapcsoló nélkül indítsd: pnpm adf plan:start`,
   starting: (plan: string) => `Új terv indul: ${plan}`,
   continuing: (plan: string) => `Ezt a tervet folytatjuk: ${plan}`,
   continuingSaved: (plan: string, branch: string) => `Ezt a mentett tervet folytatjuk: ${plan} (${branch})`,
@@ -93,20 +93,20 @@ Kapcsoló nélkül új beszélgetés indul, és a terv a fájlból folytatódik:
   claudeFailed: (reason: string) => `A claude parancsot nem sikerült elindítani: ${reason}`,
   planReady: (plan: string, id: string) =>
     `A terv itt van: ${plan}
-Folytatni így lehet: pnpm adf feature:start ${id} (vagy név nélkül, a listából)
-Ugyanezt a beszélgetést így: pnpm adf feature:start ${id} --resume
+Folytatni így lehet: pnpm adf plan:start ${id} (vagy név nélkül, a listából)
+Ugyanezt a beszélgetést így: pnpm adf plan:start ${id} --resume
 A terv mentése új branchre: pnpm adf plan:save ${id}`,
   savedPlanReady: (plan: string, saved: SavedPlan) =>
     `A terv itt van: ${plan} (${saved.branch})
-Folytatni így lehet: pnpm adf feature:start ${saved.name} (vagy név nélkül, a listából)
-Ugyanezt a beszélgetést így: pnpm adf feature:start ${saved.name} --resume`,
+Folytatni így lehet: pnpm adf plan:start ${saved.name} (vagy név nélkül, a listából)
+Ugyanezt a beszélgetést így: pnpm adf plan:start ${saved.name} --resume`,
   savedPlanMissing: (plan: string) => `A terv nincs meg: ${plan}. A mappáját az adf nem törölte; a git mutatja, mi történt.`,
-  // A feature:start nem commitol: a mentett terv változását a plan:save commitolja.
+  // A plan:start nem commitol: a mentett terv változását a plan:save commitolja.
   uncommitted: (saved: SavedPlan, current: string | undefined) =>
     current === saved.branch
       ? `A terv változott, és nincs commitolva. A commitja: pnpm adf plan:save`
       : `A terv változott, és nincs commitolva. A commitja a ${saved.branch} branchen: git switch ${saved.branch}, utána pnpm adf plan:save`,
-  noPlan: (id?: string) => `Nem készült terv. Újrakezdeni így lehet: pnpm adf feature:start${id ? ` ${id}` : ''}`,
+  noPlan: (id?: string) => `Nem készült terv. Újrakezdeni így lehet: pnpm adf plan:start${id ? ` ${id}` : ''}`,
 
   // plan:save
   saveTooManyArgs: `Legfeljebb egy vázlatot lehet megadni.\nPéldául: pnpm adf plan:save 001`,
@@ -130,7 +130,7 @@ Ugyanezt a beszélgetést így: pnpm adf feature:start ${saved.name} --resume`,
   saveNotTerminal: 'A plan:save mentés előtt rákérdez, ehhez terminál kell. Futtasd terminálból.',
   saveDraftList: (drafts: Draft[]) =>
     ['Menthető vázlatok:', ...drafts.map((d, i) => `  ${i + 1}. ${d.id}  ${d.title ?? 'még nincs címe'}  (${formatDate(d.modified)})`)].join('\n'),
-  saveNoDrafts: 'Nincs menthető vázlat. Tervezni így lehet: pnpm adf feature:start',
+  saveNoDrafts: 'Nincs menthető vázlat. Tervezni így lehet: pnpm adf plan:start',
   saveListNotTerminal: (drafts: Draft[]) =>
     [
       'A választólistához terminál kell, de a bemenet nem terminál.',
@@ -175,7 +175,7 @@ Mentés: ${from} → ${to}, új branch: ${newBranch}`,
     `Javaslat: típus ${type}, név ${name}, méret ${size}. ${reason}`.trimEnd(),
   namingQuestion: 'Elfogadod? (i = igen, vagy írd meg, mit változtatnál; kilépés: Ctrl+C) ',
   namingUnusable: (reason: string, draft: string) =>
-    `A névadó ügynök nem adott használható javaslatot: ${reason}. A fejlécbe a tervezővel is beírathatod: pnpm adf feature:start ${draft}`,
+    `A névadó ügynök nem adott használható javaslatot: ${reason}. A fejlécbe a tervezővel is beírathatod: pnpm adf plan:start ${draft}`,
   namingNoStructured: 'nincs strukturált válasz',
   namingUnreadable: 'a claude válasza nem értelmezhető',
   namingClaudeError: 'a claude hibát jelzett',
