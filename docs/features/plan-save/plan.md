@@ -1,8 +1,7 @@
 ---
 title: A terv mentése és commitja (plan:save)
-type: feature
-name: plan-save
 size: M
+base: adf-development
 ---
 
 ## Cél és rögzített döntések
