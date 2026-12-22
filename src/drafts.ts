@@ -29,7 +29,7 @@ export function listDrafts(projectRoot: string): Draft[] {
       const hasPlan = existsSync(plan);
       return {
         id: entry.name,
-        title: hasPlan ? readTitle(plan) : undefined,
+        title: (hasPlan && readHeader(plan)?.fields.title) || undefined,
         modified: statSync(hasPlan ? plan : draftDir).mtime,
         session: readSession(draftDir),
       };
@@ -37,12 +37,23 @@ export function listDrafts(projectRoot: string): Draft[] {
     .sort((a, b) => b.modified.getTime() - a.modified.getTime() || a.id.localeCompare(b.id));
 }
 
-// A plan.md fejlécéből a title, ha van.
-export function readTitle(plan: string): string | undefined {
-  const header = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(plan, 'utf8'));
-  const title = header && /^title:[ \t]*(.*)$/m.exec(header[1]!);
-  const value = title?.[1]?.trim().replace(/^(["'])(.*)\1$/, '$2');
-  return value || undefined;
+export interface Header {
+  // A mezők a fejléc sorrendjében, az értékük idézőjel nélkül; az üres érték üres szöveg.
+  fields: Record<string, string>;
+}
+
+// A plan.md fejléce: az első sor ---, a következő --- sorig tart. Ha nincs ilyen, undefined.
+export function readHeader(plan: string): Header | undefined {
+  const lines = readFileSync(plan, 'utf8').split(/\r?\n/);
+  if (lines[0]?.trimEnd() !== '---') return undefined;
+  const end = lines.findIndex((line, i) => i > 0 && line.trimEnd() === '---');
+  if (end < 0) return undefined;
+  const fields: Record<string, string> = {};
+  for (const line of lines.slice(1, end)) {
+    const field = /^([^\s:#][^:]*):(.*)$/.exec(line);
+    if (field) fields[field[1]!.trim()] = field[2]!.trim().replace(/^(["'])(.*)\1$/, '$2');
+  }
+  return { fields };
 }
 
 // A tárolt beszélgetés-azonosító, ha van, és érvényes UUID.
@@ -76,11 +87,13 @@ interface PickOptions {
   resume?: boolean;
   // Az aktuális branch mentett terve: ha van, ez a lista első sora.
   saved?: SavedPlan;
+  // A plan:save listája: „Menthető vázlatok:”, „Új terv” nélkül.
+  save?: boolean;
 }
 
 // Kiírja a listát, és megvárja a választást. Ctrl+C vagy a bemenet vége esetén undefined.
-export function pickDraft(drafts: Draft[], { input, output, terminal, resume, saved }: PickOptions): Promise<Choice | undefined> {
-  output.write(messages.draftList(drafts, resume, saved) + '\n');
+export function pickDraft(drafts: Draft[], { input, output, terminal, resume, saved, save }: PickOptions): Promise<Choice | undefined> {
+  output.write((save ? messages.saveDraftList(drafts) : messages.draftList(drafts, resume, saved)) + '\n');
   const offset = saved ? 1 : 0;
   return new Promise((resolve) => {
     const rl = createInterface({ input, output, terminal });
@@ -97,8 +110,63 @@ export function pickDraft(drafts: Draft[], { input, output, terminal, resume, sa
       const n = /^\d+$/.test(answer) ? Number(answer) : 0;
       if (n === 1 && saved) return finish('saved');
       if (n > offset && n <= offset + drafts.length) return finish({ draft: drafts[n - offset - 1]!.id });
-      if (n === offset + drafts.length + 1 && !resume) return finish('new');
+      if (n === offset + drafts.length + 1 && !resume && !save) return finish('new');
       output.write(messages.noSuchChoice(answer) + '\n');
+      rl.prompt();
+    });
+    rl.on('SIGINT', () => {
+      output.write('\n');
+      finish(undefined);
+    });
+    rl.on('close', () => finish(undefined));
+    rl.prompt();
+  });
+}
+
+// Igen-nem kérdés: igen → true, nem → false, Ctrl+C vagy a bemenet vége → undefined. Más válaszra újra kérdez.
+export function askYesNo(question: string, { input, output, terminal }: Omit<PickOptions, 'resume' | 'saved' | 'save'>): Promise<boolean | undefined> {
+  return new Promise((resolve) => {
+    const rl = createInterface({ input, output, terminal });
+    let done = false;
+    const finish = (answer: boolean | undefined) => {
+      if (done) return;
+      done = true;
+      rl.close();
+      resolve(answer);
+    };
+    rl.setPrompt(question);
+    rl.on('line', (line) => {
+      const answer = line.trim().toLowerCase();
+      if (answer === 'i') return finish(true);
+      if (answer === 'n') return finish(false);
+      rl.prompt();
+    });
+    rl.on('SIGINT', () => {
+      output.write('\n');
+      finish(undefined);
+    });
+    rl.on('close', () => finish(undefined));
+    rl.prompt();
+  });
+}
+
+// A névadó javaslat kérdése: „i” → elfogadja, más szöveg → a változtatás kérése, Ctrl+C vagy a bemenet vége → undefined.
+// Puszta Enterre újra kérdez.
+export function askAccept(question: string, { input, output, terminal }: Omit<PickOptions, 'resume' | 'saved' | 'save'>): Promise<true | { text: string } | undefined> {
+  return new Promise((resolve) => {
+    const rl = createInterface({ input, output, terminal });
+    let done = false;
+    const finish = (answer: true | { text: string } | undefined) => {
+      if (done) return;
+      done = true;
+      rl.close();
+      resolve(answer);
+    };
+    rl.setPrompt(question);
+    rl.on('line', (line) => {
+      const answer = line.trim();
+      if (answer.toLowerCase() === 'i') return finish(true);
+      if (answer) return finish({ text: answer });
       rl.prompt();
     });
     rl.on('SIGINT', () => {

@@ -15,8 +15,8 @@ Ha az idézőjelek között nincs semmi, vagy a mappa nem `docs/`-szal kezdődik
 
 A mappa kétféle lehet:
 
-- **Vázlat** (`docs/drafts/…`): hogy feature vagy javítás lesz-e, mi a neve és mekkora, az csak a tervezés végén dől el (4. pont). A mappa tervezés közben nem költözik: a végleges helyére a `pnpm adf plan:save` teszi, a jóváhagyás után.
-- **Mentett terv** (`docs/features/<név>` vagy `docs/fixes/<név>`): a `plan:save` már elmentette, a saját branchén vagyunk. A típus és a név eldőlt, ezeket ne kérdezd meg újra, és ne változtasd. A változást a `pnpm adf plan:save` commitolja, nem te.
+- **Vázlat** (`docs/drafts/<vázlat>`): hogy feature vagy javítás lesz-e, mi a neve és mekkora, az tervezés közben dől el; javasold korán, amint a beszélgetésből adódik (4. pont). A mappa tervezés közben nem költözik: a végleges helyére a `pnpm adf plan:save <vázlat>` teszi (a `<vázlat>` a mappa utolsó része, például `003`). Ezt a felhasználó bármikor futtathatja, amint a fejlécben van név, a jóváhagyás előtt is; ha a típus vagy a méret még hiányzik, a `plan:save` javasol.
+- **Mentett terv** (`docs/features/<név>` vagy `docs/fixes/<név>`): a `plan:save` már elmentette, a saját branchén vagyunk. A típus és a név eldőlt, a mappa útvonalából látszik: ezeket ne kérdezd meg újra, ne változtasd, és a fejlécbe se kerüljenek vissza. A mentett terv fejlécében csak `title`, `size` és `base` lehet; más mezőnél a `plan:save` megáll. A `base`-t (a kiinduló branch) a `plan:save` írta: ne írd, és ne módosítsd. A változást is a `pnpm adf plan:save` commitolja, a terv branchén állva, nem te.
 
 Magyarul, egyszerűen és röviden fogalmazz, a szakszavakat az első előfordulásnál magyarázd meg.
 
@@ -35,7 +35,7 @@ Előbb olvasd el, és tartsd be: ${CLAUDE_SKILL_DIR}/planner-guide.hu.md
 Terv: $ARGUMENTS/plan.md
 Projektdokumentumok: [útvonal és fejezet, pontosvesszővel elválasztva; „nincs” csak akkor, ha a térképben vagy az olvasó keresésében sem volt ilyen]
 Cél: [mi készül, kinek, miért; 1–2 mondat]
-Típus, név, méret: [ami már eldőlt; amíg semmi, „még nem dőlt el”]
+Típus, név, méret: [ami már eldőlt; amíg semmi, „még nem dőlt el”; mentett tervnél a típus és a név az útvonalból]
 A felhasználó döntései: [soronként egy, az okával]
 Korlátok: [amit a felhasználó kizárt vagy megszabott; ha nincs, „nincs”]
 Felderítés: [amit az olvasó talált: fájl- és függvénynevek, sorszám nélkül, egy-egy félmondattal]
@@ -50,7 +50,7 @@ A tervező kérdéseit te teszed fel a felhasználónak. Ha keresést kér, vég
 
 ## Amit nem szabad
 
-- A `$ARGUMENTS/` mappán kívül semmi nem változhat, csak a K-nézet fájlja, amelyet a szkript ír. Branch, worktree és commit sem készülhet, és a mappát se helyezd át.
+- A `$ARGUMENTS/` mappán kívül semmi nem változhat, csak a K-nézet fájlja, amelyet a szkript ír. Branch, worktree és commit sem készülhet, és a mappát se helyezd át. A `pnpm adf plan:save`-et se futtasd: a mentés és a commit a felhasználóé.
 - A tervet ne kezdd el megépíteni, a jóváhagyás után sem.
 
 ## 1. Indulás
@@ -69,13 +69,13 @@ A tervező kérdéseit te teszed fel a felhasználónak. Ha keresést kér, vég
 1. Amint érted a feladatot, egy olvasóval nézesd meg, mi van már meg a kódban, és mi hiányzik. Kicsi, egyértelmű változásnál ez elmaradhat, ha tudod, mely fájlokat érinti, és van térképed a projektdokumentumokhoz.
 2. Utána **rögtön** indítsd el a tervezőt, méret nélkül, akkor is, ha sok még a nyitott kérdés.
 3. Utána **minden döntést adj át a tervezőnek, és a következő kérdést csak a visszajelzése után tedd fel.** Így kilépéskor semmi nem vész el.
-4. Ha a beszélgetésből már kirajzolódik egy jó név, a tervező javasolhatja; a felhasználónak a 4. pontban elég rábólintania.
+4. Amint a beszélgetésből adódik a típus, egy jó név vagy a méret (a tervező is javasolhatja), tedd fel a 4. pont kérdését, ne várj vele a végéig: a terv csak névvel menthető, és a mentés minél hamarabb lehetséges legyen.
 
 ## 4. Típus, név és méret
 
 Mentett tervnél a típus és a név már eldőlt: csak a méretet kérdezd meg, ha még nincs a fejlécben.
 
-Amikor elfogytak a nyitott kérdések, az átnézés előtt dönts a felhasználóval erről a háromról, egyesével, mindegyikhez egy javaslattal és egy mondatos indoklással:
+Amint a beszélgetésből adódik, javasold a felhasználónak ezt a hármat, legkésőbb az átnézés előtt (ha elfogytak a nyitott kérdések, és még nincs meg). Egyesével, mindegyikhez egy javaslattal és egy mondatos indoklással:
 
 - **Típus:** feature (új funkció) vagy fix (javítás).
 - **Név:** a tervező javaslata vagy a felhasználóé. Csak ékezet nélküli kisbetű, szám és kötőjel lehet, például `jegyzet-kereses`.
@@ -84,7 +84,9 @@ Amikor elfogytak a nyitott kérdések, az átnézés előtt dönts a felhasznál
   - **M:** több lépés, de ismert terület.
   - **L:** nagy, kockázatos vagy ismeretlen terület.
 
-Mindegyik döntést add át a tervezőnek, ő írja be a terv fejlécébe, és a méret szerint igazítja a részeket. Ha a felhasználó már korábban kimondta valamelyiket, ne kérdezd meg újra, csak erősítsd meg.
+Mindegyik döntést add át a tervezőnek, ő írja be a terv fejlécébe, és a méret szerint igazítja a részeket. A fejlécbe csak az elfogadott érték kerül. Ha a felhasználó már korábban kimondta valamelyiket, ne kérdezd meg újra, csak erősítsd meg.
+
+Amint a vázlat fejlécében van név, mondd meg egy mondatban, hogy a terv már menthető: `pnpm adf plan:save <vázlat>`. Ezt a felhasználó futtatja terminálból (rákérdez, és új branchet hoz létre), nem te; a tervezés a mentés után is folytatható.
 
 ## A K-sorok sorba rendezése
 
@@ -98,7 +100,7 @@ Ha a skill nem érhető el, mondd meg a felhasználónak, hogy az átnéző skil
 
 ## 6. Jóváhagyás
 
-Csak akkor kérj jóváhagyást, ha nincs több nyitott kérdés. Előbb rendeztesd sorba a K-sorokat (lásd fent). Utána kérd el a tervezőtől a jóváhagyás adatait, a fájlból frissen kiolvasva (az utolsó döntéssel együtt is kérheted). Röviden kapod meg: cím, típus, név, méret, a K-sorok száma, a veszélyes lépések.
+Csak akkor kérj jóváhagyást, ha nincs több nyitott kérdés. Előbb rendeztesd sorba a K-sorokat (lásd fent). Utána kérd el a tervezőtől a jóváhagyás adatait, a fájlból frissen kiolvasva (az utolsó döntéssel együtt is kérheted). Röviden kapod meg: cím, típus, név (mentett tervnél az útvonalból), méret, a K-sorok száma, a veszélyes lépések.
 
 **A K-nézet:** M és L méretnél az átnézés már elküldte. S méretnél (nincs átnézés) itt, a jóváhagyás kérése előtt te készítsd el; ez az egyetlen parancs, amelyet te futtatsz.
 
@@ -110,5 +112,5 @@ A szkript kiírja a nézet teljes útvonalát. **Mindkettő kell:** (1) küldd e
 
 A K-sorokat ne írd ki, és ne foglald össze: a felhasználó a fájlból vagy a K-nézetből olvassa őket. Egy rövid üzenetben írd meg a címet, a típust, a nevet, a méretet, a veszélyes lépéseket (vagy hogy nincs ilyen), és hogy a feltételek a `$ARGUMENTS/plan.md` „Kész, ha…” részében vannak, és hogy a K-nézetet elküldted (ha volt átnézés, azt az átnézés küldte), majd kérdezd meg: „Így jóváhagyod?”
 
-- **Ha igen:** mondd meg, hogy a terv elkészült, ki lehet lépni (`/exit`), és a mentés a `pnpm adf plan:save` paranccsal történik. Vázlatnál ez áthelyezi a tervet a végleges helyére, branchet hoz létre és commitol; mentett tervnél csak a változást commitolja. Ezt ne te futtasd. Itt a munkád véget ér.
+- **Ha igen:** mondd meg, hogy a terv elkészült, ki lehet lépni (`/exit`), és a mentés a `pnpm adf plan:save` paranccsal történik. Vázlatnál (`pnpm adf plan:save <vázlat>`) ez áthelyezi a tervet a végleges helyére, branchet hoz létre és commitol; mentett tervnél (`pnpm adf plan:save`, a terv branchén állva) csak a változást commitolja. Ezt ne te futtasd. Itt a munkád véget ér.
 - **Ha nem:** kérdezd meg, min változtassunk, írasd át a tervet, és kérj újra jóváhagyást.

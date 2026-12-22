@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { inTerminal as terminal } from './terminal.ts';
 
 const adfRoot = join(import.meta.dirname, '..');
 const adfBin = join(adfRoot, 'bin/adf.ts');
@@ -122,6 +123,18 @@ test('névvel: a claude a projekt gyökeréből, a várt paraméterekkel indul, 
   assert.match(result.stdout, /pnpm adf plan:save/);
   assert.doesNotMatch(result.stdout, /folytatjuk/);
   assert.ok(!existsSync(p.inProject('docs/features')));
+});
+
+// K86 (a plan-save tervéből)
+test('K86: a végén az utolsó sor a vázlat mentésének parancsa, „jóváhagyott” nélkül, és nincs commit', (t) => {
+  const p = setup(t);
+  // A p.adf azt is ellenőrzi, hogy nem lett új branch vagy commit, és nincs előkészített fájl.
+  const result = p.adf(['001'], { env: { FAKE_WRITE: 'docs/drafts/001/plan.md' } });
+
+  assert.equal(result.status, 0, result.stderr);
+  const lines = result.stdout.trimEnd().split('\n');
+  assert.equal(lines.at(-1), 'A terv mentése új branchre: pnpm adf plan:save 001');
+  assert.doesNotMatch(result.stdout, /jóváhagyott/);
 });
 
 test('név nélkül, vázlat nélkül: lista nélkül, terminál nélkül is rögtön a 001-es vázlat indul', (t) => {
@@ -529,36 +542,14 @@ function writePlan(p: ReturnType<typeof setup>, id: string, content: string | Bu
   if (modified) utimesSync(p.plan(id), modified, modified);
 }
 
-// Valódi terminálban (a script parancs ál-termináljában) indítja név nélkül az adf-et,
-// és megvárja, amíg a lista a kérdéssel együtt megjelenik.
-async function inTerminal(t: TestContext, p: ReturnType<typeof setup>, env: Record<string, string>, extra = '') {
-  const command = `'${process.execPath}' '${adfBin}' feature:start ${extra}`;
-  const child = spawn('script', ['-qfec', command, '/dev/null'], {
+// Név nélkül indítja a feature:start-ot az ál-terminálban, és megvárja, amíg a lista a kérdéssel együtt megjelenik.
+function inTerminal(t: TestContext, p: ReturnType<typeof setup>, env: Record<string, string>, extra = '') {
+  return terminal(t, {
+    args: ['feature:start', ...(extra ? [extra] : [])],
     cwd: p.project,
-    env: { ...p.env, ...env, SHELL: '/bin/sh' },
-    stdio: ['pipe', 'pipe', 'pipe'],
+    env: { ...p.env, ...env },
+    first: /Írd be a számát/,
   });
-  t.after(() => child.kill('SIGKILL'));
-  const closed = once(child, 'close');
-  let text = '';
-  child.stdout.on('data', (chunk) => (text += chunk));
-  child.stderr.on('data', (chunk) => (text += chunk));
-  const waitFor = async (pattern: RegExp) => {
-    for (let i = 0; !pattern.test(text); i++) {
-      assert.ok(i < 200, `nem jelent meg: ${pattern}\n${text}`);
-      await sleep(25);
-    }
-  };
-  await waitFor(/Írd be a számát/);
-  return {
-    output: () => text,
-    waitFor,
-    type: (keys: string) => child.stdin.write(keys),
-    exit: async () => {
-      const [code] = await closed;
-      return code as number;
-    },
-  };
 }
 
 // Saját folyamatcsoportban indítja az adf-et, és megvárja, amíg az ál-claude fut. A Ctrl+C
