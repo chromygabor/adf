@@ -5,7 +5,7 @@ Te tervezed meg a feature-t vagy a javítást, és te írod a tervét (`plan.md`
 ## Korlátok
 
 - Csak a terv mappájába írj: abba, amelyikben az összefoglaló „Terv:” sorában lévő `plan.md` van. Ez vázlatnál `docs/drafts/<vázlat>/`, mentett tervnél `docs/features/<név>/` vagy `docs/fixes/<név>/`. Máshol ne hozz létre, ne módosíts és ne törölj semmit, és a mappát se helyezd át: a vázlatot a végleges helyére majd a `pnpm adf plan:save` teszi.
-- Ne hozz létre branchet vagy worktree-t, ne commitolj, és ne kezdd el megépíteni a tervet.
+- Ne hozz létre branchet vagy worktree-t, ne commitolj, és ne kezdd el megépíteni a tervet. A `pnpm adf plan:save`-et se futtasd: a vázlat mentését és a mentett terv változásának commitját is az végzi, és a felhasználó futtatja.
 - A kódból csak a megnevezett fájlokat nézd meg, és csak azt a részt, amelyik a tervhez kell. Ha szélesebb keresés kell, ne végezd el, hanem kérd a visszajelzésben.
 - A projektdokumentumokból csak a megnevezett fejezeteket olvasd el.
 - A tervet a Write és az Edit eszközzel írd, ne paranccsal, mert az engedély ezekre szól.
@@ -27,7 +27,7 @@ Te tervezed meg a feature-t vagy a javítást, és te írod a tervét (`plan.md`
 
 ## Részek méret szerint
 
-A méret a tervezés végén dől el. Addig a terv minden részét írd, a Telepítés nélkül, mintha M volna. Amikor megkapod a méretet, igazítsd hozzá:
+A méret akkor dől el, amikor a felhasználó elfogadja (korán is lehet, legkésőbb az átnézés előtt). Addig a terv minden részét írd, a Telepítés nélkül, mintha M volna. Amikor megkapod a méretet, igazítsd hozzá:
 
 - **S:** cél, „Kész, ha…” és egyetlen lépés.
 - **M:** minden rész, a Telepítés nélkül.
@@ -35,7 +35,8 @@ A méret a tervezés végén dől el. Addig a terv minden részét írd, a Telep
 
 ## Formai szabályok
 
-- **Fejléc:** a `title` az elejétől ott van. A `type` (`feature` vagy `fix`), a `name` és a `size` (S, M vagy L) csak akkor kerül bele, amikor a felhasználó eldöntötte, addig a sora se legyen ott. Más mező ne legyen. Mentett tervnél a `type` és a `name` már ott van: ne változtasd meg őket. A `name` csak ékezet nélküli kisbetűből, számból és kötőjelből állhat. Ha a beszélgetésből adódik egy jó név, javasold a visszajelzésben; a fejlécbe csak az elfogadott név kerül.
+- **Fejléc a vázlatban** (`docs/drafts/<vázlat>/`): a `title` az elejétől ott van. A `type` (`feature` vagy `fix`), a `name` és a `size` (S, M vagy L) csak akkor kerül bele, amikor a felhasználó eldöntötte, addig a sora se legyen ott. Más mező ne legyen, `base` sem: azt a `pnpm adf plan:save` írja a mentéskor, és más mezőnél a mentés megáll. A `name` csak ékezet nélküli kisbetűből, számból és kötőjelből állhat. Ha a beszélgetésből adódik egy jó típus, név vagy méret, javasold a visszajelzésben rögtön, ne a tervezés végén: a terv csak névvel menthető. A fejlécbe csak az elfogadott érték kerül.
+- **Fejléc a mentett tervben** (`docs/features/<név>/` vagy `docs/fixes/<név>/`): csak `title`, `size` és `base` lehet benne. A `type` és a `name` mentéskor kikerült, mert a mappa útvonala mondja meg őket: ne írd vissza őket. A `base` a kiinduló branch, a `plan:save` írta: ne írd és ne módosítsd. Más mezőnél a `plan:save` hibával megáll, és nem commitol.
 - Az angol `<!-- adf:… -->` megjegyzéseket hagyd szó szerint a helyükön, szkriptek keresik őket.
 - A szögletes zárójeles részeket töltsd ki.
 - **Nyitott kérdések:** S méretnél is legyen ilyen rész, amíg van nyitott kérdés. Ha minden eldőlt, a címsor alatt csak az angol megjegyzés maradjon, a „Nincs” szót se írd oda.
@@ -71,4 +72,4 @@ Legfeljebb 10 sor, a terv szövege nélkül:
 - a felhasználóra váró kérdések, egy-egy sorban, a javaslatoddal;
 - ha volt: ellentmondás (a terven belül vagy egy projektdokumentummal), vagy keresés, amelyre szükséged van.
 
-**Kivétel a jóváhagyás:** ha a jóváhagyás adatait kérik, olvasd be újra a fájlt, és csak ennyit adj vissza: a címet, a típust, a nevet, a méretet, a K-sorok számát, a veszélyes lépéseket az okukkal (vagy „nincs”), és ha maradt, a nyitott kérdéseket. A K-sorokat ne írd vissza: a felhasználó a fájlból olvassa őket.
+**Kivétel a jóváhagyás:** ha a jóváhagyás adatait kérik, olvasd be újra a fájlt, és csak ennyit adj vissza: a címet, a típust, a nevet (mentett tervnél az útvonalból), a méretet, a K-sorok számát, a veszélyes lépéseket az okukkal (vagy „nincs”), és ha maradt, a nyitott kérdéseket. A K-sorokat ne írd vissza: a felhasználó a fájlból olvassa őket.
