@@ -1,13 +1,21 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import type { Result } from './cli.ts';
 import { DRAFTS_DIR, listDrafts, nextDraftId, pickDraft, readSessionFile, SESSION_FILE } from './drafts.ts';
 import { messages } from './messages.ts';
-import { currentBranch, hasChanges, otherBranchesNamed, savedPlanOfBranch, type SavedPlan } from './saved-plan.ts';
+import {
+  currentBranch,
+  gitRoot,
+  hasChanges,
+  NAME,
+  otherBranchesNamed,
+  removeEmptyDirs,
+  savedPlanOfBranch,
+  type SavedPlan,
+} from './saved-plan.ts';
 
-const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SKILL_FILE = '.claude/skills/adf-plan/SKILL.md';
 // Az átnéző, a számozó és a nézetkészítő skill nélkül is lehet tervezni, ezért ezek hiánya csak figyelmeztetés.
 const REVIEW_SKILL_FILE = '.claude/skills/adf-plan-review/SKILL.md';
@@ -154,19 +162,6 @@ function savedTarget(projectRoot: string, saved: SavedPlan): Target {
   };
 }
 
-function gitRoot(cwd: string): string | undefined {
-  try {
-    const out = execFileSync('git', ['rev-parse', '--show-toplevel'], {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    return out.replace(/\r?\n$/, '') || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 // Új beszélgetésnél az előre megadott azonosító (resume: false), folytatásnál a tárolt.
 interface Session {
   id: string;
@@ -194,15 +189,5 @@ function runClaude(
     return spawnSync('claude', args, { cwd: projectRoot, stdio: 'inherit' }).error;
   } finally {
     process.off('SIGINT', ignoreInterrupt);
-  }
-}
-
-// Az üres mappákat törli, belülről kifelé, legfeljebb a topmost mappáig. Fájlt nem töröl.
-function removeEmptyDirs(innermost: string, topmost: string): void {
-  let dir = innermost;
-  while (existsSync(dir) && readdirSync(dir).length === 0) {
-    rmdirSync(dir);
-    if (dir === topmost) return;
-    dir = dirname(dir);
   }
 }

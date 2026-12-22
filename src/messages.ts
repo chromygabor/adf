@@ -8,6 +8,9 @@ const HELP = `Használat: pnpm adf <parancs>
   feature:start [név]   egy új terv indítása, egy vázlat vagy a branch mentett tervének folytatása
                         (név nélkül: választólista)
     --resume            a terv előző beszélgetését folytatja, nem újat kezd
+  plan:save [vázlat vagy név]
+                        egy vázlat mentése új branchre (feature/<név> vagy fix/<név>), a terv első
+                        commitjával; a branch mentett tervénél a terv változásának commitja
   hello                 kiírja, hogy a bekötés működik, és honnan fut az adf
   --version             verzió
   --help                ez a súgó`;
@@ -92,7 +95,7 @@ Kapcsoló nélkül új beszélgetés indul, és a terv a fájlból folytatódik:
     `A terv itt van: ${plan}
 Folytatni így lehet: pnpm adf feature:start ${id} (vagy név nélkül, a listából)
 Ugyanezt a beszélgetést így: pnpm adf feature:start ${id} --resume
-A jóváhagyott terv mentése: pnpm adf plan:save`,
+A terv mentése új branchre: pnpm adf plan:save ${id}`,
   savedPlanReady: (plan: string, saved: SavedPlan) =>
     `A terv itt van: ${plan} (${saved.branch})
 Folytatni így lehet: pnpm adf feature:start ${saved.name} (vagy név nélkül, a listából)
@@ -104,6 +107,102 @@ Ugyanezt a beszélgetést így: pnpm adf feature:start ${saved.name} --resume`,
       ? `A terv változott, és nincs commitolva. A commitja: pnpm adf plan:save`
       : `A terv változott, és nincs commitolva. A commitja a ${saved.branch} branchen: git switch ${saved.branch}, utána pnpm adf plan:save`,
   noPlan: (id?: string) => `Nem készült terv. Újrakezdeni így lehet: pnpm adf feature:start${id ? ` ${id}` : ''}`,
+
+  // plan:save
+  saveTooManyArgs: `Legfeljebb egy vázlatot lehet megadni.\nPéldául: pnpm adf plan:save 001`,
+  saveInvalidArg: (arg: string) =>
+    `A vázlat vagy a név csak ékezet nélküli kisbetűből, számból és kötőjelből állhat, most: ${arg}`,
+  saveNoSuch: (name: string, drafts: Draft[]) =>
+    [
+      `Nincs ilyen vázlat vagy mentett terv: ${name}`,
+      ...(drafts.length ? [`A vázlatok: ${drafts.map((d) => d.id).join(', ')}`] : []),
+    ].join('\n'),
+  saveNoPlanFile: (plan: string) => `Ebben a vázlatban nincs terv: ${plan}`,
+  saveMissingHeader: (plan: string, template: string) =>
+    `A tervnek nincs fejléce vagy title sora: ${plan}. A fejléc mintája: ${template}`,
+  saveUnknownDraftFields: (fields: string[]) =>
+    `A vázlat fejlécében csak title, type, name és size lehet, ezek nem: ${fields.join(', ')}. Javítsd kézzel, és futtasd újra.`,
+  saveBadType: (value: string) => `A type értéke feature vagy fix lehet, most: ${value}`,
+  saveBadName: (value: string) => `A name csak ékezet nélküli kisbetűből, számból és kötőjelből állhat, most: ${value}`,
+  saveBadSize: (value: string) => `A size értéke S, M vagy L lehet, most: ${value}`,
+  saveTaken: (occupiers: string[]) => `A név foglalt, ez foglalja: ${occupiers.join(', ')}`,
+  saveDetached: 'Nem állsz branchen, ezért nem tudom, honnan induljon az új branch. Válts egy branchre, és próbáld újra.',
+  saveNotTerminal: 'A plan:save mentés előtt rákérdez, ehhez terminál kell. Futtasd terminálból.',
+  saveDraftList: (drafts: Draft[]) =>
+    ['Menthető vázlatok:', ...drafts.map((d, i) => `  ${i + 1}. ${d.id}  ${d.title ?? 'még nincs címe'}  (${formatDate(d.modified)})`)].join('\n'),
+  saveNoDrafts: 'Nincs menthető vázlat. Tervezni így lehet: pnpm adf feature:start',
+  saveListNotTerminal: (drafts: Draft[]) =>
+    [
+      'A választólistához terminál kell, de a bemenet nem terminál.',
+      'Add meg a vázlatot: pnpm adf plan:save <vázlat>',
+      `A vázlatok: ${drafts.map((d) => d.id).join(', ')}`,
+    ].join('\n'),
+  saveCancelled: 'Kiléptél, nem mentettem.',
+  saveSummary: (branch: string, from: string, to: string, newBranch: string) =>
+    `Ezen a branchen állsz: ${branch}. Az új branch innen ágazik le, és ide olvad majd vissza.
+Mentés: ${from} → ${to}, új branch: ${newBranch}`,
+  saveUncommitted: (files: string[]) =>
+    ['Figyelem: nem commitolt fájlok. A commitba nem kerülnek bele, de az új branchre átjönnek:', ...files.map((f) => `  ${f}`)].join('\n'),
+  saveQuestion: (branch: string) => `Az új branch a(z) ${branch} branchről ágazik le. Jó így, mentsem? (i/n) `,
+  saveDeclined: 'Nem mentettem. Ha másik branchről kell leágaznia, válts rá (git switch <branch>), és futtasd újra.',
+  // A mentés
+  saveDone: (branch: string, dir: string) => `Mentve a ${branch} branchre: ${dir}/`,
+  saveNowOnBranch: 'Most ezen a branchen állsz.',
+  saveSwitchFailed: 'Nem mentettem: a branch létrehozása nem sikerült. Semmi nem változott.',
+  saveCommitFailed: 'Nem mentettem: a commit nem sikerült. Minden visszaállt.',
+  saveStepFailed: (reason: string) => `Nem mentettem: ${reason}. Minden visszaállt.`,
+  saveRestoreFailed: (reason: string, problems: string[]) =>
+    [
+      `Nem mentettem: ${reason}. A visszaállítás sem sikerült teljesen, ezeket nézd meg kézzel:`,
+      ...problems.map((problem) => `  ${problem}`),
+    ].join('\n'),
+  // A mentett terv commitja
+  saveWrongBranch: (branch: string, current: string) =>
+    `Ez a terv a ${branch} branchre van mentve, de most ezen állsz: ${current}. Válts rá (git switch ${branch}), és futtasd újra.`,
+  saveWrongBranchDetached: (branch: string) =>
+    `Nem állsz branchen. Ez a terv a ${branch} branchre van mentve: válts rá (git switch ${branch}), és futtasd újra.`,
+  saveUnknownSavedFields: (fields: string[]) =>
+    `A mentett terv fejlécében csak title, size és base lehet, ezek nem: ${fields.join(', ')}. Javítsd kézzel, és futtasd újra.`,
+  saveMissingValue: 'hiányzik',
+  saveNothing: (dir: string) => `Nincs mit menteni: a ${dir}/ nem változott.`,
+  saveSavedCommitMessage: (name: string) => `${name}: terv módosítása`,
+  saveSavedCommitFailed: 'Nem mentettem: a commit nem sikerült. A terv változásai megmaradtak.',
+  saveIndexRestoreFailed: (tree: string, problem: string) =>
+    `Nem mentettem: a commit nem sikerült, és az indexet sem tudtam visszaállítani (${problem}). A terv változásai megmaradtak. Az index így tölthető vissza: git read-tree ${tree}`,
+  // A névadás
+  namingStarts: 'A tervnek még nincs típusa, neve vagy mérete. Az ügynök javasol egyet.',
+  namingProposal: (type: string, name: string, size: string, reason: string) =>
+    `Javaslat: típus ${type}, név ${name}, méret ${size}. ${reason}`.trimEnd(),
+  namingQuestion: 'Elfogadod? (i = igen, vagy írd meg, mit változtatnál; kilépés: Ctrl+C) ',
+  namingUnusable: (reason: string, draft: string) =>
+    `A névadó ügynök nem adott használható javaslatot: ${reason}. A fejlécbe a tervezővel is beírathatod: pnpm adf feature:start ${draft}`,
+  namingNoStructured: 'nincs strukturált válasz',
+  namingUnreadable: 'a claude válasza nem értelmezhető',
+  namingClaudeError: 'a claude hibát jelzett',
+  // A névadó ügynöknek szóló szövegek (a claude standard bemenetén mennek).
+  namingPrompt: (guide: string, given: Partial<Record<'type' | 'name' | 'size', string>>, plan: string) => {
+    const fields = Object.entries(given).map(([field, value]) => `- ${field}: ${value}`);
+    return `${guide.trimEnd()}
+
+## A fejlécben már meglévő értékek
+
+${fields.length ? `${fields.join('\n')}\n\nEzeket változatlanul add vissza a javaslatban.` : 'Nincs ilyen: mindhárom értéket te javasolod.'}
+
+## A terv
+
+${plan}`;
+  },
+  namingRetry: (reason: string) => `Ez a javaslat nem használható: ${reason}. Adj új javaslatot, mind a négy mezővel.`,
+  namingFeedback: (text: string) =>
+    `A felhasználó nem fogadta el a javaslatot. Ezt írta:\n${text}\n\nAdj új javaslatot, mind a négy mezővel.`,
+  namingReasonChanged: (field: string, given: string, got: string | undefined) =>
+    `a fejlécben a ${field} értéke már adott (${given}), ezt változatlanul kell visszaadni, most: ${got ?? 'hiányzik'}`,
+  namingReasonType: (value: string | undefined) => `a type értéke feature vagy fix lehet, most: ${value ?? 'hiányzik'}`,
+  namingReasonName: (value: string | undefined) =>
+    `a name csak ékezet nélküli kisbetűből, számból és kötőjelből állhat, most: ${value ?? 'hiányzik'}`,
+  namingReasonSize: (value: string | undefined) => `a size értéke S, M vagy L lehet, most: ${value ?? 'hiányzik'}`,
+  namingReasonMissing: 'a reason mező hiányzik',
+  namingReasonTaken: (occupiers: string[]) => `a név foglalt, ez foglalja: ${occupiers.join(', ')}`,
 };
 
 function formatDate(date: Date): string {
