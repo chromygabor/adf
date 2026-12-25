@@ -89,11 +89,13 @@ interface PickOptions {
   saved?: SavedPlan;
   // A plan:save listája: „Menthető vázlatok:”, „Új terv” nélkül.
   save?: boolean;
+  // A plan:review és a plan:visualize listája: „Tervek:”, a mentett tervvel, „Új terv” nélkül.
+  existing?: boolean;
 }
 
 // Kiírja a listát, és megvárja a választást. Ctrl+C vagy a bemenet vége esetén undefined.
-export function pickDraft(drafts: Draft[], { input, output, terminal, resume, saved, save }: PickOptions): Promise<Choice | undefined> {
-  output.write((save ? messages.saveDraftList(drafts) : messages.draftList(drafts, resume, saved)) + '\n');
+export function pickDraft(drafts: Draft[], { input, output, terminal, resume, saved, save, existing }: PickOptions): Promise<Choice | undefined> {
+  output.write((save ? messages.saveDraftList(drafts) : messages.draftList(drafts, resume, saved, existing)) + '\n');
   const offset = saved ? 1 : 0;
   return new Promise((resolve) => {
     const rl = createInterface({ input, output, terminal });
@@ -110,7 +112,7 @@ export function pickDraft(drafts: Draft[], { input, output, terminal, resume, sa
       const n = /^\d+$/.test(answer) ? Number(answer) : 0;
       if (n === 1 && saved) return finish('saved');
       if (n > offset && n <= offset + drafts.length) return finish({ draft: drafts[n - offset - 1]!.id });
-      if (n === offset + drafts.length + 1 && !resume && !save) return finish('new');
+      if (n === offset + drafts.length + 1 && !resume && !save && !existing) return finish('new');
       output.write(messages.noSuchChoice(answer) + '\n');
       rl.prompt();
     });
@@ -124,7 +126,7 @@ export function pickDraft(drafts: Draft[], { input, output, terminal, resume, sa
 }
 
 // Igen-nem kérdés: igen → true, nem → false, Ctrl+C vagy a bemenet vége → undefined. Más válaszra újra kérdez.
-export function askYesNo(question: string, { input, output, terminal }: Omit<PickOptions, 'resume' | 'saved' | 'save'>): Promise<boolean | undefined> {
+export function askYesNo(question: string, { input, output, terminal }: Omit<PickOptions, 'resume' | 'saved' | 'save' | 'existing'>): Promise<boolean | undefined> {
   return new Promise((resolve) => {
     const rl = createInterface({ input, output, terminal });
     let done = false;
@@ -152,7 +154,7 @@ export function askYesNo(question: string, { input, output, terminal }: Omit<Pic
 
 // A névadó javaslat kérdése: „i” → elfogadja, más szöveg → a változtatás kérése, Ctrl+C vagy a bemenet vége → undefined.
 // Puszta Enterre újra kérdez.
-export function askAccept(question: string, { input, output, terminal }: Omit<PickOptions, 'resume' | 'saved' | 'save'>): Promise<true | { text: string } | undefined> {
+export function askAccept(question: string, { input, output, terminal }: Omit<PickOptions, 'resume' | 'saved' | 'save' | 'existing'>): Promise<true | { text: string } | undefined> {
   return new Promise((resolve) => {
     const rl = createInterface({ input, output, terminal });
     let done = false;
