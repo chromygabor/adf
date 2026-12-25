@@ -12,7 +12,7 @@ Ez csak térkép. A nagy fájlokból (`TERV.md`, `index.html`, `epites/`) csak a
 | `epites/` | az építési szakaszok részletes tervei. **Elavult** (2026-12-18): a tervezés menete megváltozott, a felhasználó egyelőre lépésről lépésre halad; ahol eltér, a `TERV.md` az irányadó | csak háttérnek, ha egy régi döntés okát keresed |
 | `docs/drafts/<vázlat>/plan.md` | a készülő tervek vázlatai (gitignore-olt); a `pnpm adf plan:save` helyezi át őket | ha egy tervet folytatsz |
 | `docs/features/<név>/plan.md` | egy-egy mentett feature terve | ha azon a feature-ön dolgozol |
-| `projektek/elearning.md` | az eLearning adatai: parancsok, portok, mentés, élesítés, hiányok | ha a munka az eLearninget is érinti |
+| `projektek/elearning.md` | az eLearning adatai: parancsok, portok, mentés, élesítés, hiányok. **Csak helyi fájl** (gitignore-olt, mert a repó nyilvános) | ha a munka az eLearninget is érinti |
 | `index.html` | tananyag: a munkafolyamat magyarázata példákkal, másolható parancsok | ha a leírt működés változik; a szerkesztés szabályai a fájl elején vannak |
 | `skills/adf-plan/` | a tervező skill, a tervsablon, a tervező útmutatója, a K-nézet belépője S méretnél (`view.mjs`) | ha a tervezés menete változik |
 | `skills/adf-plan-review/` | a tervátnéző skill (`/adf-plan-review`), az átnéző útmutatója és a K-nézet szkriptje (`view.mjs`) | ha a tervátnézés vagy a K-nézet változik |

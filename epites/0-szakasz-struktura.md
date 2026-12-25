@@ -1,6 +1,6 @@
 # 0. építési szakasz: a tool bekötése az eLearningbe
 
-**Állapot:** kész (2026-12-17), mindkét repóban commitolva: itt a masteren (`ed4c510`), az eLearningben az `adf-development` branchen (`08dd4ef`). Az eLearning masterére még nem került át. Az eredmények: „A 3. lépés eredményei”.
+**Állapot:** kész (2026-12-17), mindkét repóban commitolva: itt a masteren (`6b96832`), az eLearningben az `adf-development` branchen (`08dd4ef`). Az eLearning masterére még nem került át. Az eredmények: „A 3. lépés eredményei”.
 
 Ez a fájl azt írja le, hogyan kapcsoljuk össze ezt a repót az eLearninggel, még mielőtt az `adf` bármi érdemit tudna. A döntések a `TERV.md`-ben vannak, a zárójeles számok oda mutatnak. Ahol ez a terv eltér tőle (lásd „Amit a dokumentumokban javítani kell”), ott ez a fájl az újabb.
 
@@ -65,7 +65,7 @@ A minta az eLearningben már megvan: a `@chromygabor/media-sdk` egy GitHub Relea
 - **Fordítás kell hozzá:** a Node a `node_modules`-ban lévő TypeScriptet nem futtatja, ezért a kiadott csomagba JavaScript kerül.
 - **A Docker-build letöltené:** a Dockerfile-ok `pnpm fetch` parancsa a lockfile alapján dolgozik. A csomagnak ezért token nélkül is elérhetőnek kell lennie, vagy a Dockerfile-okban ki kell hagyni a dev függőségeket.
 
-**A 4. szakaszban eldöntendő:** nyilvános lehet-e ez a repó. A `projektek/elearning.md` a szerver adatait is leírja, ezért nyilvánossá tétel előtt ki kell venni, a git-történetből is.
+**Eldöntve (2026-12-25):** a repó nyilvános. A `projektek/elearning.md` a szerver adatait is leírja, ezért kikerült a gitből, a történetből is, és csak helyi, gitignore-olt fájlként él tovább.
 
 ## Amit már kipróbáltunk
 
@@ -106,7 +106,7 @@ Commitolni csak akkor szabad, ha az a–d pont rendben van. A worktree a commitb
 - b) A `pnpm-lock.yaml`-ban csak a beállításhoz tartozó sor változik. Külön figyelni kell a belső csomagok (`packages/*`) bejegyzéseire, mert ilyen a mintaprojektben nem volt.
 - c) A `pnpm test` sikeres.
 - d) Mindkét Docker-image egyszer megépül a saját gépen. Az `adf`-re a Dockerben nincs szükség, csak azt nézzük meg, hogy a `package.json` új sora nem akasztja-e meg a telepítést. Ez nem élesítés.
-- e) Egy próba-worktree-ben `pnpm install` után ugyanúgy működik a parancs és a skill. Utána a worktree-t töröljük. A commitból induló worktree-t az eLearningben is igazoltuk, az `adf-development` branchről. A parancsok: `projektek/elearning.md`, „Új worktree”.
+- e) Egy próba-worktree-ben `pnpm install` után ugyanúgy működik a parancs és a skill. Utána a worktree-t töröljük. A commitból induló worktree-t az eLearningben is igazoltuk, az `adf-development` branchről. A parancsok: `projektek/elearning.md` (helyi fájl), „Új worktree”.
 
 **Megnézzük azt is,** hogy a skill engedélykérés nélkül olvashatja-e a mellette lévő fájlokat, mert azok valójában az eLearningen kívül vannak. Ha nem, az `adf` a `claude` indításakor az `--add-dir` kapcsolóval adja át ezt a mappát.
 

@@ -9,7 +9,7 @@ Ez a fájl egyelőre nem ügynököknek szól. A kapcsolódó fájlok:
 |---|---|
 | `TERV.md` (ez) | a döntések, a megépítendő elemek, a formátumok, a nyitott kérdések |
 | `index.html` | tananyag: az általános útmutató, a „miért” részletes magyarázattal és példákkal |
-| `projektek/elearning.md` | az eLearning projektprofil vázlata, csak gyűjtőhely a tervezés idejére: konkrét parancsok és értékek, a felmérésben talált hiányok. A `pnpm adf init` futásakor átkerül a projekt repójába (2. fejezet), és innen törölhető |
+| `projektek/elearning.md` | **csak helyi fájl, nincs a gitben** (2026-12-25, mert a repó nyilvános); az eLearning projektprofil vázlata, csak gyűjtőhely a tervezés idejére: konkrét parancsok és értékek, a felmérésben talált hiányok. A `pnpm adf init` futásakor átkerül a projekt repójába (2. fejezet), és innen törölhető |
 
 Ha ez a fájl és a HTML ellentmond egymásnak, **ez a fájl az irányadó**, a HTML-t pedig javítani kell.
 
@@ -343,7 +343,7 @@ Az eLearning saját teendői a projekt helyi profiljában vannak (`projektek/ele
 - **Plugin:** a skillek, a hookok és a parancsok egy Claude Code-pluginként, egy csomagban, ha lesz hozzá terjesztési csatorna. Addig a `pnpm adf init` linkeli be a skilleket (3.6).
 - **A tervek soha nem kerülnek a masterre** (a 3.2 (C) alternatívája): a feature-mappa külön branchen vagy a `.git/adf/` alatt él. Hosszú távon tisztább irány, ha a két plusz commit a feature branchen (a jóváhagyás és a mappatörlés) egyszer zavaróvá válik. Ára ma: két helyre kell írni, elvész, hogy „a branchből megtalálom a tervet”, és a `.git`-es változat nem kerül a távoli repóba.
 
-## 9. Építési sorrend *(elfogadva, 2026-12-17; a 0. szakasz elkészült és commitolva van: itt a masteren `ed4c510`, az eLearning `adf-development` branchén `08dd4ef`)*
+## 9. Építési sorrend *(elfogadva, 2026-12-17; a 0. szakasz elkészült és commitolva van: itt a masteren `6b96832`, az eLearning `adf-development` branchén `08dd4ef`)*
 
 *2026-12-18: az alábbi szakaszok és körök, és az `epites/` részletes tervei elavultak, mert a tervezés menete megváltozott (1.23–1.25). A felhasználó egyelőre lépésről lépésre halad; a `plan:save` elkészült és bekerült (2026-12-22), a következő lépést a felhasználó választja. Ahol eltérnek, a 3. fejezet döntései az irányadók.*
 
@@ -373,4 +373,4 @@ Egy bekötő (0.) és négy építő szakaszban haladunk. Mindegyik végén van 
 
 **Próba valódi feladaton:** az 1. szakasz 5. körében választunk egy kicsi, de valódi eLearning-feladatot (M méret), és azt visszük végig a 2. és a 3. szakaszon is.
 
-A 7. fejezet azonnali teendői ettől függetlenek, bármikor elvégezhetők.
+Az eLearning azonnali teendői (7. fejezet) ettől függetlenek, bármikor elvégezhetők.

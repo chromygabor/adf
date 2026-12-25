@@ -1,6 +1,6 @@
 # 1. építési szakasz: tervezés az adf-fel
 
-**Állapot:** a 0. kör megépült, a valódi próbája hátravan (2026-12-17; részletek: „A 0. kör állapota”). A 0. kör részletesen meg van tervezve, a többi körnek csak a célja és az eldöntendő kérdései szerepelnek itt. Az előzménye, a `0-szakasz-struktura.md` elkészült és commitolva van (itt a masteren: `ed4c510`; az eLearningben az `adf-development` branchen: `08dd4ef`).
+**Állapot:** a 0. kör megépült, a valódi próbája hátravan (2026-12-17; részletek: „A 0. kör állapota”). A 0. kör részletesen meg van tervezve, a többi körnek csak a célja és az eldöntendő kérdései szerepelnek itt. Az előzménye, a `0-szakasz-struktura.md` elkészült és commitolva van (itt a masteren: `6b96832`; az eLearningben az `adf-development` branchen: `08dd4ef`).
 
 Ez a fájl azt írja le, hogyan készül el az `adf` első, már használható része. A döntések a `TERV.md`-ben vannak, a zárójeles számok oda mutatnak (pl. 1.13). Ha a kettő eltér, a `TERV.md` az irányadó.
 
