@@ -239,7 +239,23 @@ Ha hibás sort javítottál benne, commitold kézzel, különben vond vissza: j�
   approveAlready: (date: string) => `Ez a tervváltozat már jóvá van hagyva (${date}). Nem írtam semmit.`,
   approveNotTerminal: `A plan:approve rákérdez, mielőtt jóváhagy, ehhez terminál kell. A Claude Code-ból \`!\`-lel indítva nincs terminál.
 Futtasd egy külön terminálból: pnpm adf plan:approve`,
-  approveNotReady: 'A plan:approve még nincs kész: a kérdés és a jóváhagyás hiányzik. Nem írtam semmit.',
+  approveSyntaxError: (problem: string, plan: string) =>
+    `${problem}\nFájl: ${plan}\nPótold, mentsd (pnpm adf plan:save), és futtasd újra.`,
+  approveDetails: (title: string, size: string, acceptance: string) => `Cím: ${title}\nMéret: ${size}\n\nKész, ha…\n\n${acceptance}\n`,
+  approvePrevious: (date: string) => `Az előző jóváhagyás: ${date}. A különbség azóta:`,
+  approveNoPrevious: 'Az előző jóváhagyott változat nincs meg a gitben, a különbség nem mutatható. Nézd át az egész tervet.',
+  approveQuestion: 'Így jóváhagyod? (i/n) ',
+  approveCancelled: 'Kiléptél, nem hagytad jóvá.',
+  approveDeclined: 'Nem hagytad jóvá, semmi nem változott.',
+  approveBranchChanged: 'Közben másik branchre váltottál, nem hagytam jóvá. Válts vissza a terv branchére, és futtasd újra.',
+  approvePlanChanged: 'A terv közben megváltozott, nem hagytam jóvá. Futtasd újra.',
+  approveLogChanged: 'Az approvals.jsonl közben megváltozott, nem hagytam jóvá. Futtasd újra.',
+  approveNotWritten: (log: string, reason: string) => `Nem tudtam megírni: ${log} (${reason}). Nincs jóváhagyva.`,
+  approveCommitMessage: (name: string) => `${name}: terv jóváhagyva`,
+  approveCommitFailed: 'Nem hagytam jóvá: a commit nem sikerült. Minden visszaállt.',
+  approveIndexRestoreFailed: (tree: string, problem: string) =>
+    `Nem hagytam jóvá: a commit nem sikerült, és az indexet sem tudtam visszaállítani (${problem}). A napló visszaállt. Az index így tölthető vissza: git read-tree ${tree}`,
+  approveDone: (plan: string) => `Jóváhagyva: ${plan}`,
 
   // A névadás
   namingStarts: 'A tervnek még nincs típusa, neve vagy mérete. Az ügynök javasol egyet.',

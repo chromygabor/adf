@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, rmdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { readHeader, readSessionFile } from './drafts.ts';
@@ -36,6 +36,45 @@ export function git(args: string[], cwd: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+// A git kimenete (és egy hook kimenete) szó szerint a felhasználó elé kerül. Sikeres-e.
+export function gitShown(args: string[], cwd: string): boolean {
+  return spawnSync('git', args, { cwd, stdio: 'inherit' }).status === 0;
+}
+
+export function mustGit(args: string[], cwd: string): void {
+  const result = spawnSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  if (result.status !== 0) throw new Error((result.stderr || result.error?.message || '').trim());
+}
+
+// Közben a Ctrl+C-t az adf figyelmen kívül hagyja, hogy ne álljon le félúton; egy éppen futó hook megkapja.
+export function ignoringInterrupt<T>(run: () => T): T {
+  const ignore = () => {};
+  process.on('SIGINT', ignore);
+  try {
+    return run();
+  } finally {
+    process.off('SIGINT', ignore);
+  }
+}
+
+// A restoreFailed: az index sem állt vissza; a tree a mentett index azonosítója, a problem a git hibája.
+export type CommitResult = 'done' | 'failed' | { restoreFailed: { tree: string; problem: string } };
+
+// Csak a megadott útvonalakat commitolja; hibánál az index pontosan a korábbi lesz, a korábbi előkészítéssel együtt.
+// A munkafához nem nyúl. Az ignoringInterrupt alatt kell hívni, hogy az index visszatöltése előtt ne álljon le.
+export function commitOrRestoreIndex(projectRoot: string, message: string, paths: string[]): CommitResult {
+  const written = spawnSync('git', ['write-tree'], { cwd: projectRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  if (written.status !== 0) return 'failed';
+  const tree = written.stdout.trim();
+  if (gitShown(['add', '-A', '--', ...paths], projectRoot) && gitShown(['commit', '-m', message, '--', ...paths], projectRoot)) return 'done';
+  try {
+    mustGit(['read-tree', tree], projectRoot);
+  } catch (error) {
+    return { restoreFailed: { tree, problem: (error as Error).message } };
+  }
+  return 'failed';
 }
 
 export function gitRoot(cwd: string): string | undefined {

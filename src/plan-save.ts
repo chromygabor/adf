@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import type { Result } from './cli.ts';
@@ -6,10 +5,14 @@ import { askYesNo, DRAFTS_DIR, listDrafts, pickDraft, readHeader, SESSION_FILE }
 import { messages } from './messages.ts';
 import { NAMING_FIELDS, type Naming, proposeNaming, writeNaming } from './naming.ts';
 import {
+  commitOrRestoreIndex,
   currentBranch,
   git,
   gitRoot,
+  gitShown,
   hasChanges,
+  ignoringInterrupt,
+  mustGit,
   NAME,
   otherBranchesNamed,
   type PlanType,
@@ -143,30 +146,10 @@ function commitSavedPlan(projectRoot: string, saved: SavedPlan, adfRoot: string)
   const session = `${dir}/${SESSION_FILE}`;
   if (!hasChanges(projectRoot, dir, session)) return { exitCode: 0, output: messages.saveNothing(dir) };
 
-  // Közben a Ctrl+C-t az adf figyelmen kívül hagyja, hogy az index visszatöltése előtt ne álljon le.
-  const ignoreInterrupt = () => {};
-  process.on('SIGINT', ignoreInterrupt);
-  try {
-    const pathspecs = ['--', dir, `:!${session}`];
-    // Az index mentése: hibánál pontosan ez töltődik vissza, a korábbi előkészítéssel együtt.
-    const tree = spawnSync('git', ['write-tree'], { cwd: projectRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-    if (tree.status !== 0) return { exitCode: 1, error: messages.saveSavedCommitFailed };
-    const index = tree.stdout.trim();
-    if (
-      gitShown(['add', '-A', ...pathspecs], projectRoot) &&
-      gitShown(['commit', '-m', messages.saveSavedCommitMessage(name), ...pathspecs], projectRoot)
-    ) {
-      return { exitCode: 0, output: messages.saveDone(branch, dir) };
-    }
-    try {
-      mustGit(['read-tree', index], projectRoot);
-    } catch (error) {
-      return { exitCode: 1, error: messages.saveIndexRestoreFailed(index, (error as Error).message) };
-    }
-    return { exitCode: 1, error: messages.saveSavedCommitFailed };
-  } finally {
-    process.off('SIGINT', ignoreInterrupt);
-  }
+  const result = ignoringInterrupt(() => commitOrRestoreIndex(projectRoot, messages.saveSavedCommitMessage(name), [dir, `:!${session}`]));
+  if (result === 'done') return { exitCode: 0, output: messages.saveDone(branch, dir) };
+  if (result === 'failed') return { exitCode: 1, error: messages.saveSavedCommitFailed };
+  return { exitCode: 1, error: messages.saveIndexRestoreFailed(result.restoreFailed.tree, result.restoreFailed.problem) };
 }
 
 interface SaveDraft {
@@ -185,13 +168,7 @@ interface SaveDraft {
 // A mentés: branch, áthelyezés, a beszélgetés-azonosító átvitele, a fejléc, commit; hibánál minden visszaáll.
 // Közben a Ctrl+C-t az adf figyelmen kívül hagyja, hogy ne álljon le félúton; egy éppen futó hook megkapja.
 function saveDraft(save: SaveDraft): Result {
-  const ignoreInterrupt = () => {};
-  process.on('SIGINT', ignoreInterrupt);
-  try {
-    return saveSteps(save);
-  } finally {
-    process.off('SIGINT', ignoreInterrupt);
-  }
+  return ignoringInterrupt(() => saveSteps(save));
 }
 
 function saveSteps({ projectRoot, draftDir, planFile, branch, newBranch, target, type, name }: SaveDraft): Result {
@@ -269,16 +246,6 @@ function saveSteps({ projectRoot, draftDir, planFile, branch, newBranch, target,
 
 // A mentés egy lépésének ismert hibája, kész üzenettel.
 class StepFailed extends Error {}
-
-// A git kimenete (és egy hook kimenete) szó szerint a felhasználó elé kerül. Sikeres-e.
-function gitShown(args: string[], cwd: string): boolean {
-  return spawnSync('git', args, { cwd, stdio: 'inherit' }).status === 0;
-}
-
-function mustGit(args: string[], cwd: string): void {
-  const result = spawnSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  if (result.status !== 0) throw new Error((result.stderr || result.error?.message || '').trim());
-}
 
 // A legkülső, még nem létező mappa a dir és a projekt gyökere között; ha a dir megvan, undefined.
 function firstMissing(dir: string, projectRoot: string): string | undefined {

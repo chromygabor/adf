@@ -56,6 +56,32 @@ export function acceptanceRange(lines) {
 }
 
 /**
+ * A „Kész, ha…” rész szövege, ahogy az olvasó látja: csak a megjegyzések maradnak ki, minden más szó szerint, a kódblokk is.
+ * @param {string} text a plan.md tartalma
+ * @returns {string | undefined} undefined, ha a rész jelölője hiányzik
+ */
+export function acceptanceText(text) {
+  const lines = text.split('\n');
+  const range = acceptanceRange(lines);
+  if (!range) return undefined;
+  const section = lines.slice(range.start, range.end);
+  // Az editableParts a kódblokkot és a megjegyzést is null-nak veszi. A sor után tett --> egy nyitott megjegyzést lezár,
+  // egy nyitott kódblokkot nem: így a kettő szétválik.
+  const fenceOpenAfter = (/** @type {number} */ i) => editableParts([...section.slice(0, i + 1), '-->', 'x']).at(-1) === null;
+  const shown = [];
+  for (const [i, parts] of editableParts(section).entries()) {
+    if (!parts) {
+      if (i > 0 && (fenceOpenAfter(i - 1) || fenceOpenAfter(i))) shown.push(section[i]);
+      continue;
+    }
+    const line = visibleText(parts);
+    // Ahol csak megjegyzés állt, ott üres sor sem marad.
+    if (line.trim() !== '' || parts.every((p) => p.editable)) shown.push(line);
+  }
+  return shown.join('\n').replace(/^(?:[^\S\n]*\n)+/, '').trimEnd();
+}
+
+/**
  * A K-sorok a megjelenés sorrendjében (a védett sorok nélkül).
  * @param {string[]} lines
  * @param {ReturnType<typeof editableParts>} editable

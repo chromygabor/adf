@@ -65,6 +65,13 @@ export function lastPlanApproval(approvals: Approval[]): PlanApproval | undefine
   return approvals.findLast((approval) => approval.type === 'plan');
 }
 
+// Az új jóváhagyás sora, sorvég nélkül. A dátum a helyi nap.
+export function planApprovalRow(blob: string, note?: string, now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  const date = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  return JSON.stringify({ date, type: 'plan', blob, note } satisfies PlanApproval);
+}
+
 // A terv ujjlenyomata; a plan a projekt gyökeréhez képest értendő.
 export function planBlob(projectRoot: string, plan: string): string | undefined {
   return git(['hash-object', '--', plan], projectRoot);

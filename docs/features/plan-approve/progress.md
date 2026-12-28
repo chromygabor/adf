@@ -29,11 +29,13 @@ Amit érdemes tudni:
 - A számozó a részcím K-listájánál a kódblokkban álló `#` kezdetű sort még a rész végének veszi (`renumber.mjs`); a lépés ezt nem kéri, ezért nem változott.
 - A gitignore-olt `plan.md` vagy `approvals.jsonl` nem számít nem commitolt változásnak, mert a `git status` nem mutatja (`hasChanges`).
 
-### 2. Megmutatás, kérdés, írás és commit · ⏳
+### 2. Megmutatás, kérdés, írás és commit · ✅
 <!-- adf:progress — One entry per plan step. Status: ⏳ in progress, ✅ done, 🛑 blocked. -->
 Ellenőrzés (tesztek, piros): `pnpm typecheck` → nincs típushiba; `pnpm test` → 281 teszt, 237 zöld, 44 piros (29 teszt és a K24, K42, K43, K44 15 altesztje). A régi tesztek mind zöldek.
 
-A piros tesztek bukásának oka, mind a `tests/plan-approve.test.ts`-ben:
+Ellenőrzés (kód, zöld): `pnpm typecheck && pnpm test` → nincs típushiba; 281 teszt, mind zöld. Tesztcommit: 9710f3d, a `tests/` azóta nem változott.
+
+A piros tesztek bukásának oka a hiányzó működés volt, mind a `tests/plan-approve.test.ts`-ben:
 - 28 teszt (K10–K16, K24, K39–K53, a megmutatott rész megjegyzései, az üres napló, a Ctrl+C a hook alatt, a Ctrl+D, a nem írható napló): a kérdés nem jelenik meg, a parancs a „még nincs kész” hibával áll meg.
 - 1 teszt (lezáratlan megjegyzés): az elemző új hibáját (`PlanSyntaxError`) a `plan:approve` nem kapja el, ezért veremkiírással összeomlik.
 
@@ -53,3 +55,9 @@ Amit érdemes tudni:
 - **Nem írható napló, a felhasználó döntése (2026-12-28):** „Nem tudtam megírni: <az approvals.jsonl útvonala> (<ok>). Nincs jóváhagyva.”, 1-es kód, commit nélkül, a fájl és az index változatlan. Az <ok> a rendszer hibájának rövid, egysoros oka; a szövegét a teszt nem köti meg. A teszt a jogokat veszi el, ezért rootként ez sem működne.
 - K10, K11: a kiírt rész szó szerint egyezik, az üres sorokkal és a behúzással együtt. Az üres sorok csak ott nem számítanak, ahol a részből megjegyzés maradt ki.
 - A jóváhagyó tesztek (K47 és K49 is) azt is nézik, hogy a commit elkészült, és a napló mostani tartalma van benne.
+- **Hol van a kód:** a megmutatott rész szövege az `acceptanceText` (`skills/shared/plan-k.mjs`), az `editableParts` nem változott; a megmutatás, a kérdés, az újraellenőrzés és az írás a `src/plan-approve.ts`; az új naplósor a `planApprovalRow` (`src/approvals.ts`).
+- **Közös commit:** a `commitOrRestoreIndex` és az `ignoringInterrupt` (`src/saved-plan.ts`) a `src/plan-save.ts`-ből kiemelve; a `gitShown` és a `mustGit` is ide került. A `plan:save` vázlatmentése is az `ignoringInterrupt`-et használja, a működése nem változott.
+- A Ctrl+D utáni új sort az `askYesNo` új `endLine` beállítása adja; csak a `plan:approve` kéri, a `plan:save` kimenete ugyanaz.
+- Ha a részben csak megjegyzésből álló sor van, a sor teljesen kimarad, a körülötte álló üres sorok maradnak.
+- Kézzel, ideiglenes repóban kipróbálva, mert teszt nem méri: újbóli jóváhagyásnál is megjelenik a cím és a méret; a Ctrl+D után új sorban jön az üzenet; a K52-nél az újonnan létrejött napló is eltűnik.
+- Nincs rá döntés és teszt: ha a sikertelen commit után maga a napló nem állítható vissza (például a hook elvette a jogot), a parancs nyers hibával áll meg.
