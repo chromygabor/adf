@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { APPROVALS_FILE } from './approvals.ts';
 import type { Result } from './cli.ts';
 import { DRAFTS_DIR, listDrafts, nextDraftId, pickDraft, readSessionFile, SESSION_FILE } from './drafts.ts';
 import { messages } from './messages.ts';
@@ -116,7 +117,8 @@ export async function planStart(args: string[], cwd: string, adfRoot: string): P
   if (target.saved) {
     // A mentett terv mappáját az adf soha nem törli, és nem commitol: ha változott, a plan:save-et ajánlja.
     const lines = [hasPlan ? messages.savedPlanReady(planLabel, target.saved) : messages.savedPlanMissing(planLabel)];
-    if (hasChanges(projectRoot, target.saved.dir)) {
+    // A napló változása nem számít: a plan:save kihagyná.
+    if (hasChanges(projectRoot, target.saved.dir, `${target.saved.dir}/${APPROVALS_FILE}`)) {
       lines.push(messages.uncommitted(target.saved, currentBranch(projectRoot)));
     }
     return { exitCode: 0, output: lines.join('\n') };

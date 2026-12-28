@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { APPROVALS_FILE } from './approvals.ts';
 import type { Result } from './cli.ts';
 import { askYesNo, DRAFTS_DIR, listDrafts, pickDraft, readHeader, SESSION_FILE } from './drafts.ts';
 import { messages } from './messages.ts';
@@ -73,6 +74,8 @@ export async function planSave(args: string[], cwd: string, adfRoot: string): Pr
   const planLabel = `${draftLabel}/plan.md`;
   const planFile = join(draftDir, 'plan.md');
   if (!existsSync(planFile)) return { exitCode: 1, error: messages.saveNoPlanFile(planLabel) };
+  // Vázlatot nem lehet jóváhagyni; a mentés az egész mappát commitolja, ezért a napló is bekerülne.
+  if (existsSync(join(draftDir, APPROVALS_FILE))) return { exitCode: 1, error: messages.saveDraftLog(`${draftLabel}/${APPROVALS_FILE}`) };
 
   const header = readHeader(planFile);
   if (!header || !('title' in header.fields)) {
@@ -137,17 +140,22 @@ export async function planSave(args: string[], cwd: string, adfRoot: string): Pr
 }
 
 // A mentett terv commitja: kérdés és terminál nélkül, mint egy git commit kitöltött üzenettel.
-// A plan:save a terv fájljait itt nem írja; a .session sosem kerül commitba.
+// A plan:save a terv fájljait itt nem írja; a .session sosem kerül commitba,
+// a naplót pedig csak a jóváhagyó parancs commitolja: ha nincs commitolva, kimarad, és figyelmeztetés jön.
 function commitSavedPlan(projectRoot: string, saved: SavedPlan, adfRoot: string): Result {
   const { dir, name, branch } = saved;
   const headerError = savedHeaderError(projectRoot, saved, adfRoot);
   if (headerError) return { exitCode: 1, error: headerError };
 
   const session = `${dir}/${SESSION_FILE}`;
-  if (!hasChanges(projectRoot, dir, session)) return { exitCode: 0, output: messages.saveNothing(dir) };
+  const log = `${dir}/${APPROVALS_FILE}`;
+  const logChanged = hasChanges(projectRoot, log);
+  const done = (output: string): Result => ({ exitCode: 0, output: logChanged ? `${output}\n${messages.saveLogSkipped(log)}` : output });
+  if (!hasChanges(projectRoot, dir, session, log)) return done(logChanged ? messages.saveOnlyLog(dir) : messages.saveNothing(dir));
 
-  const result = ignoringInterrupt(() => commitOrRestoreIndex(projectRoot, messages.saveSavedCommitMessage(name), [dir, `:!${session}`]));
-  if (result === 'done') return { exitCode: 0, output: messages.saveDone(branch, dir) };
+  const paths = [dir, `:!${session}`, `:!${log}`];
+  const result = ignoringInterrupt(() => commitOrRestoreIndex(projectRoot, messages.saveSavedCommitMessage(name), paths));
+  if (result === 'done') return done(messages.saveDone(branch, dir));
   if (result === 'failed') return { exitCode: 1, error: messages.saveSavedCommitFailed };
   return { exitCode: 1, error: messages.saveIndexRestoreFailed(result.restoreFailed.tree, result.restoreFailed.problem) };
 }

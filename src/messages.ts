@@ -160,6 +160,9 @@ A link létrehozásának parancsa az adf index.html fájljában van, „A skill 
       ...(drafts.length ? [`A vázlatok: ${drafts.map((d) => d.id).join(', ')}`] : []),
     ].join('\n'),
   saveNoPlanFile: (plan: string) => `Ebben a vázlatban nincs terv: ${plan}`,
+  saveDraftLog: (log: string) =>
+    `Nem mentettem: a vázlat mappájában approvals.jsonl van: ${log}.
+Vázlatot nem lehet jóváhagyni, ezért ez a napló nem érvényes. Töröld, és futtasd újra.`,
   saveMissingHeader: (plan: string, template: string) =>
     `A tervnek nincs fejléce vagy title sora: ${plan}. A fejléc mintája: ${template}`,
   saveUnknownDraftFields: (fields: string[]) =>
@@ -207,6 +210,10 @@ Mentés: ${from} → ${to}, új branch: ${newBranch}`,
     `A mentett terv fejlécében csak title, size és base lehet, ezek nem: ${fields.join(', ')}. Javítsd kézzel, és futtasd újra.`,
   saveMissingValue: 'hiányzik',
   saveNothing: (dir: string) => `Nincs mit menteni: a ${dir}/ nem változott.`,
+  saveOnlyLog: (dir: string) => `Nincs mit menteni: a ${dir}/ mappában csak az approvals.jsonl változott.`,
+  saveLogSkipped: (log: string) =>
+    `Figyelem: az approvals.jsonl módosult, de nincs commitolva, ezért kimaradt a mentésből: ${log}.
+Amíg így van, a plan:approve nem fut le. Vond vissza, vagy ha te javítottad kézzel, commitold.`,
   saveSavedCommitMessage: (name: string) => `${name}: terv módosítása`,
   saveSavedCommitFailed: 'Nem mentettem: a commit nem sikerült. A terv változásai megmaradtak.',
   saveIndexRestoreFailed: (tree: string, problem: string) =>

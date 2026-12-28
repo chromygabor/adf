@@ -136,9 +136,9 @@ export function otherBranchesNamed(projectRoot: string, name: string): string[] 
   );
 }
 
-// Van-e nem commitolt változás a mappában (új, módosított vagy törölt fájl); az exclude útvonal nem számít.
-export function hasChanges(projectRoot: string, dir: string, exclude?: string): boolean {
-  const pathspecs = exclude ? [dir, `:!${exclude}`] : [dir];
+// Van-e nem commitolt változás a mappában (új, módosított vagy törölt fájl); az exclude útvonalak nem számítanak.
+export function hasChanges(projectRoot: string, dir: string, ...exclude: string[]): boolean {
+  const pathspecs = [dir, ...exclude.map((path) => `:!${path}`)];
   return !!git(['status', '--porcelain', '--untracked-files=all', '--', ...pathspecs], projectRoot);
 }
 

@@ -85,9 +85,11 @@ Amit érdemes tudni:
 - A próbafájlok törölve; a törlésüket a tiltás nem állította meg.
 - **Az 5. lépésnek:** a `TERV.md`-ben most csak a tiltó minták és a 2.14 kiegészítése változott (1.13, 1.17, 2.14, 3.6, 5.3, a 4. fejezet két sora). Az `approvals.md` említései, a 2.14-ben is, az 5. lépésre maradtak.
 
-### 4. A meglévő parancsok kihagyják a naplót · ⏳
+### 4. A meglévő parancsok kihagyják a naplót · ✅
 <!-- adf:progress — One entry per plan step. Status: ⏳ in progress, ✅ done, 🛑 blocked. -->
 Ellenőrzés (tesztek, piros): típusellenőrzés és minden teszt → nincs típushiba; 333 teszt, 293 zöld, 40 piros (7 teszt és a 33 altesztjük, mind új). A régi tesztek mind zöldek.
+
+Ellenőrzés (kód, zöld): `pnpm typecheck` és `pnpm test` → nincs típushiba; 333 teszt, mind zöld. Tesztcommit: 1527cdf, a `tests/` azóta nem változott.
 
 A piros tesztek bukásának oka a hiányzó működés:
 - `tests/plan-save.test.ts`, K55, K56, K57: a `plan:save` a naplót is commitolja, és nem figyelmeztet.
@@ -95,9 +97,19 @@ A piros tesztek bukásának oka a hiányzó működés:
 - `tests/plan-start.test.ts`, K60, és `tests/plan-review.test.ts`, K61 (`plan:review` és `plan:visualize`): csak a napló változott, mégis a `plan:save`-et ajánlják.
 
 Amit érdemes tudni:
-- Már most zöld, mert meglévő működést véd: K54, K59, K73 és hat előtagos, K-szám nélküli teszt. Elrontási próba a repó ideiglenes másolatán, 14 elrontással: mindegyik elbuktatta a hozzá tartozó tesztet. A repó kódja közben nem változott.
+- **Törölt napló, a felhasználó döntése (2026-12-28):** a commitolt, majd törölt napló módosultnak számít: a törlés kimarad a mentésből, és ugyanaz a figyelmeztetés jön. Ez a `git rm`-mel törölt (előkészített) naplóra is érvényes. Azt teszt nem méri; ideiglenes repóban kipróbálva, a terv változásával és anélkül is: figyelmeztet, a törlés nem kerül a commitba, és előkészítve marad.
+- **K58, a felhasználó döntése (2026-12-28):** a vázlatban talált üres napló is megállítja a mentést.
+- Már a kód előtt is zöld volt, mert meglévő működést véd: K54, K59, K73 és hat előtagos, K-szám nélküli teszt. Elrontási próba a kód előtti állapot ideiglenes másolatán (a repó kódja közben nem változott); mind a 14 elrontást megfogta a hozzá tartozó teszt:
+  - K54: mindig figyelmeztet; a mentés átírja a naplót.
+  - K59: sosem ajánlja a mentést; változott napló mellett nem ajánlja; csak a `plan.md`-t nézi.
+  - „a napló mellett a plan.md vagy más fájl is változott” (`plan:review` és `plan:visualize`): változott napló mellett nem ajánlja; csak a `plan.md`-t nézi.
+  - „a régi üzenet marad; egy másik terv naplója nem számít”: egy másik terv naplója is számít.
+  - „a mentett terv commitja nem sikerül”: ilyenkor is figyelmeztet; az index nem áll vissza.
+  - „plan.md nélküli vázlat”: a napló hibája a hiányzó terv hibája elé kerül.
+  - „egy másik vázlat naplója nem állítja meg a mentést”: egy másik vázlat naplója is megállítja.
+  - K73: a jóváhagyás felülírja a naplót; a mentés átírja a naplót.
 - Üres váz nem kellett, a tesztek a parancsokat kívülről hívják. Meglévő teszt és a `tests/terminal.ts` nem változott.
-- A K55 és a K57 a törölt naplót is változásnak veszi, ugyanazzal a figyelmeztetéssel: a terv csak a „módosult vagy új” naplót nevezi meg, a K26 tesztje viszont a törlést is változásnak veszi.
+- **Hol van a kód:** a kihagyás, a figyelmeztetés és a vázlat ellenőrzése a `src/plan-save.ts`; a `hasChanges` (`src/saved-plan.ts`) több kihagyott útvonalat is elfogad, ezt használja a `src/plan-start.ts` és a `src/plan-review.ts` is.
 - Az előkészített napló a mentés után is előkészítve marad, változatlanul.
 - Sikertelen commitnál nincs figyelmeztetés, mert a terv szerint az a „sikeres kimenet végére” kerül.
 - K58: a napló hibája a hiányzó `plan.md` után, de a fejléc hibái előtt jön. Az üres és a gitignore-olt napló is megállítja a mentést.
