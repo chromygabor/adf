@@ -65,8 +65,9 @@ export function kLinesIn(lines, editable, { start, end }) {
   /** @type {{ line: number, old: number }[]} */
   const kLines = [];
   for (let i = start + 1; i < end; i++) {
-    if (!editable[i]) continue;
-    const match = K_LINE.exec(lines[i]);
+    const parts = editable[i];
+    if (!parts) continue;
+    const match = K_LINE.exec(visibleText(parts));
     if (match) kLines.push({ line: i, old: Number(match[1]) });
   }
   return kLines;
@@ -113,19 +114,55 @@ export function compress(numbers) {
   return parts.join(', ');
 }
 
+/** A terv szintaxishibája: a szkriptek ennél megállnak, és nem írnak semmit. */
+export class PlanSyntaxError extends Error {}
+
+/**
+ * Az első megjegyzést nyitó <!-- helye, vagy -1. A backtickben álló és az escape-elt <!-- csak szöveg.
+ * @param {string} text
+ */
+function commentStart(text) {
+  const token = /\\[\\`<]|`+|<!--/g;
+  for (let m = token.exec(text); m; m = token.exec(text)) {
+    if (m[0] === '<!--') return m.index;
+    if (m[0][0] !== '`') continue;
+    // A kódot csak egy ugyanilyen hosszú backticksor zárja le; pár nélkül a backtick is szöveg.
+    const ticks = m[0].length;
+    const close = [...text.slice(token.lastIndex).matchAll(/`+/g)].find((run) => run[0].length === ticks);
+    if (close) token.lastIndex += close.index + ticks;
+  }
+  return -1;
+}
+
+/**
+ * Egy sor szövege, ahogy az olvasó látja: a megjegyzések nélkül.
+ * @param {{ text: string, editable: boolean }[]} parts
+ */
+export function visibleText(parts) {
+  return parts.map((p) => (p.editable ? p.text : '')).join('');
+}
+
 /**
  * Soronként a szerkeszthető és a védett szakaszok: a HTML-megjegyzéshez (<!-- … -->) és a
  * kódblokkhoz (```) nem nyúlunk, mert az nem K-hivatkozás (a sablon jelölője is említ K1-et).
- * Teljesen védett sornál null.
+ * Teljesen védett sornál null. A lezáratlan megjegyzés hiba, különben csendben elrejtene K-sorokat.
  * @param {string[]} lines
  * @returns {({ text: string, editable: boolean }[] | null)[]}
  */
 export function editableParts(lines) {
-  let inFence = false;
+  let fence = '';
   let inComment = false;
-  return lines.map((line) => {
-    if (inFence || (!inComment && /^\s*(```|~~~)/.test(line))) {
-      if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
+  let openedAt = 0;
+  const result = lines.map((line, i) => {
+    if (fence) {
+      // Csak ugyanolyan jelű, legalább olyan hosszú, magában álló sor zárja le.
+      const text = line.trim();
+      if (text.startsWith(fence) && text === fence[0].repeat(text.length)) fence = '';
+      return null;
+    }
+    const opening = inComment ? null : /^\s*(`{3,}(?!.*`)|~{3,})/.exec(line);
+    if (opening) {
+      fence = opening[1];
       return null;
     }
     /** @type {{ text: string, editable: boolean }[]} */
@@ -143,7 +180,7 @@ export function editableParts(lines) {
           inComment = false;
         }
       } else {
-        const open = rest.indexOf('<!--');
+        const open = commentStart(rest);
         if (open === -1) {
           parts.push({ text: rest, editable: true });
           rest = '';
@@ -151,6 +188,7 @@ export function editableParts(lines) {
           if (open > 0) parts.push({ text: rest.slice(0, open), editable: true });
           rest = rest.slice(open);
           inComment = true;
+          openedAt = i + 1;
           const close = rest.indexOf('-->', 4);
           if (close !== -1) {
             parts.push({ text: rest.slice(0, close + 3), editable: false });
@@ -166,6 +204,8 @@ export function editableParts(lines) {
     if (parts.length === 0) parts.push({ text: '', editable: true });
     return parts.some((p) => p.editable) ? parts : null;
   });
+  if (inComment) throw new PlanSyntaxError(`Lezáratlan megjegyzés: a „<!--” után nincs „-->” (${openedAt}. sor).`);
+  return result;
 }
 
 /**
@@ -210,9 +250,10 @@ export function planModel(text) {
   for (let i = 0; i < range.start; i++) {
     const parts = editable[i];
     if (!parts) continue;
-    const step = /^###\s+(\d+)\.\s+(.*?)\s*$/.exec(lines[i]);
+    const line = visibleText(parts);
+    const step = /^###\s+(\d+)\.\s+(.*?)\s*$/.exec(line);
     if (step) steps.push({ no: step[1], title: step[2], covers: [] });
-    else if (steps.length > 0 && lines[i].includes(COVERS)) {
+    else if (steps.length > 0 && line.includes(COVERS)) {
       const last = /** @type {(typeof steps)[number]} */ (steps.at(-1));
       last.covers = [...new Set([...last.covers, ...coveredBy(parts, identity)])];
     }
@@ -225,8 +266,9 @@ export function planModel(text) {
   /** @type {{ head: string | null, items: KItem[] } | null} */
   let group = null;
   for (let i = range.start + 1; i < range.end; i++) {
-    if (!editable[i]) continue;
-    const line = lines[i];
+    const visible = editable[i];
+    if (!visible) continue;
+    const line = visibleText(visible);
     const heading = /^#{3,6}\s+(.*?)\s*$/.exec(line);
     if (heading) {
       part = { title: heading[1], groups: [] };

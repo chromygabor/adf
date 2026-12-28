@@ -14,7 +14,9 @@ import {
   HEADING_WITH_LIST,
   kLinesIn,
   parseList,
+  PlanSyntaxError,
   REF_LIST,
+  visibleText,
 } from '../shared/plan-k.mjs';
 
 export { compress };
@@ -29,6 +31,7 @@ export class RenumberError extends Error {}
 export function renumber(text) {
   const lines = text.split('\n');
   const editable = editableParts(lines);
+  const visible = editable.map((parts) => (parts ? visibleText(parts) : ''));
 
   const range = acceptanceRange(lines);
   if (!range) throw new RenumberError(`Nincs „Kész, ha…” rész (a ${ACCEPTANCE_MARKER} jelölő hiányzik).`);
@@ -58,12 +61,12 @@ export function renumber(text) {
   /** @type {Map<number, number[]>} */
   const headingSets = new Map();
   for (let i = start + 1; i < end; i++) {
-    const heading = HEADING.exec(lines[i]);
-    if (!heading || !editable[i] || !HEADING_WITH_LIST.test(lines[i])) continue;
+    const heading = HEADING.exec(visible[i]);
+    if (!heading || !HEADING_WITH_LIST.test(visible[i])) continue;
     const level = heading[1].length;
     let sectionEnd = end;
     for (let j = i + 1; j < end; j++) {
-      const h = HEADING.exec(lines[j]);
+      const h = HEADING.exec(visible[j]);
       if (h && h[1].length <= level) {
         sectionEnd = j;
         break;
@@ -87,16 +90,26 @@ export function renumber(text) {
 
     const headingSet = headingSets.get(i);
     if (headingSet) {
-      const m = /** @type {RegExpExecArray} */ (HEADING_WITH_LIST.exec(line));
+      const m = /** @type {RegExpExecArray} */ (HEADING_WITH_LIST.exec(visible[i]));
       const parsed = parseList(m[3], map);
       const sameNumbers = parsed.items.every((item) => item.missing || item.numbers.every((n) => map.get(n) === n));
       const listed = parsed.items.flatMap((item) => item.numbers);
       const sameSet = listed.length === headingSet.length && headingSet.every((n) => listed.includes(n));
       if (sameNumbers && sameSet) return line;
-      return m[1] + m[2] + compress(headingSet) + m[4];
+      // A lista a látható szöveg végén áll: az utolsó olyan szakaszban cseréljük, amelyikben megvan; a megjegyzés marad.
+      const list = `(${m[3]})`;
+      const at = parts.findLastIndex((p) => p.editable && p.text.includes(list));
+      if (at === -1) return line;
+      return parts
+        .map(({ text: segment }, p) => {
+          if (p !== at) return segment;
+          const from = segment.lastIndexOf(list);
+          return `${segment.slice(0, from)}(${compress(headingSet)})${segment.slice(from + list.length)}`;
+        })
+        .join('');
     }
 
-    const isCovers = line.includes('Lefedi:');
+    const isCovers = visible[i].includes('Lefedi:');
     if (isCovers) hasCovers = true;
     return parts
       .map(({ text: segment, editable: canEdit }) => {
@@ -175,7 +188,7 @@ export function main(args) {
   try {
     result = renumber(readFileSync(file, 'utf8'));
   } catch (error) {
-    if (!(error instanceof RenumberError)) throw error;
+    if (!(error instanceof RenumberError || error instanceof PlanSyntaxError)) throw error;
     console.error(`${error.message}\nFájl: ${file}`);
     return 1;
   }
