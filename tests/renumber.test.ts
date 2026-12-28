@@ -197,31 +197,11 @@ test('a több soros megjegyzésben álló „## ” sor és K-sor nem számít, 
   assert.match(result.text, /Lefedi: K1–K3\n/);
 });
 
-test('a megjegyzés utolsó sorában álló K-sor akkor sem számít, ha a lezárás után szöveg áll', () => {
-  const comment = '<!-- régi:\n- **K9:** HA régi → régi --> Folytatás.';
-  const result = renumber(plan(covers('K5, K3'), [kLine(5), comment, kLine(3)].join('\n')));
-  assert.equal(result.count, 2);
-  assert.deepEqual(result.pairs, [[5, 1], [3, 2]]);
-  assert.ok(result.text.includes(['- **K1:** HA eset 5 → kész', comment, '- **K2:** HA eset 3 → kész'].join('\n')), result.text);
-});
-
 test('a megjegyzésben álló cím nem zárja le a részcím K-listáját', () => {
   for (const hidden of ['### Régi cím', '## Régi rész']) {
     const acceptance = `### Mentés (K5–K7)\n\n${kLine(5)}\n<!--\n${hidden}\n-->\n${kLine(6)}\n${kLine(7)}`;
     const result = renumber(plan(covers('K5–K7'), acceptance));
     assert.match(result.text, /### Mentés \(K1–K3\)/, hidden);
-  }
-});
-
-test('a backtickben álló <!-- nem kezd megjegyzést: az utána jövő rész, K-sorok és hivatkozások is számot kapnak', () => {
-  for (const code of ['`<!--`', '`` <!-- ``']) {
-    const result = renumber(plan(covers('K5, K3'), [kLine(5, `a jel ${code}`), kLine(3)].join('\n'), `A megjegyzés jele: ${code}, lásd K3.`));
-    assert.equal(result.count, 2, code);
-    assert.deepEqual(result.pairs, [[5, 1], [3, 2]], code);
-    assert.ok(result.text.includes(`A megjegyzés jele: ${code}, lásd K2.`), code);
-    assert.match(result.text, /Lefedi: K1, K2\n/, code);
-    // A valódi megjegyzéshez továbbra sem nyúl.
-    assert.match(result.text, /<!-- adf:acceptance — List acceptance criteria as K1, K2… -->/, code);
   }
 });
 

@@ -31,20 +31,25 @@ Amit érdemes tudni:
 
 ### 2. Megmutatás, kérdés, írás és commit · ⏳
 <!-- adf:progress — One entry per plan step. Status: ⏳ in progress, ✅ done, 🛑 blocked. -->
-Ellenőrzés (tesztek, piros): `pnpm typecheck` → nincs típushiba; `pnpm test` → 264 teszt, 216 zöld (a 213 régi mind, és 3 új), 48 piros (mind új: 33 teszt és a K24, K42, K43, K44 15 altesztje).
+Ellenőrzés (tesztek, piros): `pnpm typecheck` → nincs típushiba; `pnpm test` → 281 teszt, 237 zöld, 44 piros (29 teszt és a K24, K42, K43, K44 15 altesztje). A régi tesztek mind zöldek.
 
-A piros tesztek bukásának oka a hiányzó működés:
-- `tests/plan-approve.test.ts`, 26 teszt (K10–K16, K24, K39–K53, a megmutatott rész megjegyzései, az üres napló, a Ctrl+C a hook alatt): a kérdés nem jelenik meg, a parancs a „még nincs kész” hibával áll meg.
-- `tests/plan-approve.test.ts`, `tests/renumber.test.ts` és `tests/view.test.ts`, 7 teszt: az elemző a megjegyzések egy részét még rosszul kezeli (lent).
+A piros tesztek bukásának oka, mind a `tests/plan-approve.test.ts`-ben:
+- 28 teszt (K10–K16, K24, K39–K53, a megmutatott rész megjegyzései, az üres napló, a Ctrl+C a hook alatt, a Ctrl+D, a nem írható napló): a kérdés nem jelenik meg, a parancs a „még nincs kész” hibával áll meg.
+- 1 teszt (lezáratlan megjegyzés): az elemző új hibáját (`PlanSyntaxError`) a `plan:approve` nem kapja el, ezért veremkiírással összeomlik.
 
 Amit érdemes tudni:
 - **A megjegyzések, a felhasználó döntése (2026-12-28), a terv kiegészítése:** a közös elemző (`skills/shared/plan-k.mjs`) a HTML-megjegyzések tartalmát kihagyja, csak az `adf:` jelölőket veszi figyelembe. Azt látja, amit az olvasó a megjelenített tervben: a megjegyzésben álló `## ` sor nem részhatár és nem cím, az ott álló K-sor nem K-sor, az ott álló kérdés nem kérdés; a megjegyzés utáni K-sorok a részhez tartoznak. Kódblokkban vagy backtickben álló `<!--` nem megjegyzés.
-- Ebből ma még hibás: a megjegyzés utolsó sorában álló K-sor vagy lépés, ha a lezárás után szöveg áll; a megjegyzésben álló cím a számozó részcímlistájánál; a sor közbeni megjegyzés a K-nézet kártyáin és címeiben; a backtickben álló `<!--`.
-- Három új teszt már most zöld, mert az 1. lépés kódját védi (plan-approve, renumber, view: a több soros megjegyzés és a kódblokkban álló `<!--`). Elrontási próba a `plan-k.mjs`-en, utána pontosan visszaállítva: a megjegyzésben álló `## ` cím, a védett K-sor számítása és a kódblokkban nyíló megjegyzés mindhármat elbuktatta, a megjegyzésben álló kérdés számítása a két kérdést számolót.
+- **Az `editableParts`, a felhasználó döntése (2026-12-28):** a javítás külön branchen készült el (30c6762, 9639ca6, merge: 88b18b8), saját tesztekkel (`tests/plan-k.test.ts`), és az a kód az irányadó. A terv „az `editableParts` nem változik” mondatát ez felülírja; a 2. lépés az elemző megjegyzés-felismeréséhez már nem nyúl.
+- **K45, a felhasználó döntése (2026-12-28):** a „Jóváhagyva: <útvonal>” sorban a `plan.md` útvonala áll.
+- A merge miatt 7 korábban piros teszt lett zöld: ezek már meglévő működést védenek, és a javítás előtti piros futásuk (cf68094) bizonyítja, hogy fognak. Kettő közülük (`tests/renumber.test.ts`: a megjegyzés utolsó sorában álló K-sor, a backtickben álló `<!--`) törölve, mert a `tests/plan-k.test.ts` ugyanezt méri.
+- Három másik új teszt már a javítás előtt is zöld volt, mert az 1. lépés kódját védi (plan-approve, renumber, view: a több soros megjegyzés és a kódblokkban álló `<!--`). Elrontási próba az akkori `plan-k.mjs`-en, utána pontosan visszaállítva: a megjegyzésben álló `## ` cím, a védett K-sor számítása és a kódblokkban nyíló megjegyzés mindhármat elbuktatta, a megjegyzésben álló kérdés számítása a két kérdést számolót.
+- A K11 új esete: a hosszabb jelű (négy backtickes) kódblokkban álló megjegyzés is megjelenik.
 - A K45 olyan időzónában fut, ahol a helyi dátum más, mint az UTC szerinti: a `date` a helyi nap.
 - A K52-ben a hook írásvédetté teszi az ideiglenes repó `.git` mappáját, ezért ottmarad az `index.lock`. Rootként futtatva ez nem működne.
 - A `tests/terminal.ts` nem változott, és üres váz sem kellett: a parancs az 1. lépés óta „még nincs kész” hibával áll meg.
-
-<!-- adf:question --> 🛑 KÉRDÉS: a terv szerint „az `editableParts` nem változik”, de az új döntéshez a backtickben álló `<!--` kezelésének ott is változnia kell, mert a számozó is ebből dolgozik. Megváltozhat? (A) Igen, csak a backtick miatt; (B) nem, helyette egy új függvény készül, és mindhárom használó arra vált. Javaslat: A. A tesztek mindkettővel jók.
-
-<!-- adf:question --> 🛑 KÉRDÉS: a K45 „Jóváhagyva: <útvonal>” sorában melyik fájl útvonala álljon? (A) a `plan.md`-é; (B) az `approvals.jsonl`-é. A terv nem mondja ki. Javaslat: A, mert a tervet hagyják jóvá; a K45 és a K53 tesztje most ezt várja.
+- **Lezáratlan megjegyzés, a felhasználó döntése (2026-12-28):** a `plan:approve` 1-es kóddal, kérdés és írás nélkül megáll, három sorban: „Lezáratlan megjegyzés: a „<!--” után nincs „-->” (<n>. sor).”, „Fájl: <a plan.md útvonala>”, „Pótold, mentsd (pnpm adf plan:save), és futtasd újra.” A „Fájl: ” kezdet a két szkriptével azonos; a teszt a tördelést nem nézi, a szöveget szóról szóra igen.
+- **K15 és K16, sorrend, a felhasználó döntése (2026-12-28):** előbb a teljes „Kész, ha…” rész, utána az előző jóváhagyás dátuma és a különbség, közvetlenül a kérdés előtt. A K16 üzenete is a „Kész, ha…” rész után, a kérdés előtt áll.
+- **Ctrl+D a kérdésnél, a felhasználó döntése (2026-12-28):** ugyanaz, mint a Ctrl+C: „Kiléptél, nem hagytad jóvá.”, 130-as kód, nem készül sor és commit.
+- **Nem írható napló, a felhasználó döntése (2026-12-28):** „Nem tudtam megírni: <az approvals.jsonl útvonala> (<ok>). Nincs jóváhagyva.”, 1-es kód, commit nélkül, a fájl és az index változatlan. Az <ok> a rendszer hibájának rövid, egysoros oka; a szövegét a teszt nem köti meg. A teszt a jogokat veszi el, ezért rootként ez sem működne.
+- K10, K11: a kiírt rész szó szerint egyezik, az üres sorokkal és a behúzással együtt. Az üres sorok csak ott nem számítanak, ahol a részből megjegyzés maradt ki.
+- A jóváhagyó tesztek (K47 és K49 is) azt is nézik, hogy a commit elkészült, és a napló mostani tartalma van benne.
