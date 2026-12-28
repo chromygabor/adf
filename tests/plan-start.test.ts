@@ -638,6 +638,64 @@ test('mentett terv: ha változott, a plan:save-et ajánlja, és nem commitol', (
   assert.match(git('status', '--porcelain'), /^ M docs\/fixes\/hibas-datum\/plan\.md/);
 });
 
+// A mentett terv mellé commitolt napló.
+function commitLog(p: ReturnType<typeof setup>, { dir, git }: ReturnType<typeof savePlan>) {
+  const file = `${dir}/approvals.jsonl`;
+  writeFileSync(p.inProject(file), 'régi napló\n');
+  git('add', file);
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'napló');
+  return file;
+}
+
+test('plan-approve/K59: a plan.md változott: a plan:save-et ajánlja, és nem commitol; változott napló és más fájl mellett is', async (t) => {
+  const cases = [
+    { name: 'alapeset, a napló nem változott', written: 'plan.md', logChanged: false },
+    { name: 'a napló is változott', written: 'plan.md', logChanged: true },
+    { name: 'a plan.md helyett más fájl és a napló', written: 'research.md', logChanged: true },
+  ];
+  for (const { name, written, logChanged } of cases) {
+    await t.test(name, (t) => {
+      const p = setup(t);
+      const saved = savePlan(p, 'feature', 'kereses');
+      const file = commitLog(p, saved);
+      if (logChanged) writeFileSync(p.inProject(file), 'más napló\n');
+      const head = saved.git('rev-parse', 'HEAD');
+      const result = p.adf(['kereses'], { env: { FAKE_WRITE: `${saved.dir}/${written}` } });
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /A terv változott, és nincs commitolva. A commitja: pnpm adf plan:save\n?$/);
+      assert.equal(saved.git('rev-parse', 'HEAD'), head);
+      assert.notEqual(saved.git('status', '--porcelain', '--', `${saved.dir}/${written}`), '');
+    });
+  }
+});
+
+test('plan-approve/K60: csak a napló változott: a plan:save-et nem ajánlja', async (t) => {
+  const cases: { name: string; before: (p: ReturnType<typeof setup>, saved: ReturnType<typeof savePlan>) => void }[] = [
+    { name: 'új napló', before: () => {} },
+    { name: 'a commitolt napló módosult', before: commitLog },
+    {
+      name: 'előkészített napló',
+      before: (p, { dir, git }) => {
+        writeFileSync(p.inProject(dir, 'approvals.jsonl'), 'régi napló\n');
+        git('add', `${dir}/approvals.jsonl`);
+      },
+    },
+  ];
+  for (const { name, before } of cases) {
+    await t.test(name, (t) => {
+      const p = setup(t);
+      const saved = savePlan(p, 'feature', 'kereses');
+      before(p, saved);
+      const file = `${saved.dir}/approvals.jsonl`;
+      const result = p.adf(['kereses'], { env: { FAKE_WRITE: file } });
+      assert.equal(result.status, 0, result.stderr);
+      assert.notEqual(saved.git('status', '--porcelain', '--', file), '', 'a napló tényleg változott');
+      assert.match(result.stdout, /A terv itt van: docs\/features\/kereses\/plan\.md \(feature\/kereses\)/);
+      assert.doesNotMatch(result.stdout + result.stderr, /nincs commitolva|plan:save/);
+    });
+  }
+});
+
 test('mentett terv: ha a claude közben másik branchre vált, a váltás parancsát is kiírja', (t) => {
   const p = setup(t);
   const { dir, git } = savePlan(p, 'feature', 'kereses');

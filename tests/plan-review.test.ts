@@ -101,6 +101,26 @@ function setup(t: TestContext, command: string) {
   };
 }
 
+// A napló a beszélgetés előtt: még nincs, commitolva van, vagy előkészített.
+const LOG_STATES: { name: string; before: (p: ReturnType<typeof setup>, file: string) => void }[] = [
+  { name: 'új napló', before: () => {} },
+  {
+    name: 'a commitolt napló módosult',
+    before: (p, file) => {
+      writeFileSync(p.inProject(file), 'régi napló\n');
+      p.git('add', file);
+      p.git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'napló');
+    },
+  },
+  {
+    name: 'előkészített napló',
+    before: (p, file) => {
+      writeFileSync(p.inProject(file), 'régi napló\n');
+      p.git('add', file);
+    },
+  },
+];
+
 for (const { command, skill, suffix } of COMMANDS) {
   test(`${command} vázlattal: a claude a projekt gyökeréből, a skill üzenetével indul, és a .session nem változik`, (t) => {
     const p = setup(t, command);
@@ -150,6 +170,34 @@ for (const { command, skill, suffix } of COMMANDS) {
     assert.equal(changed.status, 0, changed.stderr);
     assert.match(changed.stdout, /A terv változott, és nincs commitolva. A commitja: pnpm adf plan:save\n?$/);
     assert.equal(readFileSync(stored, 'utf8'), STORED);
+  });
+
+  // Az ál-claude a beszélgetés közben a FAKE_WRITE fájlt írja át.
+  test(`plan-approve/K61: ${command}: csak a napló változott: a plan:save-et nem ajánlja`, async (t) => {
+    for (const { name, before } of LOG_STATES) {
+      await t.test(name, (t) => {
+        const p = setup(t, command);
+        const { dir } = p.savePlan('feature', 'kereses');
+        const file = `${dir}/approvals.jsonl`;
+        before(p, file);
+        const result = p.adf(['kereses'], { env: { FAKE_WRITE: file } });
+        assert.equal(result.status, 0, result.stderr);
+        assert.notEqual(p.git('status', '--porcelain', '--', file), '', 'a napló tényleg változott');
+        assert.match(result.stdout, /Új beszélgetés indul/);
+        assert.doesNotMatch(result.stdout + result.stderr, /nincs commitolva|plan:save/);
+      });
+    }
+  });
+
+  test(`plan-approve: ${command}: a napló mellett a plan.md vagy más fájl is változott: a plan:save-et ajánlja`, (t) => {
+    for (const changed of ['plan.md', 'research.md']) {
+      const p = setup(t, command);
+      const { dir } = p.savePlan('feature', 'kereses');
+      writeFileSync(p.inProject(dir, 'approvals.jsonl'), 'új napló\n');
+      const result = p.adf(['kereses'], { env: { FAKE_WRITE: `${dir}/${changed}` } });
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /A terv változott, és nincs commitolva. A commitja: pnpm adf plan:save\n?$/, changed);
+    }
   });
 
   test(`${command} név nélkül, terminálon: a mentett terv és a vázlatok listája, „Új terv” nélkül`, async (t) => {

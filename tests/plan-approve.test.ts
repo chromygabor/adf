@@ -1115,3 +1115,33 @@ test('plan-approve/K53: fix/<név> branchen a docs/fixes/<név>/ naplójába ír
   assertCommitted(p, before, { name: 'gomb', file });
   assert.equal(existsSync(join(p.project, 'docs/features')), false);
 });
+
+// --- Teljes út ---
+
+test('plan-approve/K73: jóváhagyás, módosítás, plan:save, újbóli jóváhagyás megjegyzéssel: két plan sor, az első nem változik', async (t) => {
+  const p = setup(t);
+  await approve(t, p);
+  const first = p.read(LOG_FILE);
+  const firstBlob = p.blob();
+  assert.equal(lastRow(p).blob, firstBlob);
+
+  p.write(PLAN_FILE, plan({ goal: 'Módosított szöveg.' }));
+  const saved = p.adf(['plan:save']);
+  assert.equal(saved.status, 0, saved.stdout + saved.stderr);
+  assert.ok(flat(saved.stdout).endsWith(`Mentve a feature/kereses branchre: ${DIR}/`), saved.stdout);
+  assert.equal(p.git('show', '--format=', '--name-only', 'HEAD').trim(), PLAN_FILE);
+  assert.equal(p.read(LOG_FILE), first, 'a mentés a naplóhoz nem nyúl');
+
+  const before = head(p);
+  await approve(t, p, ['-m', 'más szöveg']);
+  assertCommitted(p, before);
+  const text = p.read(LOG_FILE);
+  assert.ok(text.startsWith(first), text);
+  const rows = text.trimEnd().split('\n').map((line) => JSON.parse(line) as Record<string, unknown>);
+  assert.deepEqual(rows.map(({ type, blob, note }) => ({ type, blob, note })), [
+    { type: 'plan', blob: firstBlob, note: undefined },
+    { type: 'plan', blob: p.blob(), note: 'más szöveg' },
+  ]);
+  assert.notEqual(p.blob(), firstBlob);
+  assert.equal(p.git('status', '--porcelain'), '');
+});
