@@ -160,6 +160,47 @@ test('a --open-ok kapcsolóval nyitott kérdésnél is elkészül, és a tetejé
   assert.match(html, /<h1>Próba<\/h1>\n<p class="open" role="status">Még 2 nyitott kérdés van a tervben/);
 });
 
+// A jelölő csak a sor elején, kódblokkon kívül álló HTML-megjegyzés.
+test('a két jelölő korábbi említése nem téveszti meg: a valódi részek K-sorai és kérdései számítanak', (t) => {
+  const p = project(t);
+  const mentions = {
+    '011': 'Az `adf:acceptance` és az `adf:open-questions` jelölőt keressük.',
+    '012': 'A `<!-- adf:acceptance -->` és a `<!-- adf:open-questions -->` jelölőt keressük.',
+    '013': '```\n<!-- adf:acceptance -->\n<!-- adf:open-questions -->\n```',
+    '015': '<!-- lásd az adf:acceptance és az adf:open-questions részt -->',
+  };
+  for (const [id, mention] of Object.entries(mentions)) {
+    // Az említés után álló lista nem kérdés.
+    const steps = `### 1. Mentés\n\n${mention}\n\n- egy\n- kettő\n- három\n\n<!-- adf:covers --> Lefedi: K1–K4\n`;
+    p.write(`docs/drafts/${id}`, plan(steps, SMALL_ACCEPTANCE));
+    const result = p.view(`docs/drafts/${id}`);
+    assert.equal(result.status, 0, `${mention}\n${result.stdout}${result.stderr}`);
+    assert.match(result.stdout, /4 K-sor, 2 rész, 1 lépés\./);
+    assert.deepEqual(cellsOf(readFileSync(join(p.root, `docs/drafts/.views/${id}.html`), 'utf8')), { 'c0-0': '3/3', 'c1-0': '1/1' });
+
+    p.write(`docs/drafts/${id}`, plan(steps, SMALL_ACCEPTANCE, '\n- Mi legyen a gomb neve?\n- Kell-e megerősítés?\n'));
+    assert.match(p.view(`docs/drafts/${id}`, ['--open-ok']).stdout, /A tervben még 2 nyitott kérdés van/, mention);
+  }
+});
+
+test('a kódblokkban álló „## ” sor egyik részt sem zárja le: az utána jövő K-sorok és kérdések is számítanak', (t) => {
+  const p = project(t);
+  const block = '```\n## Példa cím\n```';
+  p.write(
+    'docs/drafts/014',
+    plan(
+      '### 1. Mentés\n\n<!-- adf:covers --> Lefedi: K1–K4\n',
+      SMALL_ACCEPTANCE.replace('### Törlés', `${block}\n\n### Törlés`),
+      `\n- Mi legyen a gomb neve?\n\n${block}\n\n- Kell-e megerősítés?\n`,
+    ),
+  );
+  const result = p.view('docs/drafts/014', ['--open-ok']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /4 K-sor, 2 rész, 1 lépés\./);
+  assert.match(result.stdout, /A tervben még 2 nyitott kérdés van/);
+  assert.deepEqual(cellsOf(readFileSync(join(p.root, 'docs/drafts/.views/014.html'), 'utf8')), { 'c0-0': '3/3', 'c1-0': '1/1' });
+});
+
 // Mint az eLearningben: a projekt csak ezt az egy skillt linkeli, a node_modules-on át, láncolt linkekkel.
 test('az adf-plan-visualize két linken át is előbb számoz, aztán nyitott kérdéssel is elkészíti a nézetet', (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'adf-visualize-')));
