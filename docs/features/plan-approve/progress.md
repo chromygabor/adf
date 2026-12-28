@@ -113,3 +113,25 @@ Amit érdemes tudni:
 - Az előkészített napló a mentés után is előkészítve marad, változatlanul.
 - Sikertelen commitnál nincs figyelmeztetés, mert a terv szerint az a „sikeres kimenet végére” kerül.
 - K58: a napló hibája a hiányzó `plan.md` után, de a fejléc hibái előtt jön. Az üres és a gitignore-olt napló is megállítja a mentést.
+
+### 5. A leírások átvezetése · ✅
+<!-- adf:progress — One entry per plan step. Status: ⏳ in progress, ✅ done, 🛑 blocked. -->
+Ellenőrzés (előtte, piros), a terv három keresése:
+- régi naplósorok: 12 találat (`TERV.md` 4, `index.html` 8);
+- régi formák: 54 találat (`TERV.md` 20, `index.html` 32, `projektek/elearning.md` 2);
+- `!` az `index.html`-ben: 7 találat.
+
+Ellenőrzés (utána, zöld), ugyanaz a három keresés:
+- régi naplósorok: nincs találat (K72);
+- régi formák: pontosan 2 találat, a `TERV.md` 6/2 és 6/12 sora (K71);
+- `!` az `index.html`-ben: 1 találat, az a bekezdés, amely szerint a `!`-lel indított parancs nem kap valódi terminált.
+
+Ellenőrzés (teljes teszt): típusellenőrzés és minden teszt → nincs típushiba; 333 teszt, mind zöld. A lépéshez nem tartozik automata teszt; a kód és a tesztek nem változtak.
+
+Amit érdemes tudni:
+- A tiltás egyik keresést sem állította meg, mindhárom a terv szerinti alakban futott; `grep -f` nem kellett. A leírások az Edit eszközzel készültek.
+- A `TERV.md` és az `index.html` mind a 12 példasora érvényes JSON, 40 jegyű azonosítóval (szkripttel ellenőrizve).
+- A `projektek/elearning.md` javítva, de gitignore-olt: a commitba nem kerül be. A `CLAUDE.md`-ben nem volt régi forma, nem változott.
+- **Pontosabb, mint az 5. lépés szövege, mert a kész parancs így működik:** a „Nyitott kérdések” jelölője S méretnél hiányozhat, ha minden `## ` cím alatt van `adf:` jelölő (K24; `TERV.md` 4. fejezet); a `plan:save` a törölt naplóra is figyelmeztet (a felhasználó döntése, 4. lépés; `TERV.md` 1.25).
+- Az `index.html`-ben a `plan:save` leírása is változott (kihagyja a naplót, és figyelmeztet), mert a működés eltért; a frissítés dátuma a fájl saját szabálya szerint 2026-12-28.
+- **Nem változott, mert az 5. lépés nem nevezi meg:** a `TERV.md` 1.27 és 1.33 szerint a parancsok a mentett terv változásánál a `plan:save`-et ajánlják, de azt nem írják, hogy a napló változása nem számít (K60, K61). Az `index.html` parancstáblázata és a `TERV.md` 4. fejezete a `plan:approve`-nál nem jelzi, hogy elkészült, a többi kész parancsnál igen.
