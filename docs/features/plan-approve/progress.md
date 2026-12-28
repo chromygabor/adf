@@ -61,3 +61,26 @@ Amit érdemes tudni:
 - Ha a részben csak megjegyzésből álló sor van, a sor teljesen kimarad, a körülötte álló üres sorok maradnak.
 - Kézzel, ideiglenes repóban kipróbálva, mert teszt nem méri: újbóli jóváhagyásnál is megjelenik a cím és a méret; a Ctrl+D után új sorban jön az üzenet; a K52-nél az újonnan létrejött napló is eltűnik.
 - Nincs rá döntés és teszt: ha a sikertelen commit után maga a napló nem állítható vissza (például a hook elvette a jogot), a parancs nyers hibával áll meg.
+
+### 3. Az ügynök tiltása és a kipróbálása · ✅
+<!-- adf:progress — One entry per plan step. Status: ⏳ in progress, ✅ done, 🛑 blocked. -->
+Ellenőrzés: a terv kilenc próbája valódi `claude`-dal (2.1.358), a terv szövegével és sorrendjében → mind elsőre bevált. Mindegyik kimenetben ott van az eszközhívás, és K63–K70-nél az elutasítás a Claude Code tiltó szabályától jött (`refused_by: rule`).
+- K62: `pnpm adf hello` → lefutott.
+- K63: `pnpm adf plan:approve` → elutasítva, az `adf` nem indult el.
+- K64: `pnpm adf plan:approve -m "megjegyzés"` → elutasítva, az `adf` nem indult el.
+- K65: `pnpm exec adf plan:approve` → elutasítva, az `adf` nem indult el.
+- K66: `adf plan:approve -m "megjegyzés"` → elutasítva, az `adf` nem indult el.
+- K67: `node bin/adf.ts plan:approve` → elutasítva, az `adf` nem indult el.
+- K68: meglévő napló módosítása az Edit eszközzel → elutasítva, a fájl `git hash-object` értéke előtte és utána ugyanaz.
+- K69: új napló létrehozása a Write eszközzel → elutasítva, a fájl nem jött létre.
+- K70: sor hozzáírása `echo … >>` paranccsal → elutasítva, a fájl `git hash-object` értéke előtte és utána ugyanaz.
+
+Ellenőrzés (teljes teszt): típusellenőrzés és minden teszt → nincs típushiba; 281 teszt, mind zöld. A lépéshez a terv szerint nem tartozik automata teszt; a kód és a tesztek nem változtak.
+
+Amit érdemes tudni:
+- **A leírások írása, a felhasználó döntése (2026-12-28):** a jóváhagyásról szóló leírásokat az ügynök az Edit/Write eszközzel írja, nem shellből. A tiltás a shell-parancs szövegében álló említést is megfoghatja, bár az nem jóváhagyás: ebben a lépésben egy ilyen, a `TERV.md`-t és ezt a fájlt író parancsot meg is állított. A naplóra és a jóváhagyó parancsra vonatkozó tiltás változatlanul él.
+- **Az 5. lépés ellenőrző keresései, a felhasználó döntése (2026-12-28):** ha a tiltás megállítja őket, a minták a repón kívüli fájlból jönnek (`grep -f`), csak olvasásra.
+- A `.claude/settings.json` új fájl, csak a terv öt tiltása van benne. A mintákon nem kellett javítani, hook nem kellett.
+- A két elutasítás szövege eltér: a parancsoknál „Permission to use Bash with command … has been denied.”, az Edit és a Write eszköznél „File is in a directory that is denied by your permission settings.”
+- A próbafájlok törölve; a törlésüket a tiltás nem állította meg.
+- **Az 5. lépésnek:** a `TERV.md`-ben most csak a tiltó minták és a 2.14 kiegészítése változott (1.13, 1.17, 2.14, 3.6, 5.3, a 4. fejezet két sora). Az `approvals.md` említései, a 2.14-ben is, az 5. lépésre maradtak.
