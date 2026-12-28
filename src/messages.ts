@@ -1,7 +1,10 @@
 // Az adf minden szövege itt van, hogy az angol változat később könnyen mellé kerüljön.
 
+import type { ApprovalProblem } from './approvals.ts';
 import type { Draft } from './drafts.ts';
 import type { SavedPlan } from './saved-plan.ts';
+
+const APPROVE_USAGE = 'Használat: pnpm adf plan:approve [-m "megjegyzés"]';
 
 const HELP = `Használat: pnpm adf <parancs>
 
@@ -11,6 +14,9 @@ const HELP = `Használat: pnpm adf <parancs>
   plan:save [vázlat vagy név]
                         egy vázlat mentése új branchre (feature/<név> vagy fix/<név>), a terv első
                         commitjával; a branch mentett tervénél a terv változásának commitja
+  plan:approve          az aktuális branch mentett tervének jóváhagyása; rákérdez, ezért csak
+                        külön terminálból fut, a Claude Code-ból nem
+    -m "megjegyzés"     megjegyzés a jóváhagyáshoz
   plan:review [vázlat vagy név]
                         egy terv független átnézése új beszélgetésben (/adf-plan-review)
   plan:visualize [vázlat vagy név]
@@ -19,6 +25,17 @@ const HELP = `Használat: pnpm adf <parancs>
   hello                 kiírja, hogy a bekötés működik, és honnan fut az adf
   --version             verzió
   --help                ez a súgó`;
+
+// Egy hibás naplósor oka.
+const APPROVAL_PROBLEMS: Record<ApprovalProblem, string> = {
+  empty: 'üres sor',
+  json: 'nem érvényes JSON',
+  object: 'nem JSON-objektum',
+  date: 'a date mező hiányzik vagy rossz',
+  type: 'a type mező csak plan vagy code lehet',
+  blob: 'a blob mező hiányzik vagy rossz',
+  note: 'a note mező csak szöveg lehet',
+};
 
 export const messages = {
   help: HELP,
@@ -194,6 +211,36 @@ Mentés: ${from} → ${to}, új branch: ${newBranch}`,
   saveSavedCommitFailed: 'Nem mentettem: a commit nem sikerült. A terv változásai megmaradtak.',
   saveIndexRestoreFailed: (tree: string, problem: string) =>
     `Nem mentettem: a commit nem sikerült, és az indexet sem tudtam visszaállítani (${problem}). A terv változásai megmaradtak. Az index így tölthető vissza: git read-tree ${tree}`,
+
+  // plan:approve
+  approveUnknownArg: (arg: string) => `Ismeretlen paraméter: ${arg}. ${APPROVE_USAGE}`,
+  approveNoteMissing: `A -m után hiányzik a megjegyzés. ${APPROVE_USAGE}`,
+  approveNoteEmpty: 'A megjegyzés üres. Írj bele szöveget, vagy hagyd el a -m kapcsolót.',
+  approveNoteTwice: 'A -m csak egyszer adható meg.',
+  approveNoPlan: (branch: string) =>
+    `Ezen a branchen nincs mentett terv: ${branch}. Válts a terv branchére (feature/<név> vagy fix/<név>), és futtasd újra.
+Ha a terv még vázlat, előbb mentsd: pnpm adf plan:save`,
+  approveDetached: 'Nem állsz branchen. Válts a terv branchére (feature/<név> vagy fix/<név>), és futtasd újra.',
+  approveNoAcceptanceMarker: (plan: string, template: string) =>
+    `A tervből hiányzik a Kész, ha… rész jelölője, ezért nem látszik, mit hagynál jóvá: ${plan}.
+Pótold a sablon alapján (${template}), mentsd (pnpm adf plan:save), és futtasd újra.`,
+  approveNoAcceptance: (plan: string) => `A tervben nincs egyetlen K-sor sem, nincs mit jóváhagyni: ${plan}`,
+  approveNoQuestionsMarker: (plan: string, template: string) =>
+    `A tervből hiányzik a Nyitott kérdések rész jelölője, ezért nem látszik, maradt-e kérdés: ${plan}.
+Pótold a sablon alapján (${template}), mentsd (pnpm adf plan:save), és futtasd újra.`,
+  approveOpenQuestions: (count: number, plan: string) =>
+    `A tervben még ${count} nyitott kérdés van, amíg nincsenek lezárva, nem hagyható jóvá: ${plan}`,
+  approvePlanUncommitted: 'A terv változott, és nincs commitolva. Előbb mentsd: pnpm adf plan:save',
+  approveLogUncommitted: (log: string) =>
+    `Az approvals.jsonl-nek nem commitolt változása van: ${log}.
+Ha hibás sort javítottál benne, commitold kézzel, különben vond vissza: jóváhagyást csak a jóváhagyó parancs írhat bele. Utána futtasd újra.`,
+  approveBadLine: (line: number, problem: ApprovalProblem) =>
+    `Az approvals.jsonl ${line}. sora hibás: ${APPROVAL_PROBLEMS[problem]}. Javítsd kézzel, commitold, és futtasd újra.`,
+  approveAlready: (date: string) => `Ez a tervváltozat már jóvá van hagyva (${date}). Nem írtam semmit.`,
+  approveNotTerminal: `A plan:approve rákérdez, mielőtt jóváhagy, ehhez terminál kell. A Claude Code-ból \`!\`-lel indítva nincs terminál.
+Futtasd egy külön terminálból: pnpm adf plan:approve`,
+  approveNotReady: 'A plan:approve még nincs kész: a kérdés és a jóváhagyás hiányzik. Nem írtam semmit.',
+
   // A névadás
   namingStarts: 'A tervnek még nincs típusa, neve vagy mérete. Az ügynök javasol egyet.',
   namingProposal: (type: string, name: string, size: string, reason: string) =>

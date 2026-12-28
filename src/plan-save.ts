@@ -15,18 +15,17 @@ import {
   type PlanType,
   removeEmptyDirs,
   type SavedPlan,
+  savedHeaderError,
   savedPlanOfBranch,
   sessionFileFor,
+  SIZES,
+  TEMPLATE,
   TYPE_DIRS,
 } from './saved-plan.ts';
 
 // A vázlat fejlécében csak ezek lehetnek; a base-t a plan:save írja a mentés pillanatában.
 const DRAFT_FIELDS = ['title', 'type', 'name', 'size'];
-// A mentett terv fejlécében csak ezek lehetnek: a típus és a név az útvonalból jön.
-const SAVED_FIELDS = ['title', 'size', 'base'];
 const TYPES: string[] = ['feature', 'fix'] satisfies PlanType[];
-const SIZES = ['S', 'M', 'L'];
-const TEMPLATE = 'skills/adf-plan/plan-template.hu.md';
 // A Ctrl+C-vel megszakított parancs szokásos kilépési kódja.
 const INTERRUPTED = 130;
 
@@ -138,16 +137,8 @@ export async function planSave(args: string[], cwd: string, adfRoot: string): Pr
 // A plan:save a terv fájljait itt nem írja; a .session sosem kerül commitba.
 function commitSavedPlan(projectRoot: string, saved: SavedPlan, adfRoot: string): Result {
   const { dir, name, branch } = saved;
-  const planLabel = `${dir}/plan.md`;
-  const header = readHeader(join(projectRoot, planLabel));
-  if (!header || !('title' in header.fields)) {
-    return { exitCode: 1, error: messages.saveMissingHeader(planLabel, join(adfRoot, TEMPLATE)) };
-  }
-  const unknown = Object.keys(header.fields).filter((field) => !SAVED_FIELDS.includes(field));
-  if (unknown.length > 0) return { exitCode: 1, error: messages.saveUnknownSavedFields(unknown) };
-  // A base értékét itt nem vizsgáljuk, az a feature:merge dolga; névadás nincs, a név az útvonalból jön.
-  const size = header.fields.size || undefined;
-  if (!size || !SIZES.includes(size)) return { exitCode: 1, error: messages.saveBadSize(size ?? messages.saveMissingValue) };
+  const headerError = savedHeaderError(projectRoot, saved, adfRoot);
+  if (headerError) return { exitCode: 1, error: headerError };
 
   const session = `${dir}/${SESSION_FILE}`;
   if (!hasChanges(projectRoot, dir, session)) return { exitCode: 0, output: messages.saveNothing(dir) };
