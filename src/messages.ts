@@ -11,6 +11,11 @@ const HELP = `Használat: pnpm adf <parancs>
   plan:save [vázlat vagy név]
                         egy vázlat mentése új branchre (feature/<név> vagy fix/<név>), a terv első
                         commitjával; a branch mentett tervénél a terv változásának commitja
+  plan:review [vázlat vagy név]
+                        egy terv független átnézése új beszélgetésben (/adf-plan-review)
+  plan:visualize [vázlat vagy név]
+                        egy terv K-nézetének elkészítése új beszélgetésben, átnézés nélkül
+                        (/adf-plan-visualize)
   hello                 kiírja, hogy a bekötés működik, és honnan fut az adf
   --version             verzió
   --help                ez a súgó`;
@@ -45,12 +50,13 @@ A link létrehozásának parancsa az adf index.html fájljában van, „A skill 
 A tervezés mehet nélküle, de a K-nézetet átnézés nélkül nem lehet elkészíteni (/adf-plan-visualize).
 A link létrehozásának parancsa az adf index.html fájljában van, „A skill linkjének létrehozása” címnél.`,
   // A --resume-nál minden sor folytatható beszélgetés, ezért ott nincs jelölés, és „Új terv” sincs.
+  // Az existing a plan:review és a plan:visualize listája: ott sincs --resume és „Új terv”.
   // A mentett terv (ha van) az első sor, utána jönnek a vázlatok.
-  draftList: (drafts: Draft[], resume = false, saved?: SavedPlan) => {
+  draftList: (drafts: Draft[], resume = false, saved?: SavedPlan, existing = false) => {
     const offset = saved ? 1 : 0;
-    const resumable = (session?: string) => (session && !resume ? '  · a beszélgetés is folytatható (--resume)' : '');
+    const resumable = (session?: string) => (session && !resume && !existing ? '  · a beszélgetés is folytatható (--resume)' : '');
     return [
-      resume ? 'Folytatható beszélgetések:' : saved ? 'Folytatható tervek:' : 'Folytatható vázlatok:',
+      existing ? 'Tervek:' : resume ? 'Folytatható beszélgetések:' : saved ? 'Folytatható tervek:' : 'Folytatható vázlatok:',
       ...(saved
         ? [`  1. mentett terv: ${saved.title ?? 'még nincs címe'} (${saved.branch})${resumable(saved.session)}`]
         : []),
@@ -58,7 +64,7 @@ A link létrehozásának parancsa az adf index.html fájljában van, „A skill 
         (d, i) =>
           `  ${i + offset + 1}. ${d.id}  ${d.title ?? 'még nincs címe'}  (${formatDate(d.modified)})${resumable(d.session)}`,
       ),
-      ...(resume ? [] : [`  ${drafts.length + offset + 1}. Új terv`]),
+      ...(resume || existing ? [] : [`  ${drafts.length + offset + 1}. Új terv`]),
     ].join('\n');
   },
   draftPrompt: 'Írd be a számát, és nyomj Entert (kilépés: Ctrl+C): ',
@@ -72,11 +78,11 @@ A link létrehozásának parancsa az adf index.html fájljában van, „A skill 
       ...(drafts.length ? [`A vázlatok: ${drafts.map((d) => d.id).join(', ')}`] : []),
     ].join('\n'),
   // A név egy másik branch mentett tervéé lehet; branchet az adf magától nem vált.
-  otherBranch: (name: string, branches: string[]) =>
+  otherBranch: (name: string, branches: string[], command = 'plan:start') =>
     `Nincs ilyen vázlat: docs/drafts/${name}, de van ilyen branch: ${branches.join(', ')}
-A mentett terv csak a saját branchén folytatható. Válts rá, és indítsd újra:
+A mentett terv csak a saját branchén érhető el. Válts rá, és indítsd újra:
 ${branches.map((b) => `  git switch ${b}`).join('\n')}
-  pnpm adf plan:start ${name}`,
+  pnpm adf ${command} ${name}`,
   noDraft: (draft: string) =>
     `Nincs ilyen vázlat: ${draft}
 A --resume csak meglévő vázlat beszélgetését folytatja. Kapcsoló nélkül új terv indul: pnpm adf plan:start`,
@@ -107,6 +113,25 @@ Ugyanezt a beszélgetést így: pnpm adf plan:start ${saved.name} --resume`,
       ? `A terv változott, és nincs commitolva. A commitja: pnpm adf plan:save`
       : `A terv változott, és nincs commitolva. A commitja a ${saved.branch} branchen: git switch ${saved.branch}, utána pnpm adf plan:save`,
   noPlan: (id?: string) => `Nem készült terv. Újrakezdeni így lehet: pnpm adf plan:start${id ? ` ${id}` : ''}`,
+
+  // plan:review és plan:visualize
+  skillInvalidArgs: (command: string) =>
+    `Legfeljebb egy vázlatot vagy nevet lehet megadni, kapcsoló nincs. A név csak ékezet nélküli kisbetűből, számból és kötőjelből állhat.
+Például: pnpm adf ${command} 003
+Név nélkül is indítható: pnpm adf ${command}`,
+  skillMissing: (skillFile: string) =>
+    `Nem található a parancs skillje: ${skillFile}
+A link létrehozásának parancsa az adf index.html fájljában van, „A skill linkjének létrehozása” címnél.`,
+  skillNoPlans: 'Nincs még terv. Tervezni így lehet: pnpm adf plan:start',
+  skillNotTerminal: (command: string, drafts: Draft[], saved?: SavedPlan) =>
+    [
+      'A választólistához terminál kell, de a bemenet nem terminál.',
+      `Add meg, melyik tervről van szó: pnpm adf ${command} <vázlat vagy név>`,
+      ...(saved ? [`A mentett terv: ${saved.name} (${saved.branch})`] : []),
+      ...(drafts.length ? [`A vázlatok: ${drafts.map((d) => d.id).join(', ')}`] : []),
+    ].join('\n'),
+  skillCancelled: 'Kiléptél, nem indult beszélgetés.',
+  skillStarting: (skill: string, plan: string) => `Új beszélgetés indul (/${skill}): ${plan}`,
 
   // plan:save
   saveTooManyArgs: `Legfeljebb egy vázlatot lehet megadni.\nPéldául: pnpm adf plan:save 001`,

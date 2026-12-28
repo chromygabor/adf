@@ -22,7 +22,7 @@ const REVIEW_SKILL_FILE = '.claude/skills/adf-plan-review/SKILL.md';
 const RENUMBER_SKILL_FILE = '.claude/skills/adf-plan-renumber/SKILL.md';
 const VISUALIZE_SKILL_FILE = '.claude/skills/adf-plan-visualize/SKILL.md';
 // A Ctrl+C-vel megszakított parancs szokásos kilépési kódja.
-const INTERRUPTED = 130;
+export const INTERRUPTED = 130;
 
 export async function planStart(args: string[], cwd: string, adfRoot: string): Promise<Result> {
   const projectRoot = gitRoot(cwd);
@@ -98,7 +98,9 @@ export async function planStart(args: string[], cwd: string, adfRoot: string): P
   else if (target.saved) console.log(messages.continuingSaved(planLabel, target.saved.branch));
   else console.log(existsSync(planFile) ? messages.continuing(planLabel) : messages.starting(planLabel));
 
-  const failure = runClaude(target, session, projectRoot, adfRoot);
+  // A folytatásnál nincs kezdő üzenet: a beszélgetés ott folytatódik, ahol abbamaradt.
+  const start = session.resume ? ['--resume', session.id] : [`/adf-plan ${label}`, '--session-id', session.id];
+  const failure = runClaude(start, target.remoteName, projectRoot, adfRoot);
   if (failure && !resume) {
     if (previousSession === undefined) unlinkSync(sessionFile);
     else writeFileSync(sessionFile, previousSession);
@@ -110,10 +112,7 @@ export async function planStart(args: string[], cwd: string, adfRoot: string): P
     removeEmptyDirs(dir, firstCreated ?? dir);
   }
 
-  if (failure) {
-    const error = failure.code === 'ENOENT' ? messages.missingClaude : messages.claudeFailed(failure.message);
-    return { exitCode: 1, error };
-  }
+  if (failure) return claudeFailure(failure);
   if (target.saved) {
     // A mentett terv mappáját az adf soha nem törli, és nem commitol: ha változott, a plan:save-et ajánlja.
     const lines = [hasPlan ? messages.savedPlanReady(planLabel, target.saved) : messages.savedPlanMissing(planLabel)];
@@ -129,7 +128,7 @@ export async function planStart(args: string[], cwd: string, adfRoot: string): P
 }
 
 // Amin a tervezés folyik: egy vázlat vagy az aktuális branch mentett terve.
-interface Target {
+export interface Target {
   // A pnpm adf plan:start után írható név: a vázlat mappája vagy a mentett terv neve.
   name: string;
   dir: string;
@@ -140,7 +139,7 @@ interface Target {
   saved?: SavedPlan;
 }
 
-function draftTarget(projectRoot: string, id: string): Target {
+export function draftTarget(projectRoot: string, id: string): Target {
   const dir = join(projectRoot, DRAFTS_DIR, id);
   return {
     name: id,
@@ -151,7 +150,7 @@ function draftTarget(projectRoot: string, id: string): Target {
   };
 }
 
-function savedTarget(projectRoot: string, saved: SavedPlan): Target {
+export function savedTarget(projectRoot: string, saved: SavedPlan): Target {
   return {
     name: saved.name,
     dir: join(projectRoot, saved.dir),
@@ -168,10 +167,11 @@ interface Session {
   resume: boolean;
 }
 
+// A start a claude első argumentumai: a kezdő üzenet vagy a folytatandó beszélgetés.
 // Csak akkor ad vissza hibát, ha a claude el sem indult.
-function runClaude(
-  target: Target,
-  session: Session,
+export function runClaude(
+  start: string[],
+  remoteName: string,
   projectRoot: string,
   adfRoot: string,
 ): NodeJS.ErrnoException | undefined {
@@ -181,13 +181,14 @@ function runClaude(
   try {
     // Az üzenet legyen elöl: az --add-dir több mappát is elfogad, és a mögötte álló üzenetet is annak venné.
     // A --remote-control után mindig ott a név, különben a következő paramétert venné névnek.
-    const common = ['--remote-control', target.remoteName, '--add-dir', adfRoot];
-    // A folytatásnál nincs kezdő üzenet: a beszélgetés ott folytatódik, ahol abbamaradt.
-    const args = session.resume
-      ? ['--resume', session.id, ...common]
-      : [`/adf-plan ${target.label}`, '--session-id', session.id, ...common];
+    const args = [...start, '--remote-control', remoteName, '--add-dir', adfRoot];
     return spawnSync('claude', args, { cwd: projectRoot, stdio: 'inherit' }).error;
   } finally {
     process.off('SIGINT', ignoreInterrupt);
   }
+}
+
+export function claudeFailure(failure: NodeJS.ErrnoException): Result {
+  const error = failure.code === 'ENOENT' ? messages.missingClaude : messages.claudeFailed(failure.message);
+  return { exitCode: 1, error };
 }

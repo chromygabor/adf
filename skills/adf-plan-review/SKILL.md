@@ -1,6 +1,6 @@
 ---
 name: adf-plan-review
-description: Egy terv független átnézése a tervező beszélgetésben, egy friss, csak olvasó al-ügynökkel; a végén elküldi a terv K-nézetét. Csak akkor fusson, ha a felhasználó kéri (/adf-plan-review), vagy ha az adf-plan átnézési lépése hívja.
+description: Egy terv független átnézése egy friss, csak olvasó al-ügynökkel; a végén elküldi a terv K-nézetét. Csak akkor fusson, ha a felhasználó kéri (/adf-plan-review), vagy ha az adf-plan átnézési lépése hívja.
 allowed-tools: Bash(node *adf-plan-review/view.mjs *)
 ---
 

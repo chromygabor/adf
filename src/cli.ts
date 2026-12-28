@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { messages } from './messages.ts';
+import { planReview, planVisualize } from './plan-review.ts';
 import { planSave } from './plan-save.ts';
 import { planStart } from './plan-start.ts';
 
@@ -30,6 +31,10 @@ export async function run(args: string[], cwd: string): Promise<Result> {
       return planStart(args.slice(1), cwd, root);
     case 'plan:save':
       return planSave(args.slice(1), cwd, root);
+    case 'plan:review':
+      return planReview(args.slice(1), cwd, root);
+    case 'plan:visualize':
+      return planVisualize(args.slice(1), cwd, root);
     case 'hello':
       return { exitCode: 0, output: messages.hello(version, root, cwd) };
     case '--version':
