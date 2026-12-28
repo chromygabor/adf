@@ -28,3 +28,23 @@ Amit érdemes tudni:
 - Az `editableParts` a hosszabb (négy backtickes) kódblokkot nem kezeli külön: a benne álló három backtickes sor lezárja. Ez régi korlát, a terv szerint a függvény nem változik.
 - A számozó a részcím K-listájánál a kódblokkban álló `#` kezdetű sort még a rész végének veszi (`renumber.mjs`); a lépés ezt nem kéri, ezért nem változott.
 - A gitignore-olt `plan.md` vagy `approvals.jsonl` nem számít nem commitolt változásnak, mert a `git status` nem mutatja (`hasChanges`).
+
+### 2. Megmutatás, kérdés, írás és commit · ⏳
+<!-- adf:progress — One entry per plan step. Status: ⏳ in progress, ✅ done, 🛑 blocked. -->
+Ellenőrzés (tesztek, piros): `pnpm typecheck` → nincs típushiba; `pnpm test` → 264 teszt, 216 zöld (a 213 régi mind, és 3 új), 48 piros (mind új: 33 teszt és a K24, K42, K43, K44 15 altesztje).
+
+A piros tesztek bukásának oka a hiányzó működés:
+- `tests/plan-approve.test.ts`, 26 teszt (K10–K16, K24, K39–K53, a megmutatott rész megjegyzései, az üres napló, a Ctrl+C a hook alatt): a kérdés nem jelenik meg, a parancs a „még nincs kész” hibával áll meg.
+- `tests/plan-approve.test.ts`, `tests/renumber.test.ts` és `tests/view.test.ts`, 7 teszt: az elemző a megjegyzések egy részét még rosszul kezeli (lent).
+
+Amit érdemes tudni:
+- **A megjegyzések, a felhasználó döntése (2026-12-28), a terv kiegészítése:** a közös elemző (`skills/shared/plan-k.mjs`) a HTML-megjegyzések tartalmát kihagyja, csak az `adf:` jelölőket veszi figyelembe. Azt látja, amit az olvasó a megjelenített tervben: a megjegyzésben álló `## ` sor nem részhatár és nem cím, az ott álló K-sor nem K-sor, az ott álló kérdés nem kérdés; a megjegyzés utáni K-sorok a részhez tartoznak. Kódblokkban vagy backtickben álló `<!--` nem megjegyzés.
+- Ebből ma még hibás: a megjegyzés utolsó sorában álló K-sor vagy lépés, ha a lezárás után szöveg áll; a megjegyzésben álló cím a számozó részcímlistájánál; a sor közbeni megjegyzés a K-nézet kártyáin és címeiben; a backtickben álló `<!--`.
+- Három új teszt már most zöld, mert az 1. lépés kódját védi (plan-approve, renumber, view: a több soros megjegyzés és a kódblokkban álló `<!--`). Elrontási próba a `plan-k.mjs`-en, utána pontosan visszaállítva: a megjegyzésben álló `## ` cím, a védett K-sor számítása és a kódblokkban nyíló megjegyzés mindhármat elbuktatta, a megjegyzésben álló kérdés számítása a két kérdést számolót.
+- A K45 olyan időzónában fut, ahol a helyi dátum más, mint az UTC szerinti: a `date` a helyi nap.
+- A K52-ben a hook írásvédetté teszi az ideiglenes repó `.git` mappáját, ezért ottmarad az `index.lock`. Rootként futtatva ez nem működne.
+- A `tests/terminal.ts` nem változott, és üres váz sem kellett: a parancs az 1. lépés óta „még nincs kész” hibával áll meg.
+
+<!-- adf:question --> 🛑 KÉRDÉS: a terv szerint „az `editableParts` nem változik”, de az új döntéshez a backtickben álló `<!--` kezelésének ott is változnia kell, mert a számozó is ebből dolgozik. Megváltozhat? (A) Igen, csak a backtick miatt; (B) nem, helyette egy új függvény készül, és mindhárom használó arra vált. Javaslat: A. A tesztek mindkettővel jók.
+
+<!-- adf:question --> 🛑 KÉRDÉS: a K45 „Jóváhagyva: <útvonal>” sorában melyik fájl útvonala álljon? (A) a `plan.md`-é; (B) az `approvals.jsonl`-é. A terv nem mondja ki. Javaslat: A, mert a tervet hagyják jóvá; a K45 és a K53 tesztje most ezt várja.

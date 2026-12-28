@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -124,6 +124,16 @@ function setup(t: TestContext, text = plan()) {
     write,
     commit,
     remove: (file: string) => rmSync(join(project, file)),
+    read: (file: string) => readFileSync(join(project, file), 'utf8'),
+    // Az index pontos tartalma, a blobok azonosítójával.
+    index: () => git('ls-files', '-s') + git('diff', '--cached'),
+    // Egy pre-commit hook az ideiglenes repóban.
+    hook: (body: string) => {
+      const hook = join(project, '.git/hooks/pre-commit');
+      mkdirSync(dirname(hook), { recursive: true });
+      writeFileSync(hook, `#!/bin/sh\n${body}\n`);
+      chmodSync(hook, 0o755);
+    },
     // A mostani plan.md ujjlenyomata.
     blob: () => git('hash-object', PLAN_FILE).trim(),
     // Terminál nélkül futtat: a bemenet és a kimenet is cső.
@@ -533,4 +543,504 @@ test('plan-approve/K37: a kimenet nem terminál, a bemenet az: ugyanaz a hiba, n
 
 test('plan-approve/K38: se a bemenet, se a kimenet nem terminál: ugyanaz a hiba, a becsövezett „i” sem hagy jóvá', (t) => {
   stopsPiped(setup(t), [], error(NO_TERMINAL), { input: 'i\n' });
+});
+
+// --- Megmutatás és kérdés ---
+
+const QUESTION = 'Így jóváhagyod? (i/n)';
+const CANCELLED = 'Kiléptél, nem hagytad jóvá.';
+const NOT_APPROVED = 'Nem hagytad jóvá, semmi nem változott.';
+const COMMIT_FAILED = 'Nem hagytam jóvá: a commit nem sikerült. Minden visszaállt.';
+const APPROVED = `Jóváhagyva: ${PLAN_FILE}`;
+const NO_PREVIOUS = 'Az előző jóváhagyott változat nincs meg a gitben, a különbség nem mutatható. Nézd át az egész tervet.';
+
+// Az ál-terminál \r\n sorvéget ad, a readline és a git pedig vezérlő kódokat is ír.
+const plain = (text: string) => text.replace(/\r\n/g, '\n').replace(/\x1b\[[0-9;]*[A-Za-z]/g, '');
+// A nem üres sorok: a behúzás számít, az üres sorok és a sorvégi szóközök nem.
+const linesOf = (text: string) => plain(text).split('\n').map((line) => line.trimEnd()).filter(Boolean);
+
+type Terminal = Awaited<ReturnType<typeof inTerminal>>;
+
+// Valódi terminálban indítja, és megvárja a kérdést.
+const ask = (t: TestContext, p: Project, args: string[] = [], { cwd = p.project, env = {} }: { cwd?: string; env?: NodeJS.ProcessEnv } = {}) =>
+  inTerminal(t, { args: ['plan:approve', ...args], cwd, env: { ...p.env, ...env }, first: /Így jóváhagyod\? \(i\/n\)/ });
+
+// Beírja a választ, és megvárja a kilépést; ha közben újra kérdez, vagy nem lép ki, a teszt elbukik.
+async function answer(run: Terminal, keys: string) {
+  const asked = plain(run.output()).split(QUESTION).length - 1;
+  run.type(keys);
+  const again = run.waitFor(new RegExp(`(?:Így jóváhagyod\\?[\\s\\S]*){${asked + 1}}`)).then(() => 'újra kérdezett');
+  const code = await Promise.race([run.exit(), again]);
+  const output = plain(run.output());
+  // Az utolsó kérdés utáni szöveg, a beírt válasszal együtt.
+  return { code, output, after: flat(output.slice(output.lastIndexOf(QUESTION) + QUESTION.length)) };
+}
+
+// Igennel válaszol, és a jóváhagyásnak sikerülnie kell.
+async function approve(t: TestContext, p: Project, args: string[] = [], options: Parameters<typeof ask>[3] = {}, done = APPROVED) {
+  const { code, output, after } = await answer(await ask(t, p, args, options), 'i\n');
+  assert.equal(code, 0, output);
+  assert.ok(after.endsWith(done), output);
+}
+
+// A kérdésig pontosan a cím, a méret és a „Kész, ha…” rész jelenik meg, a rész közvetlenül a kérdés előtt.
+function assertShown(run: Terminal, section: string, size = 'M') {
+  const lines = linesOf(run.output());
+  const expected = [...linesOf(section), QUESTION];
+  assert.deepEqual(lines.slice(-expected.length), expected);
+  const head = lines.slice(0, -expected.length).join('\n');
+  assert.match(head, /Keresés a jegyzetekben/);
+  assert.match(head, new RegExp(`(?<!\\p{L})${size}(?!\\p{L})`, 'u'));
+  // Se a terv más része, se hiba, se jelölő.
+  assert.doesNotMatch(head, /<!--|-->|adf:|Szöveg\.|\*\*K\d|Lépések|Kereső|Nyitott|hiba|előző/i);
+}
+
+// A kérdésig semmi nem változik; Ctrl+C-vel lép ki.
+async function showsAndQuits(t: TestContext, p: Project, section: string, size?: string) {
+  const before = p.state();
+  const run = await ask(t, p);
+  assertShown(run, section, size);
+  assert.equal(p.state(), before);
+  assert.equal((await answer(run, '\x03')).code, 130);
+  assert.equal(p.state(), before);
+}
+
+const SECTION = `### Keresés (K1–K3)
+
+- HA a felhasználó keres,
+  - **K1:** alapeset → találat
+  - **K2:** … ÉS üres a mező → NEM keres
+
+### Törlés (K3)
+
+Egy mondat K-szám nélkül.
+
+- **K3:** HA töröl → eltűnik`;
+
+test('plan-approve/K10: kiírja a címet, a méretet és a teljes „Kész, ha…” részt a megjegyzések nélkül, és kérdez; a válaszig nem ír', async (t) => {
+  await showsAndQuits(t, setup(t, plan({ acceptance: SECTION })), SECTION);
+  // A megjegyzés kimarad, a körülötte álló szöveg nem; a több soros jelölő folytatása is megjegyzés.
+  const commented = SECTION.replace('→ találat', '→ találat <!-- rejtett -->')
+    .replace('Egy mondat', 'Egy mon<!-- rejtett -->dat')
+    .replace('### Törlés', '<!-- rejtett\nrejtett **K9:** sor\n-->\n### Törlés');
+  const text = plan({ acceptance: commented, size: 'L' }).replace(ACCEPTANCE_MARKER, '<!-- adf:acceptance — List\nacceptance criteria. -->\n');
+  await showsAndQuits(t, setup(t, text), SECTION, 'L');
+});
+
+test('plan-approve/K11: a „Kész, ha…” részben álló kódblokk is szó szerint megjelenik', async (t) => {
+  // A kódblokkban a megjegyzés is a szöveg része.
+  const acceptance = `${SECTION}\n\n\`\`\`json\n{\n  "nev": "érték" <!-- a kódban ez is látszik -->\n}\n<!-- ez is -->\n\`\`\`\n\n~~~\n  behúzott sor\n~~~\n\nUtána.`;
+  await showsAndQuits(t, setup(t, plan({ acceptance })), acceptance);
+});
+
+test('plan-approve/K12: a kódblokkban álló „## ” sor nem zárja le a részt: az utána jövő K-sorok is megjelennek', async (t) => {
+  const acceptance = SECTION.replace('### Törlés', '```\n## Példa cím\n- példa\n```\n\n- **K4:** HA más → más\n\n### Törlés');
+  await showsAndQuits(t, setup(t, plan({ acceptance })), acceptance);
+});
+
+test('plan-approve/K13: a jelölő korábbi említése mellett is a valódi rész jelenik meg, a korábbi szöveg nem', async (t) => {
+  for (const mention of [
+    'A rész jelölője az `adf:acceptance`.',
+    'A rész jelölője a `<!-- adf:acceptance -->`.',
+    '```\n<!-- adf:acceptance -->\n```',
+    '<!-- lásd az adf:acceptance részt -->',
+  ]) {
+    await showsAndQuits(t, setup(t, plan({ goal: `${mention}\n\n- **K7:** HA példa → példa`, acceptance: SECTION })), SECTION);
+  }
+});
+
+test('plan-approve/K14: a commitolt, de üres napló olyan, mintha nem lenne: hiba nélkül kérdez', async (t) => {
+  const p = setup(t, plan({ acceptance: SECTION }));
+  p.commit(LOG_FILE, '');
+  await showsAndQuits(t, p, SECTION);
+});
+
+test('plan-approve/K15: korábbi jóváhagyás után változott a terv: a kérdés előtt az előző dátuma és a különbség, lapozó nélkül', async (t) => {
+  const p = setup(t, plan({ goal: 'Első cél.', acceptance: SECTION }));
+  const first = p.blob();
+  p.commit(PLAN_FILE, plan({ goal: 'Második cél.', acceptance: SECTION }));
+  const second = p.blob();
+  // Az utolsó plan sor számít, a code sor nem.
+  const code = JSON.stringify({ date: '2026-12-24', type: 'code', commit: '2'.repeat(40) });
+  p.commit(LOG_FILE, log(row({ date: '2026-12-20', blob: first }), row({ date: '2026-12-22', blob: second }), code));
+  // Két commit is jön utána: a különbség a jóváhagyott változathoz képest kell, nem az előző commithoz.
+  p.commit(PLAN_FILE, plan({ goal: 'Köztes cél.', acceptance: SECTION }));
+  p.commit(PLAN_FILE, plan({ goal: 'Harmadik cél.', acceptance: SECTION }));
+
+  const before = p.state();
+  const paged = join(p.base, 'lapozo.txt');
+  const pager = `tee -a ${paged}`;
+  const run = await ask(t, p, [], { env: { GIT_PAGER: pager, PAGER: pager } });
+  const lines = linesOf(run.output());
+  const output = lines.join('\n');
+  assert.equal(lines.at(-1), QUESTION);
+  assert.ok(output.includes(linesOf(SECTION).join('\n')), output);
+  assert.match(output, /2026-12-22/);
+  assert.doesNotMatch(output, /2026-12-20|2026-12-24/);
+  assert.ok(lines.includes('-Második cél.') && lines.includes('+Harmadik cél.'), output);
+  assert.doesNotMatch(output, /Első cél|Köztes cél/);
+  assert.ok(!output.includes(NO_PREVIOUS), output);
+  assert.equal(existsSync(paged), false, 'lapozó indult');
+  assert.equal(p.state(), before);
+  assert.equal((await answer(run, '\x03')).code, 130);
+});
+
+test('plan-approve/K16: az előző jóváhagyott változat nincs meg a gitben: kiírja, és utána kérdez', async (t) => {
+  const p = setup(t, plan({ acceptance: SECTION }));
+  p.commit(LOG_FILE, log(row()));
+  const before = p.state();
+  const run = await ask(t, p);
+  const output = flat(plain(run.output()));
+  assert.ok(output.includes(NO_PREVIOUS), output);
+  assert.ok(output.endsWith(QUESTION), output);
+  assert.ok(linesOf(run.output()).join('\n').includes(linesOf(SECTION).join('\n')), output);
+  // A git saját hibája nem jelenik meg.
+  assert.doesNotMatch(output, /fatal|bad object/);
+  assert.equal(p.state(), before);
+  assert.equal((await answer(run, '\x03')).code, 130);
+});
+
+test('plan-approve/K24: S méretnél nincs „Nyitott kérdések” jelölő, de minden „## ” cím alatt van jelölő: eljut a kérdésig', async (t) => {
+  const small = (goal?: string) => without(plan({ size: 'S', goal, acceptance: SECTION }), `## Nyitott kérdések\n${QUESTIONS_MARKER}`);
+  const cases = {
+    'a jelölő közvetlenül a cím alatt': small(),
+    'a cím és a jelölő között üres sor': small().replace('## Lépések\n', '## Lépések\n\n').replace('## Kész, ha…\n', '## Kész, ha…\n  \n\n'),
+    'kódblokkban álló „## ” sor nem cím': small('```\n## Példa cím\nszöveg\n```'),
+    'megjegyzésben álló „## ” sor nem cím': small('<!--\n## Régi cím\nszöveg\n-->'),
+  };
+  for (const [name, text] of Object.entries(cases)) {
+    await t.test(name, (t) => showsAndQuits(t, setup(t, text), SECTION, 'S'));
+  }
+});
+
+// --- A megjegyzések (felhasználói döntés, 2026-12-28) ---
+// A közös elemző azt látja, amit az olvasó a megjelenített tervben: a megjegyzés tartalmát nem, a kódban álló <!-- jelet igen.
+
+test('plan-approve: a megjegyzésben álló „## ” sor, K-sor és kérdés nem számít, a megjegyzés utáni kérdés igen', (t) => {
+  const hidden = '<!--\n## Régi rész\n- **K9:** HA régi → régi\n- Régi kérdés?\n```\n-->';
+  const p = setup(t, plan({ acceptance: hidden }));
+  stopsPiped(p, [], error(`A tervben nincs egyetlen K-sor sem, nincs mit jóváhagyni: ${PLAN_FILE}`));
+  p.commit(PLAN_FILE, plan({ acceptance: `${hidden}\n- **K1:** HA egy → egy`, open: `\n${hidden}\n` }));
+  stopsPiped(p, [], error(NO_TERMINAL));
+  p.commit(PLAN_FILE, plan({ open: `\n- Egy?\n${hidden}\n- Kettő?\n` }));
+  stopsPiped(p, [], error(openQuestions(2)));
+  // A kódblokkban álló <!-- nem kezd megjegyzést.
+  p.commit(PLAN_FILE, plan({ goal: '```\n<!--\n```', open: '\n- Egy?\n\n```\n<!--\n```\n\n- Kettő?\n' }));
+  stopsPiped(p, [], error(openQuestions(2)));
+});
+
+test('plan-approve: a megjegyzés utolsó sorában álló K-sor akkor sem számít, ha a lezárás után szöveg áll', (t) => {
+  const p = setup(t, plan({ acceptance: '<!-- régi:\n- **K1:** HA régi → régi --> Majd kitaláljuk.' }));
+  stopsPiped(p, [], error(`A tervben nincs egyetlen K-sor sem, nincs mit jóváhagyni: ${PLAN_FILE}`));
+});
+
+test('plan-approve: a backtickben álló <!-- nem kezd megjegyzést: az utána jövő jelölők, K-sorok és kérdések számítanak', (t) => {
+  const p = setup(t, plan({ goal: 'A megjegyzés jele a `<!--`.' }));
+  stopsPiped(p, [], error(NO_TERMINAL));
+  p.commit(PLAN_FILE, plan({ open: '\n- Maradjon a `<!--` jel?\n- Vagy a `` <!-- ``?\n- Három?\n' }));
+  stopsPiped(p, [], error(openQuestions(3)));
+  // Egy pár nélküli backtick nem kód: utána a megjegyzés megjegyzés.
+  p.commit(PLAN_FILE, plan({ open: '\n- Egy ` jel?\n<!--\n- Rejtett ` kérdés?\n-->\n- Kettő?\n' }));
+  stopsPiped(p, [], error(openQuestions(2)));
+});
+
+test('plan-approve: a megmutatott részből a megjegyzés a „## ” sorával együtt kimarad, a backtickben álló <!-- megjelenik', async (t) => {
+  const shown = '- **K1:** HA a sor `<!-- adf:goal -->` → jelölő\n- **K2:** HA csak `<!--` áll ott → hiba\n- **K3:** HA egy ` jel → más';
+  const acceptance = shown
+    .replace('→ hiba', '→ hiba <!-- rejtett -->')
+    .replace('jel → más', 'jel<!-- rejtett --> → más')
+    .replace('- **K3', '<!--\n## Rejtett cím\n- **K9:** HA rejtett → rejtett\n-->\n- **K3');
+  await showsAndQuits(t, setup(t, plan({ acceptance })), shown);
+});
+
+// --- A válasz ---
+
+test('plan-approve/K39: „n” válaszra nem hagy jóvá, 0-s kód, nem készül sor és commit', async (t) => {
+  const p = setup(t);
+  const before = p.state();
+  const { code, after } = await answer(await ask(t, p), 'n\n');
+  assert.equal(after, `n ${NOT_APPROVED}`);
+  assert.equal(code, 0);
+  assert.equal(p.state(), before);
+});
+
+test('plan-approve/K40: Ctrl+C a kérdésnél: 130-as kód, nem készül sor és commit', async (t) => {
+  const p = setup(t);
+  const before = p.state();
+  const { code, after } = await answer(await ask(t, p), '\x03');
+  // A terminál a ^C-t is kiírhatja.
+  assert.equal(after.replace(/^\^C\s*/, ''), CANCELLED);
+  assert.equal(code, 130);
+  assert.equal(p.state(), before);
+});
+
+test('plan-approve/K41: se „i”, se „n” válaszra újra kérdez, és nem ír semmit', async (t) => {
+  const p = setup(t);
+  const before = p.state();
+  const run = await ask(t, p);
+  let asked = 1;
+  for (const reply of ['', 'talán', 'igen', 'nem']) {
+    run.type(`${reply}\n`);
+    asked++;
+    await run.waitFor(new RegExp(`(?:Így jóváhagyod\\?[\\s\\S]*){${asked}}`));
+    assert.equal(p.state(), before, reply);
+  }
+  assert.equal((await answer(run, 'n\n')).code, 0);
+  assert.equal(p.state(), before);
+});
+
+// A kérdés közben változik valami, a válasz „i”: a hibával megáll, és a változáson kívül semmi nem történik.
+async function changedMeanwhile(t: TestContext, p: Project, change: () => void, message: string) {
+  const run = await ask(t, p);
+  change();
+  const before = p.state();
+  const { code, after } = await answer(run, 'i\n');
+  assert.equal(after, `i ${message}`);
+  assert.equal(code, 1);
+  assert.equal(p.state(), before);
+}
+
+test('plan-approve/K42: a plan.md a kérdés közben megváltozik: nem hagyja jóvá', async (t) => {
+  const message = 'A terv közben megváltozott, nem hagytam jóvá. Futtasd újra.';
+  const changed = plan({ goal: 'Más szöveg.' });
+  const changes: Record<string, (p: Project) => void> = {
+    'nem commitolt változás': (p) => p.write(PLAN_FILE, changed),
+    // Ilyenkor a git status tiszta: csak a tartalom árulja el.
+    'commitolt változás': (p) => p.commit(PLAN_FILE, changed),
+    'törölt terv': (p) => p.remove(PLAN_FILE),
+  };
+  for (const [name, change] of Object.entries(changes)) {
+    await t.test(name, async (t) => {
+      const p = setup(t);
+      await changedMeanwhile(t, p, () => change(p), message);
+    });
+  }
+});
+
+test('plan-approve/K43: az approvals.jsonl a kérdés közben megváltozik: nem hagyja jóvá', async (t) => {
+  const message = 'Az approvals.jsonl közben megváltozott, nem hagytam jóvá. Futtasd újra.';
+  const changes: Record<string, (p: Project) => void> = {
+    'nem commitolt új sor': (p) => p.write(LOG_FILE, log(row(), row({ note: 'idegen' }))),
+    'commitolt új sor': (p) => p.commit(LOG_FILE, log(row(), row({ note: 'idegen' }))),
+    'törölt napló': (p) => p.remove(LOG_FILE),
+    // A fájl tartalma ugyanaz, de a napló nem tiszta: az idegen sor a commitba kerülhetne.
+    'csak előkészített új sor': (p) => {
+      p.write(LOG_FILE, log(row(), row({ note: 'idegen' })));
+      p.git('add', '--', LOG_FILE);
+      p.write(LOG_FILE, log(row()));
+    },
+  };
+  for (const [name, change] of Object.entries(changes)) {
+    await t.test(name, async (t) => {
+      const p = setup(t);
+      p.commit(LOG_FILE, log(row()));
+      await changedMeanwhile(t, p, () => change(p), message);
+    });
+  }
+  await t.test('most létrejött napló', async (t) => {
+    const p = setup(t);
+    await changedMeanwhile(t, p, () => p.write(LOG_FILE, log(row())), message);
+  });
+});
+
+test('plan-approve/K44: a kérdés közben másik branchre váltanak: nem hagyja jóvá, és nem vált vissza', async (t) => {
+  const message = 'Közben másik branchre váltottál, nem hagytam jóvá. Válts vissza a terv branchére, és futtasd újra.';
+  const switches = {
+    // Itt a terv sincs meg: a branch vizsgálata előbb jön, mint a tervé.
+    'a terv nélküli branchre': ['adf-development'],
+    // Ugyanaz a commit és ugyanaz a terv: csak a branch neve más.
+    'ugyanarról a commitról induló branchre': ['-c', 'feature/masik'],
+    'branch nélküli állapotba': ['--detach'],
+  };
+  for (const [name, args] of Object.entries(switches)) {
+    await t.test(name, async (t) => {
+      const p = setup(t);
+      await changedMeanwhile(t, p, () => p.git('switch', '-q', ...args), message);
+    });
+  }
+});
+
+// --- Írás és commit ---
+
+// Az utolsó naplósor, visszaolvasva.
+const lastRow = (p: Project, file = LOG_FILE) => JSON.parse(p.read(file).trimEnd().split('\n').at(-1)!) as Record<string, unknown>;
+
+// Egyetlen új commit készült, csak a naplóval.
+function assertCommitted(p: Project, before: string, { name = 'kereses', file = LOG_FILE } = {}) {
+  assert.equal(p.git('rev-parse', 'HEAD~1').trim(), before);
+  assert.equal(p.git('log', '-1', '--format=%B').trim(), `${name}: terv jóváhagyva`);
+  assert.equal(p.git('show', '--format=', '--name-only', 'HEAD').trim(), file);
+  assert.equal(p.git('status', '--porcelain', '--', file), '');
+}
+
+const head = (p: Project) => p.git('rev-parse', 'HEAD').trim();
+
+test('plan-approve/K45: „i” válaszra egyetlen naplósor és commit készül, megjegyzés nélkül', async (t) => {
+  const p = setup(t);
+  const before = head(p);
+  // Olyan időzóna, ahol a helyi dátum most biztosan más, mint az UTC szerinti.
+  const timeZone = new Date().getUTCHours() < 12 ? 'Etc/GMT+12' : 'Etc/GMT-14';
+  const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone }).format(new Date());
+  const days = [today()];
+  await approve(t, p, [], { env: { TZ: timeZone } });
+  days.push(today());
+
+  const text = p.read(LOG_FILE);
+  assert.match(text, /^[^\n]+\n$/);
+  const { date, ...others } = JSON.parse(text) as Record<string, unknown>;
+  assert.ok(days.includes(date as string), `${date}, várt: ${days}`);
+  assert.deepEqual(others, { type: 'plan', blob: p.blob() });
+  assertCommitted(p, before);
+  assert.equal(p.git('status', '--porcelain'), '');
+  // A jóváhagyást a parancs maga is érvényesnek látja.
+  stopsPiped(p, [], { code: 0, text: approved(date as string) });
+});
+
+test('plan-approve/K46: a megjegyzés szó szerint a note mezőbe kerül', async (t) => {
+  for (const note of ['kevesebb előzmény', '  -m "szóközökkel"  ']) {
+    const p = setup(t);
+    const before = head(p);
+    await approve(t, p, ['-m', note]);
+    assert.equal(lastRow(p).note, note);
+    assert.equal(lastRow(p).blob, p.blob());
+    assertCommitted(p, before);
+  }
+});
+
+test('plan-approve/K47: idézőjel és sortörés a megjegyzésben: akkor is egyetlen érvényes JSON-sor', async (t) => {
+  const p = setup(t);
+  const note = 'K4: "5" helyett \\ \'10\'\nmásodik sor\n{"type":"plan"}';
+  await approve(t, p, ['-m', note]);
+  assert.match(p.read(LOG_FILE), /^[^\n]+\n$/);
+  assert.equal(lastRow(p).note, note);
+});
+
+// Szabálytalan szóközök és plusz mező: aki a régi sorokat újraírja, megváltoztatja őket.
+const OLD_ROWS = `{ "type": "plan",  "date": "2026-12-20", "blob": "${'1'.repeat(40)}", "extra": 1 }\n{"date":"2026-12-21","type":"code","commit":"x"}\n`;
+
+test('plan-approve/K48: az új sor a napló végére kerül, a régiek nem változnak; almappából indítva is', async (t) => {
+  const p = setup(t);
+  p.commit(LOG_FILE, OLD_ROWS);
+  const before = head(p);
+  await approve(t, p, ['-m', 'új'], { cwd: join(p.project, 'docs') });
+  const text = p.read(LOG_FILE);
+  assert.ok(text.startsWith(OLD_ROWS), text);
+  assert.match(text.slice(OLD_ROWS.length), /^[^\n]+\n$/);
+  assert.equal(lastRow(p).note, 'új');
+  assertCommitted(p, before);
+});
+
+test('plan-approve/K49: a napló végéről hiányzik a sorvég: az új sor külön sorba kerül', async (t) => {
+  const p = setup(t);
+  p.commit(LOG_FILE, OLD_ROWS.trimEnd());
+  await approve(t, p);
+  const text = p.read(LOG_FILE);
+  assert.ok(text.startsWith(OLD_ROWS), text);
+  assert.match(text.slice(OLD_ROWS.length), /^[^\n]+\n$/);
+  assert.equal(lastRow(p).blob, p.blob());
+});
+
+test('plan-approve: üres naplóba írva az új sor az első, előtte nincs üres sor', async (t) => {
+  const p = setup(t);
+  p.commit(LOG_FILE, '');
+  await approve(t, p);
+  assert.match(p.read(LOG_FILE), /^[^\n]+\n$/);
+  assert.equal(lastRow(p).blob, p.blob());
+});
+
+// Más fájlok változásai, a terv mappájában is: előkészített, félig előkészített, csak módosított és új.
+function otherChanges(p: Project) {
+  p.commit('masik.txt', 'régi\n');
+  p.commit('modositott.txt', 'régi\n');
+  p.write('masik.txt', 'előkészített\n');
+  p.write(`${DIR}/progress.md`, 'előkészített\n');
+  p.git('add', '--', 'masik.txt', `${DIR}/progress.md`);
+  p.write('masik.txt', 'később módosított\n');
+  p.write('modositott.txt', 'módosított\n');
+  p.write(`${DIR}/uj.md`, 'új\n');
+}
+
+test('plan-approve/K50: más előkészített fájl nem kerül a commitba, és előkészítve marad', async (t) => {
+  const p = setup(t);
+  otherChanges(p);
+  const before = head(p);
+  const changes = () => [p.git('diff', '--cached'), p.git('diff'), p.git('status', '--porcelain', '--untracked-files=all')].join('\n');
+  const changesBefore = changes();
+  await approve(t, p);
+  assertCommitted(p, before);
+  assert.equal(changes(), changesBefore);
+});
+
+test('plan-approve/K51: a commitot egy hook megállítja: a napló és az index az eredeti, új sor nem marad', async (t) => {
+  // Naplóval (sorvég nélkül, hogy a pótolt sorvég is látszana) és napló nélkül.
+  for (const old of [OLD_ROWS.trimEnd(), undefined]) {
+    const p = setup(t);
+    if (old !== undefined) p.commit(LOG_FILE, old);
+    otherChanges(p);
+    p.hook('echo "hook: a commit tilos" >&2\nexit 1');
+    const before = p.state() + p.index();
+    const { code, output, after } = await answer(await ask(t, p), 'i\n');
+    assert.ok(after.endsWith(COMMIT_FAILED), output);
+    assert.ok(!output.includes(APPROVED), output);
+    assert.equal(code, 1);
+    assert.equal(p.state() + p.index(), before);
+    assert.equal(existsSync(join(p.project, LOG_FILE)), old !== undefined);
+  }
+});
+
+test('plan-approve: Ctrl+C a commit-hook alatt: az adf nem áll le félúton, minden visszaáll', async (t) => {
+  const p = setup(t);
+  otherChanges(p);
+  p.hook('echo "hook fut"\nsleep 30');
+  const before = p.state() + p.index();
+  const run = await ask(t, p);
+  run.type('i\n');
+  await run.waitFor(/hook fut/);
+  const { code, output, after } = await answer(run, '\x03');
+  assert.ok(after.endsWith(COMMIT_FAILED), output);
+  assert.ok(!output.includes(CANCELLED), output);
+  assert.equal(code, 1);
+  assert.equal(p.state() + p.index(), before);
+});
+
+test('plan-approve/K52: a commit után az index sem állítható vissza: a visszatöltő parancsot adja, a napló visszaáll', async (t) => {
+  const p = setup(t);
+  p.commit(LOG_FILE, OLD_ROWS);
+  otherChanges(p);
+  const gitDir = join(p.project, '.git');
+  // A hook írásvédetté teszi a .git mappát: a git index.lock fájlja ottmarad, ezért az index nem írható.
+  p.hook(`chmod a-w '${gitDir}'\nexit 1`);
+  const before = p.state() + p.index();
+  const headBefore = head(p);
+  try {
+    const { code, output, after } = await answer(await ask(t, p), 'i\n');
+    const match =
+      /Nem hagytam jóvá: a commit nem sikerült, és az indexet sem tudtam visszaállítani \((.+)\)\. A napló visszaállt\. Az index így tölthető vissza: git read-tree ([0-9a-f]{40})$/.exec(after);
+    assert.ok(match, output);
+    assert.match(match[1]!, /index\.lock/);
+    assert.ok(!output.includes('Minden visszaállt.'), output);
+    assert.equal(code, 1);
+    assert.equal(p.read(LOG_FILE), OLD_ROWS);
+    assert.equal(head(p), headBefore);
+
+    // A kiírt parancs tényleg az eredeti indexet tölti vissza.
+    chmodSync(gitDir, 0o755);
+    for (const file of readdirSync(gitDir)) if (file.endsWith('.lock')) rmSync(join(gitDir, file));
+    p.git('read-tree', match[2]!);
+    assert.equal(p.state() + p.index(), before);
+  } finally {
+    chmodSync(gitDir, 0o755);
+  }
+});
+
+test('plan-approve/K53: fix/<név> branchen a docs/fixes/<név>/ naplójába ír, a docs/features/ nem jön létre', async (t) => {
+  const p = setup(t);
+  p.git('switch', '-q', '-c', 'fix/gomb', 'adf-development');
+  p.commit('docs/fixes/gomb/plan.md', plan());
+  const before = head(p);
+  await approve(t, p, [], {}, 'Jóváhagyva: docs/fixes/gomb/plan.md');
+  const file = 'docs/fixes/gomb/approvals.jsonl';
+  assert.equal(lastRow(p, file).blob, p.git('hash-object', 'docs/fixes/gomb/plan.md').trim());
+  assertCommitted(p, before, { name: 'gomb', file });
+  assert.equal(existsSync(join(p.project, 'docs/features')), false);
 });
