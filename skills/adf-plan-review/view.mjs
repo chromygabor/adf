@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { compress, planModel } from '../shared/plan-k.mjs';
+import { compress, planModel, PlanSyntaxError } from '../shared/plan-k.mjs';
 
 // A nézetek helye: a docs/drafts/ ki van zárva a gitből, a pontos kezdetű mappa pedig nem vázlat.
 export const VIEWS_DIR = 'docs/drafts/.views';
@@ -212,7 +212,7 @@ export function main(argv) {
     if (model.openQuestions) console.log(`A tervben még ${model.openQuestions} nyitott kérdés van; a nézet tetején ezt egy sáv jelzi.`);
     return 0;
   } catch (error) {
-    if (!(error instanceof ViewError)) throw error;
+    if (!(error instanceof ViewError || error instanceof PlanSyntaxError)) throw error;
     console.error(`${error.message}\nFájl: ${file}`);
     return 1;
   }
