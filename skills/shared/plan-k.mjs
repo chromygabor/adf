@@ -4,6 +4,7 @@
 // az importot (a symlinket követi), ezért a .claude/skills/<skill> linken át futtatva is ez a fájl töltődik be.
 
 export const ACCEPTANCE_MARKER = 'adf:acceptance';
+export const QUESTIONS_MARKER = 'adf:open-questions';
 // Egy K-sor: lehet előtte behúzás és felsorolásjel, utána a „**K<szám>:**”.
 export const K_LINE = /^\s*(?:[-*+]\s+)?\*\*K(\d+):\*\*/;
 // Egy hivatkozás (K5) vagy tartomány (K3–K7, K3-K7). Előtte nem állhat betű vagy szám (AK5),
@@ -17,16 +18,67 @@ export const HEADING = /^(#{1,6})\s/;
 export const COVERS = 'Lefedi:';
 
 /**
- * A „Kész, ha…” rész sorai: a jelölő sora és a következő „## ” cím (vagy a fájl vége) között.
+ * A jelölők és a „## ” címek soronként. Jelölő csak a sor legelején, kódblokkon kívül álló HTML-megjegyzés,
+ * amely az „adf:” névvel kezdődik: a név puszta említése nem az. A kódblokkban vagy megjegyzésben álló „## ” sor nem cím.
  * @param {string[]} lines
+ */
+export function planStructure(lines) {
+  // Az editableParts a kódblokkot és a megjegyzést egyformán null-nak veszi. A sor eleji megjegyzés elé tett betűvel
+  // a kettő szétválik: így csak az a sor nem szerkeszthető az elején, amely kódblokkban vagy folytatódó megjegyzésben van.
+  const probe = editableParts(lines.map((line) => (line.startsWith('<!--') ? `x${line}` : line)));
+  const free = probe.map((parts) => parts?.[0]?.editable === true);
+  return {
+    /** @type {(string | undefined)[]} */
+    markers: lines.map((line, i) => (free[i] ? /^<!--\s*(adf:\w+(?:-\w+)*)/.exec(line)?.[1] : undefined)),
+    headings: lines.map((line, i) => free[i] && line.startsWith('## ')),
+  };
+}
+
+/**
+ * Egy rész sorai: a jelölő sora és a következő „## ” cím (vagy a fájl vége) között.
+ * @param {ReturnType<typeof planStructure>} structure
+ * @param {string} marker
  * @returns {{ start: number, end: number } | undefined}
  */
-export function acceptanceRange(lines) {
-  const start = lines.findIndex((line) => line.includes(ACCEPTANCE_MARKER));
+function sectionRange({ markers, headings }, marker) {
+  const start = markers.indexOf(marker);
   if (start === -1) return undefined;
-  let end = lines.findIndex((line, i) => i > start && line.startsWith('## '));
-  if (end === -1) end = lines.length;
-  return { start, end };
+  const end = headings.indexOf(true, start + 1);
+  return { start, end: end === -1 ? headings.length : end };
+}
+
+/**
+ * A „Kész, ha…” rész sorai.
+ * @param {string[]} lines
+ */
+export function acceptanceRange(lines) {
+  return sectionRange(planStructure(lines), ACCEPTANCE_MARKER);
+}
+
+/**
+ * A „Kész, ha…” rész szövege, ahogy az olvasó látja: csak a megjegyzések maradnak ki, minden más szó szerint, a kódblokk is.
+ * @param {string} text a plan.md tartalma
+ * @returns {string | undefined} undefined, ha a rész jelölője hiányzik
+ */
+export function acceptanceText(text) {
+  const lines = text.split('\n');
+  const range = acceptanceRange(lines);
+  if (!range) return undefined;
+  const section = lines.slice(range.start, range.end);
+  // Az editableParts a kódblokkot és a megjegyzést is null-nak veszi. A sor után tett --> egy nyitott megjegyzést lezár,
+  // egy nyitott kódblokkot nem: így a kettő szétválik.
+  const fenceOpenAfter = (/** @type {number} */ i) => editableParts([...section.slice(0, i + 1), '-->', 'x']).at(-1) === null;
+  const shown = [];
+  for (const [i, parts] of editableParts(section).entries()) {
+    if (!parts) {
+      if (i > 0 && (fenceOpenAfter(i - 1) || fenceOpenAfter(i))) shown.push(section[i]);
+      continue;
+    }
+    const line = visibleText(parts);
+    // Ahol csak megjegyzés állt, ott üres sor sem marad.
+    if (line.trim() !== '' || parts.every((p) => p.editable)) shown.push(line);
+  }
+  return shown.join('\n').replace(/^(?:[^\S\n]*\n)+/, '').trimEnd();
 }
 
 /**
@@ -201,13 +253,15 @@ export function coveredBy(parts, map) {
 
 /**
  * A terv K-modellje a nézethez: a lépések a lefedett K-számaikkal, a „Kész, ha…” részei,
- * bennük a csoportok (közös HA) és a K-sorok feltétele és eredménye.
+ * bennük a csoportok (közös HA) és a K-sorok feltétele és eredménye. A questionsMarked: megvan-e a „Nyitott kérdések”
+ * jelölője; az unmarkedHeading: van-e „## ” cím, amely alatt az első nem üres sor nem jelölő.
  * @param {string} text a plan.md tartalma
  */
 export function planModel(text) {
   const lines = text.split('\n');
   const editable = editableParts(lines);
-  const range = acceptanceRange(lines);
+  const structure = planStructure(lines);
+  const range = sectionRange(structure, ACCEPTANCE_MARKER);
   if (!range) return undefined;
   const kLines = kLinesIn(lines, editable, range);
   const identity = new Map(kLines.map((k) => [k.old, k.old]));
@@ -272,11 +326,11 @@ export function planModel(text) {
 
   // Nyitott kérdések: a rész szövege a megjegyzések nélkül; ha nem üres, maradt kérdés.
   // A szám a felső szintű listaelemek száma; lista nélküli szövegnél egy kérdés.
-  const openStart = lines.findIndex((line) => line.includes('adf:open-questions'));
+  const open = sectionRange(structure, QUESTIONS_MARKER);
   let openQuestions = 0;
   let openText = false;
-  if (openStart !== -1) {
-    for (let i = openStart + 1; i < lines.length && !lines[i].startsWith('## '); i++) {
+  if (open) {
+    for (let i = open.start + 1; i < open.end; i++) {
       const parts = editable[i];
       const raw = parts ? parts.filter((p) => p.editable).map((p) => p.text).join('') : '';
       const rest = raw.trim();
@@ -288,5 +342,19 @@ export function planModel(text) {
   }
   if (openText && openQuestions === 0) openQuestions = 1;
 
-  return { title, steps, parts: parts.filter((p) => p.groups.length > 0), count: kLines.length, openQuestions };
+  const unmarkedHeading = structure.headings.some((heading, i) => {
+    if (!heading) return false;
+    const first = lines.findIndex((line, j) => j > i && line.trim() !== '');
+    return first === -1 || structure.markers[first] === undefined;
+  });
+
+  return {
+    title,
+    steps,
+    parts: parts.filter((p) => p.groups.length > 0),
+    count: kLines.length,
+    openQuestions,
+    questionsMarked: open !== undefined,
+    unmarkedHeading,
+  };
 }

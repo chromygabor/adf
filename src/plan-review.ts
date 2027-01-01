@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { APPROVALS_FILE } from './approvals.ts';
 import type { Result } from './cli.ts';
 import { DRAFTS_DIR, listDrafts, pickDraft } from './drafts.ts';
 import { messages } from './messages.ts';
@@ -60,7 +61,8 @@ async function runSkill({ command, skill, suffix }: SkillCommand, args: string[]
   // Az új beszélgetés azonosítóját nem tároljuk: a plan:start --resume a tervező beszélgetést folytatja.
   const failure = runClaude([`/${skill} ${target.label}`], `${target.remoteName}/${suffix}`, projectRoot, adfRoot);
   if (failure) return claudeFailure(failure);
-  if (target.saved && hasChanges(projectRoot, target.saved.dir)) {
+  // A napló változása nem számít: a plan:save kihagyná.
+  if (target.saved && hasChanges(projectRoot, target.saved.dir, `${target.saved.dir}/${APPROVALS_FILE}`)) {
     return { exitCode: 0, output: messages.uncommitted(target.saved, currentBranch(projectRoot)) };
   }
   return { exitCode: 0 };

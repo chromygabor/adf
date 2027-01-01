@@ -1597,3 +1597,288 @@ test('K87: vázlat mentése, módosítás, majd argumentum nélküli plan:save: 
   assert.ok(!existsSync(p.inProject('docs/drafts/001')), 'a vázlat mappája nincs meg');
   assert.equal(readFileSync(sessionFile(p), 'utf8').trim(), DRAFT_SESSION);
 });
+
+// --- A jóváhagyási napló kihagyása (a plan-approve terve; a fenti, előtag nélküli K-számok a plan-save tervéi) ---
+
+const LOG = 'approvals.jsonl';
+const LOG_ROW = `{"date":"2026-12-20","type":"plan","blob":"${'1'.repeat(40)}"}\n`;
+const FORGED_ROW = `{"date":"2026-12-21","type":"plan","blob":"${'2'.repeat(40)}"}\n`;
+// Az üzenet tördelése nem számít, a szövege szóról szóra igen.
+const flat = (text: string) => plain(text).replace(/\s+/g, ' ').trim();
+const logWarning = (dir: string) =>
+  `Figyelem: az approvals.jsonl módosult, de nincs commitolva, ezért kimaradt a mentésből: ${dir}/${LOG}. Amíg így van, a plan:approve nem fut le. Vond vissza, vagy ha te javítottad kézzel, commitold.`;
+const onlyLogChanged = (dir: string) => `Nincs mit menteni: a ${dir}/ mappában csak az approvals.jsonl változott.`;
+
+// A napló állapota: a munkafában, az indexben és a HEAD-ben.
+const logState = (p: Project, dir: string) => {
+  const file = `${dir}/${LOG}`;
+  return {
+    status: p.git('status', '--porcelain', '--untracked-files=all', '--', file).trimEnd(),
+    content: existsSync(p.inProject(file)) ? readFileSync(p.inProject(file), 'utf8') : undefined,
+    index: p.git('ls-files', '-s', '--', file),
+    head: p.git('ls-tree', 'HEAD', '--', file),
+  };
+};
+
+interface LogChange {
+  name: string;
+  // A git status várt jele: ebből látszik, hogy az előkészítés tényleg az, aminek a neve mondja.
+  status: string;
+  change: (p: Project, file: string) => void;
+}
+
+const writeLog = (p: Project, file: string, content: string) => writeFileSync(p.inProject(file), content);
+// A már commitolt napló változásai.
+const MODIFIED_LOG: LogChange[] = [
+  { name: 'módosult', status: ' M', change: (p, file) => writeLog(p, file, LOG_ROW + FORGED_ROW) },
+  {
+    name: 'csak előkészített',
+    status: 'M ',
+    change: (p, file) => {
+      writeLog(p, file, LOG_ROW + FORGED_ROW);
+      p.git('add', file);
+    },
+  },
+  {
+    name: 'előkészített, és utána újra módosult',
+    status: 'MM',
+    change: (p, file) => {
+      writeLog(p, file, LOG_ROW + FORGED_ROW);
+      p.git('add', file);
+      writeLog(p, file, FORGED_ROW);
+    },
+  },
+  { name: 'törölt', status: ' D', change: (p, file) => rmSync(p.inProject(file)) },
+];
+// A még sosem commitolt napló.
+const NEW_LOG: LogChange[] = [
+  { name: 'új', status: '??', change: (p, file) => writeLog(p, file, FORGED_ROW) },
+  {
+    name: 'új, előkészített',
+    status: 'A ',
+    change: (p, file) => {
+      writeLog(p, file, FORGED_ROW);
+      p.git('add', file);
+    },
+  },
+];
+
+// Terminálban futtatja, ahol kérdezni is tudna: magától kell kilépnie.
+async function withoutQuestion(t: TestContext, p: Project, args: string[]) {
+  const run = await p.inTerminal(t, args, /\S/);
+  const code = await Promise.race([run.exit(), run.waitFor(/\(i\/n\)/).then(() => 'kérdezett')]);
+  return { code, output: flat(run.output()) };
+}
+
+// A terv mentése változott napló mellett: a commitban csak a files van, a napló érintetlen, a figyelmeztetés az utolsó.
+function savesWithoutLog(p: Project, dir: string, { status, change }: LogChange, files: string[], args = ['kereses'], cwd?: string) {
+  change(p, `${dir}/${LOG}`);
+  const before = logState(p, dir);
+  assert.equal(before.status.slice(0, 2), status);
+  const head = p.git('rev-parse', 'HEAD').trim();
+  const result = p.adf(args, cwd);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  committedOnce(p, head, files);
+  assert.deepEqual(logState(p, dir), before);
+  const branch = branchNow(p);
+  assert.ok(flat(result.stdout).endsWith(`Mentve a ${branch} branchre: ${dir}/ ${logWarning(dir)}`), result.stdout);
+  assert.equal(p.git('status', '--porcelain', '--untracked-files=all').trimEnd(), before.status, 'más változás nem marad');
+}
+
+test('plan-approve/K54: csak a plan.md változott, a napló commitolva van: ment, figyelmeztetés nélkül, a napló nem változik', (t) => {
+  const p = setup(t);
+  const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+  editPlan(p);
+  const before = logState(p, dir);
+  const head = p.git('rev-parse', 'HEAD').trim();
+  const result = p.adf(['kereses']);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  committedOnce(p, head, [`${dir}/plan.md`]);
+  assert.ok(flat(result.stdout).endsWith(SAVED_TEXT('feature', 'kereses')), result.stdout);
+  assert.doesNotMatch(result.stdout + result.stderr, /Figyelem|approvals/);
+  assert.deepEqual(logState(p, dir), before);
+  assert.equal(before.content, LOG_ROW);
+});
+
+test('plan-approve/K55: a plan.md mellett a commitolt napló is változott: a napló kimarad, és figyelmeztet', async (t) => {
+  for (const log of MODIFIED_LOG) {
+    await t.test(log.name, (t) => {
+      const p = setup(t);
+      const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+      editPlan(p);
+      savesWithoutLog(p, dir, log, [`${dir}/plan.md`]);
+    });
+  }
+  await t.test('előkészített plan.md, és a mappa más fájlja is változott: az is bekerül', (t) => {
+    const p = setup(t);
+    const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+    editPlan(p);
+    p.git('add', `${dir}/plan.md`);
+    writeFileSync(p.inProject(dir, 'research.md'), 'kutatás\n');
+    savesWithoutLog(p, dir, MODIFIED_LOG[0]!, [`${dir}/plan.md`, `${dir}/research.md`]);
+  });
+  await t.test('a plan.md nem változott, csak a mappa más fájlja és a napló', (t) => {
+    const p = setup(t);
+    const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+    writeFileSync(p.inProject(dir, 'research.md'), 'kutatás\n');
+    savesWithoutLog(p, dir, MODIFIED_LOG[0]!, [`${dir}/research.md`]);
+  });
+  await t.test('fix branchen, almappából, név nélkül indítva', (t) => {
+    const p = setup(t);
+    const dir = onSavedBranch(p, 'fix', { [LOG]: LOG_ROW });
+    editPlan(p, dir);
+    savesWithoutLog(p, dir, MODIFIED_LOG[0]!, [`${dir}/plan.md`], [], p.inProject('docs'));
+  });
+  await t.test('terminálban sem kérdez', async (t) => {
+    const p = setup(t);
+    const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+    editPlan(p);
+    writeLog(p, `${dir}/${LOG}`, LOG_ROW + FORGED_ROW);
+    const { code, output } = await withoutQuestion(t, p, ['kereses']);
+    assert.equal(code, 0, output);
+    assert.ok(output.endsWith(`${SAVED_TEXT('feature', 'kereses')} ${logWarning(dir)}`), output);
+    assert.deepEqual(committedFiles(p), [`${dir}/plan.md`]);
+  });
+});
+
+test('plan-approve/K56: a plan.md mellett új, még sosem commitolt napló van: kimarad, és figyelmeztet', async (t) => {
+  for (const log of NEW_LOG) {
+    await t.test(log.name, (t) => {
+      const p = setup(t);
+      const dir = onSavedBranch(p);
+      editPlan(p);
+      savesWithoutLog(p, dir, log, [`${dir}/plan.md`]);
+    });
+  }
+});
+
+test('plan-approve/K57: csak a napló változott: nincs mit menteni, figyelmeztet, nem készül commit', async (t) => {
+  const nothingSaved = (p: Project, dir: string) => {
+    const before = indexAndTree(p);
+    const result = p.adf(['kereses']);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(flat(result.stdout), `${onlyLogChanged(dir)} ${logWarning(dir)}`);
+    assert.equal(result.stderr, '');
+    assert.equal(indexAndTree(p), before);
+  };
+  for (const log of [...MODIFIED_LOG, ...NEW_LOG]) {
+    await t.test(log.name, (t) => {
+      const p = setup(t);
+      const dir = onSavedBranch(p, 'feature', MODIFIED_LOG.includes(log) ? { [LOG]: LOG_ROW } : {});
+      log.change(p, `${dir}/${LOG}`);
+      assert.equal(logState(p, dir).status.slice(0, 2), log.status);
+      nothingSaved(p, dir);
+    });
+  }
+  await t.test('a .session most sem számít változásnak', (t) => {
+    const p = setup(t);
+    const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+    writeFileSync(p.inProject(dir, '.session'), DRAFT_SESSION + '\n');
+    writeLog(p, `${dir}/${LOG}`, LOG_ROW + FORGED_ROW);
+    nothingSaved(p, dir);
+  });
+  await t.test('terminálban sem kérdez', async (t) => {
+    const p = setup(t);
+    const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+    writeLog(p, `${dir}/${LOG}`, LOG_ROW + FORGED_ROW);
+    const before = indexAndTree(p);
+    const { code, output } = await withoutQuestion(t, p, ['kereses']);
+    assert.equal(code, 0, output);
+    assert.equal(output, `${onlyLogChanged(dir)} ${logWarning(dir)}`);
+    assert.equal(indexAndTree(p), before);
+  });
+});
+
+test('plan-approve: ha a terv mappájában semmi nem változott, a régi üzenet marad; egy másik terv naplója nem számít', (t) => {
+  const p = setup(t);
+  mkdirSync(p.inProject('docs/features/masik'), { recursive: true });
+  writeLog(p, `docs/features/masik/${LOG}`, LOG_ROW);
+  const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+  writeLog(p, `docs/features/masik/${LOG}`, LOG_ROW + FORGED_ROW);
+  const before = indexAndTree(p);
+  const result = p.adf(['kereses']);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(flat(result.stdout), `Nincs mit menteni: a ${dir}/ nem változott.`);
+  assert.equal(indexAndTree(p), before);
+});
+
+test('plan-approve: ha a mentett terv commitja nem sikerül, nincs figyelmeztetés, és az előkészített napló is érintetlen', (t) => {
+  const p = setup(t);
+  const dir = onSavedBranch(p, 'feature', { [LOG]: LOG_ROW });
+  editPlan(p);
+  writeLog(p, `${dir}/${LOG}`, LOG_ROW + FORGED_ROW);
+  p.git('add', `${dir}/${LOG}`);
+  failingHook(p);
+  const before = indexAndTree(p);
+  const result = p.adf(['kereses']);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(flat(result.stderr).endsWith(SAVED_COMMIT_FAILED), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /Figyelem/);
+  assert.equal(indexAndTree(p), before);
+});
+
+const draftLogError = (id = '001') =>
+  `Nem mentettem: a vázlat mappájában approvals.jsonl van: docs/drafts/${id}/${LOG}. Vázlatot nem lehet jóváhagyni, ezért ez a napló nem érvényes. Töröld, és futtasd újra.`;
+
+test('plan-approve/K58: a vázlat mappájában napló van: hibával megáll, nem kérdez, semmi nem változik', async (t) => {
+  // A névadás előtt is, a fejléc hibája előtt is, és üres naplónál is.
+  const cases = [
+    { name: 'teljes fejléc', plan: PLAN, log: LOG_ROW },
+    { name: 'üres napló', plan: PLAN, log: '' },
+    { name: 'hiányos fejléc: névadás sem indul', plan: TITLE_ONLY, log: LOG_ROW },
+    { name: 'fejléc nélküli terv: a napló hibája jön előbb', plan: '# Terv\n', log: LOG_ROW },
+  ];
+  for (const { name, plan, log } of cases) {
+    await t.test(name, async (t) => {
+      const p = setup(t);
+      p.writePlan('001', plan);
+      writeLog(p, `docs/drafts/001/${LOG}`, log);
+      p.answers([proposal('feature', 'kereses', 'M')]);
+      const result = failsWithoutChange(p, ['001']);
+      assert.equal(flat(result.stderr), draftLogError());
+      assert.equal(result.stdout, '');
+      const before = p.state();
+      const { code, output } = await withoutQuestion(t, p, ['001']);
+      assert.equal(code, 1, output);
+      assert.equal(output, draftLogError());
+      assert.equal(p.state(), before);
+      assert.deepEqual(p.claudeCalls(), [], 'az ál-claude nem indulhat');
+    });
+  }
+  await t.test('gitignore-olt vázlatnál is', (t) => {
+    const p = setup(t);
+    writeFileSync(p.inProject('.gitignore'), 'docs/drafts/\n');
+    p.writePlan('001', PLAN);
+    writeLog(p, `docs/drafts/001/${LOG}`, LOG_ROW);
+    assert.equal(flat(failsWithoutChange(p, ['001']).stderr), draftLogError());
+  });
+  await t.test('a listából választott vázlatnál is', async (t) => {
+    const p = setup(t);
+    p.writePlan('001', PLAN);
+    writeLog(p, `docs/drafts/001/${LOG}`, LOG_ROW);
+    const before = p.state();
+    const run = await p.inTerminal(t, [], LIST_PROMPT);
+    run.type('1\n');
+    const code = await Promise.race([run.exit(), run.waitFor(/\(i\/n\)/).then(() => 'kérdezett')]);
+    assert.equal(code, 1, run.output());
+    assert.ok(flat(run.output()).endsWith(draftLogError()), run.output());
+    assert.equal(p.state(), before);
+  });
+});
+
+test('plan-approve: plan.md nélküli vázlatnál a napló mellett is a hiányzó terv hibája jön', (t) => {
+  const p = setup(t);
+  mkdirSync(p.inProject('docs/drafts/001'), { recursive: true });
+  writeLog(p, `docs/drafts/001/${LOG}`, LOG_ROW);
+  assert.equal(flat(failsWithoutChange(p, ['001']).stderr), 'Ebben a vázlatban nincs terv: docs/drafts/001/plan.md');
+});
+
+test('plan-approve: egy másik vázlat naplója nem állítja meg a mentést', async (t) => {
+  const p = setup(t);
+  p.writePlan('001', PLAN);
+  p.writePlan('002', PLAN.replace('kereses', 'masik'));
+  writeLog(p, `docs/drafts/002/${LOG}`, LOG_ROW);
+  const { code, output } = await save(t, p);
+  assert.equal(code, 0, output);
+  assert.deepEqual(committedFiles(p), ['docs/features/kereses/plan.md']);
+});

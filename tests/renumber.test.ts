@@ -159,6 +159,52 @@ test('a kódblokkban lévő K-hivatkozáshoz nem nyúl', () => {
   assert.match(result.text, /```\nK1 és K2\n```\nKint: K2\./);
 });
 
+// A jelölő csak a sor elején, kódblokkon kívül álló HTML-megjegyzés.
+test('a „Kész, ha…” jelölőjének korábbi említése nem téveszti meg: a valódi rész K-sorait számozza', () => {
+  const mentions = {
+    'a név a mondatban': 'A rész jelölője az `adf:acceptance`, ezt keresi a szkript.',
+    'a teljes jelölő a mondat közben': 'A rész jelölője a `<!-- adf:acceptance -->` megjegyzés.',
+    'a jelölő kódblokkban': '```\n<!-- adf:acceptance — példa -->\n```',
+    'a név egy másik megjegyzésben': '<!-- lásd az adf:acceptance részt -->',
+  };
+  for (const [name, mention] of Object.entries(mentions)) {
+    const result = renumber(plan(covers('K2, K1'), [kLine(2), kLine(1)].join('\n'), mention));
+    assert.equal(result.count, 2, name);
+    assert.deepEqual(result.pairs, [[2, 1], [1, 2]], name);
+    assert.match(result.text, /- \*\*K1:\*\* HA eset 2 → kész\n- \*\*K2:\*\* HA eset 1 → kész/, name);
+    assert.ok(result.text.includes(mention), name);
+  }
+});
+
+test('a kódblokkban álló „## ” sor nem zárja le a „Kész, ha…” részt: az utána jövő K-sorok is számot kapnak', () => {
+  const block = '```\n## Példa cím\n```';
+  const result = renumber(plan(covers('K5, K9, K3'), [kLine(5), block, kLine(9), kLine(3)].join('\n')));
+  assert.equal(result.count, 3);
+  assert.deepEqual(result.missing, []);
+  assert.match(result.text, /- \*\*K1:\*\* HA eset 5 → kész\n```\n## Példa cím\n```\n- \*\*K2:\*\* HA eset 9 → kész\n- \*\*K3:\*\* HA eset 3 → kész/);
+  assert.match(result.text, /Lefedi: K1–K3\n/);
+});
+
+// A felhasználó döntése (2026-12-28): az elemző azt látja, amit az olvasó a megjelenített tervben.
+test('a több soros megjegyzésben álló „## ” sor és K-sor nem számít, az utána jövő K-sorok igen; a kódblokkban álló <!-- nem megjegyzés', () => {
+  // A megjegyzésben a K5 megismétlődik: aki K-sornak veszi, ismétlődő számot lát.
+  const comment = '<!--\n## Régi rész\n- **K5:** HA régi → régi\n```\n-->';
+  const fence = '```\n<!--\n```';
+  const result = renumber(plan(covers('K5, K9, K3'), [kLine(5), comment, kLine(9), fence, kLine(3)].join('\n')));
+  assert.equal(result.count, 3);
+  assert.deepEqual(result.pairs, [[5, 1], [9, 2]]);
+  assert.ok(result.text.includes(['- **K1:** HA eset 5 → kész', comment, '- **K2:** HA eset 9 → kész', fence, kLine(3)].join('\n')), result.text);
+  assert.match(result.text, /Lefedi: K1–K3\n/);
+});
+
+test('a megjegyzésben álló cím nem zárja le a részcím K-listáját', () => {
+  for (const hidden of ['### Régi cím', '## Régi rész']) {
+    const acceptance = `### Mentés (K5–K7)\n\n${kLine(5)}\n<!--\n${hidden}\n-->\n${kLine(6)}\n${kLine(7)}`;
+    const result = renumber(plan(covers('K5–K7'), acceptance));
+    assert.match(result.text, /### Mentés \(K1–K3\)/, hidden);
+  }
+});
+
 test('a tömörítés rendez, és csak három vagy több számból csinál tartományt', () => {
   assert.equal(compress([5, 1, 2, 3, 9, 10]), 'K1–K3, K5, K9, K10');
 });

@@ -126,7 +126,11 @@ export function pickDraft(drafts: Draft[], { input, output, terminal, resume, sa
 }
 
 // Igen-nem kérdés: igen → true, nem → false, Ctrl+C vagy a bemenet vége → undefined. Más válaszra újra kérdez.
-export function askYesNo(question: string, { input, output, terminal }: Omit<PickOptions, 'resume' | 'saved' | 'save' | 'existing'>): Promise<boolean | undefined> {
+// Az endLine beállítással a bemenet vége (Ctrl+D) után új sort kezd, mint a Ctrl+C után.
+export function askYesNo(
+  question: string,
+  { input, output, terminal, endLine }: Omit<PickOptions, 'resume' | 'saved' | 'save' | 'existing'> & { endLine?: boolean },
+): Promise<boolean | undefined> {
   return new Promise((resolve) => {
     const rl = createInterface({ input, output, terminal });
     let done = false;
@@ -147,7 +151,10 @@ export function askYesNo(question: string, { input, output, terminal }: Omit<Pic
       output.write('\n');
       finish(undefined);
     });
-    rl.on('close', () => finish(undefined));
+    rl.on('close', () => {
+      if (endLine && !done) output.write('\n');
+      finish(undefined);
+    });
     rl.prompt();
   });
 }

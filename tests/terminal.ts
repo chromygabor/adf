@@ -16,13 +16,17 @@ interface TerminalOptions {
   env: NodeJS.ProcessEnv;
   // Amíg ez meg nem jelenik, az indítás nem tér vissza.
   first: RegExp;
+  // Alapból a bemenet és a kimenet is terminál. Átirányítás, nem cső: a cső elrejtené az adf kilépési kódját.
+  // A hibakimenet mindig a terminálra megy.
+  redirect?: { inputFrom: string } | { outputTo: string };
 }
 
 // Valódi terminálban (a script parancs ál-termináljában) indítja az adf-et,
 // és megvárja, amíg az első kivárandó szöveg megjelenik.
-export async function inTerminal(t: TestContext, { args, cwd, env, first }: TerminalOptions) {
+export async function inTerminal(t: TestContext, { args, cwd, env, first, redirect }: TerminalOptions) {
+  const target = !redirect ? '' : 'inputFrom' in redirect ? ` < ${quote(redirect.inputFrom)}` : ` > ${quote(redirect.outputTo)}`;
   // Az exec miatt a shell helyére az adf lép: a Ctrl+C a shellt nem állíthatja le, és a kilépési kód az adf-é.
-  const command = `exec ${[process.execPath, adfBin, ...args].map(quote).join(' ')}`;
+  const command = `exec ${[process.execPath, adfBin, ...args].map(quote).join(' ')}${target}`;
   const child = spawn('script', ['-qfec', command, '/dev/null'], {
     cwd,
     env: { ...env, SHELL: '/bin/sh' },

@@ -160,6 +160,95 @@ test('a --open-ok kapcsolóval nyitott kérdésnél is elkészül, és a tetejé
   assert.match(html, /<h1>Próba<\/h1>\n<p class="open" role="status">Még 2 nyitott kérdés van a tervben/);
 });
 
+// A jelölő csak a sor elején, kódblokkon kívül álló HTML-megjegyzés.
+test('a két jelölő korábbi említése nem téveszti meg: a valódi részek K-sorai és kérdései számítanak', (t) => {
+  const p = project(t);
+  const mentions = {
+    '011': 'Az `adf:acceptance` és az `adf:open-questions` jelölőt keressük.',
+    '012': 'A `<!-- adf:acceptance -->` és a `<!-- adf:open-questions -->` jelölőt keressük.',
+    '013': '```\n<!-- adf:acceptance -->\n<!-- adf:open-questions -->\n```',
+    '015': '<!-- lásd az adf:acceptance és az adf:open-questions részt -->',
+  };
+  for (const [id, mention] of Object.entries(mentions)) {
+    // Az említés után álló lista nem kérdés.
+    const steps = `### 1. Mentés\n\n${mention}\n\n- egy\n- kettő\n- három\n\n<!-- adf:covers --> Lefedi: K1–K4\n`;
+    p.write(`docs/drafts/${id}`, plan(steps, SMALL_ACCEPTANCE));
+    const result = p.view(`docs/drafts/${id}`);
+    assert.equal(result.status, 0, `${mention}\n${result.stdout}${result.stderr}`);
+    assert.match(result.stdout, /4 K-sor, 2 rész, 1 lépés\./);
+    assert.deepEqual(cellsOf(readFileSync(join(p.root, `docs/drafts/.views/${id}.html`), 'utf8')), { 'c0-0': '3/3', 'c1-0': '1/1' });
+
+    p.write(`docs/drafts/${id}`, plan(steps, SMALL_ACCEPTANCE, '\n- Mi legyen a gomb neve?\n- Kell-e megerősítés?\n'));
+    assert.match(p.view(`docs/drafts/${id}`, ['--open-ok']).stdout, /A tervben még 2 nyitott kérdés van/, mention);
+  }
+});
+
+test('a kódblokkban álló „## ” sor egyik részt sem zárja le: az utána jövő K-sorok és kérdések is számítanak', (t) => {
+  const p = project(t);
+  const block = '```\n## Példa cím\n```';
+  p.write(
+    'docs/drafts/014',
+    plan(
+      '### 1. Mentés\n\n<!-- adf:covers --> Lefedi: K1–K4\n',
+      SMALL_ACCEPTANCE.replace('### Törlés', `${block}\n\n### Törlés`),
+      `\n- Mi legyen a gomb neve?\n\n${block}\n\n- Kell-e megerősítés?\n`,
+    ),
+  );
+  const result = p.view('docs/drafts/014', ['--open-ok']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /4 K-sor, 2 rész, 1 lépés\./);
+  assert.match(result.stdout, /A tervben még 2 nyitott kérdés van/);
+  assert.deepEqual(cellsOf(readFileSync(join(p.root, 'docs/drafts/.views/014.html'), 'utf8')), { 'c0-0': '3/3', 'c1-0': '1/1' });
+});
+
+// A felhasználó döntése (2026-12-28): az elemző azt látja, amit az olvasó a megjelenített tervben.
+const COVERS_ALL = '### 1. Mentés\n\n<!-- adf:covers --> Lefedi: K1–K4\n';
+
+test('a több soros megjegyzésben álló „## ” sor, K-sor, lépés és kérdés nem számít, az utána jövők igen; a kódblokkban álló <!-- nem megjegyzés', (t) => {
+  const p = project(t);
+  const hidden = '<!--\n## Régi rész\n### 9. Régi lépés\n- **K9:** HA régi → régi\n- Régi kérdés?\n```\n-->';
+  const fence = '```\n<!--\n```';
+  const acceptance = SMALL_ACCEPTANCE.replace('### Törlés', `${hidden}\n\n${fence}\n\n### Törlés`);
+  p.write('docs/drafts/016', plan(`${COVERS_ALL}\n${hidden}\n`, acceptance, `\n${hidden}\n`));
+  // Nyitott kérdés csak a megjegyzésben van: a nézet --open-ok nélkül is elkészül.
+  const result = p.view('docs/drafts/016');
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /4 K-sor, 2 rész, 1 lépés\./);
+  const html = readFileSync(join(p.root, 'docs/drafts/.views/016.html'), 'utf8');
+  assert.deepEqual(cellsOf(html), { 'c0-0': '3/3', 'c1-0': '1/1' });
+  assert.doesNotMatch(html, /Régi/i);
+
+  p.write('docs/drafts/016', plan(COVERS_ALL, acceptance, `\n- Egy?\n${hidden}\n- Kettő?\n`));
+  assert.match(p.view('docs/drafts/016', ['--open-ok']).stdout, /A tervben még 2 nyitott kérdés van/);
+});
+
+test('a megjegyzés tartalma a sor többi szövege mellett sem jelenik meg, és nem számít K-sornak vagy lépésnek', (t) => {
+  const p = project(t);
+  const acceptance = SMALL_ACCEPTANCE.replace('### Törlés (K4)', '<!-- régi:\n- **K9:** HA régi → régi --> Folytatás.\n\n### Törlés (K4) <!-- rejtett cím -->')
+    .replace('HA törlöm →', 'HA törlöm <!-- rejtett → feltétel --> →')
+    .replace('NEM marad nyoma', 'NEM marad nyoma <!-- rejtett eredmény -->');
+  const steps = `### 1. Mentés <!-- rejtett lépés -->\n\n<!-- adf:covers --> Lefedi: K1–K4\n\n<!-- régi:\n### 9. Régi lépés --> Folytatás.\n`;
+  p.write('docs/drafts/017', plan(steps, acceptance));
+  const result = p.view('docs/drafts/017');
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /4 K-sor, 2 rész, 1 lépés\./);
+  const html = readFileSync(join(p.root, 'docs/drafts/.views/017.html'), 'utf8');
+  assert.doesNotMatch(html, /rejtett|régi/i);
+  // A megjegyzésben álló nyíl nem vágja ketté a K-sort.
+  assert.match(body(html), /<div>HA törlöm\s*<\/div><div>→ eltűnik, <span class="nem">NEM<\/span> marad nyoma\s*<\/div>/);
+});
+
+test('a backtickben álló <!-- nem kezd megjegyzést: megjelenik, és az utána jövő K-sorok és kérdések számítanak', (t) => {
+  const p = project(t);
+  const acceptance = SMALL_ACCEPTANCE.replace('üres a név', 'a név `<!--`');
+  p.write('docs/drafts/018', plan(COVERS_ALL, acceptance, '\n- Maradjon a `<!--`?\n- Kettő?\n'));
+  const result = p.view('docs/drafts/018', ['--open-ok']);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /4 K-sor, 2 rész, 1 lépés\./);
+  assert.match(result.stdout, /A tervben még 2 nyitott kérdés van/);
+  assert.match(readFileSync(join(p.root, 'docs/drafts/.views/018.html'), 'utf8'), /a név <code>&lt;!--<\/code>/);
+});
+
 // Mint az eLearningben: a projekt csak ezt az egy skillt linkeli, a node_modules-on át, láncolt linkekkel.
 test('az adf-plan-visualize két linken át is előbb számoz, aztán nyitott kérdéssel is elkészíti a nézetet', (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'adf-visualize-')));
